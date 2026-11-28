@@ -1,0 +1,1185 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Reality of ML in Production | Machine Learning Systems</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page: #F6F7FC;
+    --card: #FFFFFF;
+    --ink: #1B1F3B;
+    --ink-soft: #2A2F4F;
+    --ink-muted: #5A6080;
+    --blue: #2346D6;
+    --blue-tint: #E8EDFF;
+    --coral: #FF5A4E;
+    --coral-dark: #D63A2F;
+    --coral-tint: #FFE9E6;
+    --sun: #FFC53D;
+    --sun-tint: #FFF4D6;
+    --mint: #12B886;
+    --mint-dark: #087A57;
+    --mint-tint: #E3F8EF;
+    --violet: #7A4BD8;
+    --violet-tint: #F0EAFF;
+    --line: #E2E5F1;
+    --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', 'Menlo', 'Courier New', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--serif);
+    font-size: 20px;
+    line-height: 1.8;
+    color: var(--ink);
+    background: var(--page);
+    padding: 2.5rem 1rem 4rem;
+  }
+
+  .post { max-width: 884px; margin: 0 auto; counter-reset: section; }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--blue);
+    color: #fff;
+    border-radius: 22px;
+    padding: 2.6rem 2.6rem 2.4rem;
+    margin-bottom: 2.8rem;
+  }
+  .hero::before, .hero::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .hero::before { width: 260px; height: 260px; right: -70px; top: -90px; background: var(--coral); }
+  .hero::after { width: 150px; height: 150px; right: 120px; bottom: -80px; background: var(--sun); }
+  .hero > * { position: relative; z-index: 1; }
+  .hero .dot-mint {
+    position: absolute; z-index: 0;
+    width: 64px; height: 64px; border-radius: 50%;
+    right: 40px; bottom: 34px;
+    background: var(--mint);
+  }
+
+  .series-label {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--sun);
+    border-radius: 999px;
+    padding: 0.32rem 0.9rem;
+    margin-bottom: 1.2rem;
+  }
+
+  h1 {
+    font-family: var(--display);
+    font-size: 2.9rem;
+    line-height: 1.1;
+    font-weight: 800;
+    margin-bottom: 0.8rem;
+    letter-spacing: -0.02em;
+    max-width: 18ch;
+  }
+
+  .subtitle {
+    font-size: 1.15rem;
+    color: #E3E8FF;
+    line-height: 1.6;
+    max-width: 52ch;
+  }
+
+  /* Section break: three coloured dots */
+  .brk { display: flex; justify-content: center; gap: 10px; margin: 3rem 0; }
+  .brk span { width: 9px; height: 9px; border-radius: 50%; background: var(--blue); }
+  .brk::before, .brk::after { content: ''; width: 9px; height: 9px; border-radius: 50%; }
+  .brk::before { background: var(--coral); }
+  .brk::after { background: var(--sun); }
+  .brk { flex-direction: row; }
+  .brk span { order: 1; }
+  .brk::after { order: 2; }
+
+  /* Section headings with numbered colour chips */
+  h2 {
+    font-family: var(--display);
+    font-size: 1.8rem;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    margin: 0 0 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    counter-increment: section;
+  }
+  h2::before {
+    content: counter(section, decimal-leading-zero);
+    flex: 0 0 auto;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--blue);
+    border-radius: 10px;
+    padding: 0.3rem 0.55rem;
+    letter-spacing: 0;
+  }
+  h2:nth-of-type(4n+2)::before { background: var(--coral-dark); }
+  h2:nth-of-type(4n+3)::before { background: var(--mint-dark); }
+  h2:nth-of-type(4n+4)::before { background: var(--violet); }
+
+  h3 {
+    font-family: var(--display);
+    font-size: 1.28rem;
+    font-weight: 700;
+    margin: 2rem 0 0.7rem;
+    color: var(--ink);
+  }
+
+  p { margin-bottom: 1.3rem; }
+
+  .lede::first-letter {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 3.7em;
+    line-height: 0.8;
+    float: left;
+    padding-right: 0.1em;
+    padding-top: 0.05em;
+    color: var(--coral-dark);
+  }
+
+  ul, ol { margin: 0.6rem 0 1.3rem 1.5rem; }
+  li { margin-bottom: 0.55rem; }
+  li::marker { color: var(--blue); font-weight: 700; }
+
+  strong { font-weight: 700; color: var(--ink); }
+  a { color: var(--blue); }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.82em;
+    background: var(--violet-tint);
+    color: #4B2A9E;
+    padding: 0.12em 0.42em;
+    border-radius: 5px;
+  }
+
+  pre {
+    background: #1B1F3B;
+    border-radius: 14px;
+    padding: 1.15rem 1.3rem;
+    overflow-x: auto;
+    margin: 1.2rem 0 1.5rem;
+    font-size: 0.8rem;
+    line-height: 1.65;
+    border-top: 4px solid var(--violet);
+  }
+  pre code { background: none; padding: 0; font-size: inherit; color: #E6E9FA; }
+  .out-label {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--mint-dark);
+    margin: -0.6rem 0 0.4rem;
+  }
+  pre.output { background: var(--mint-tint); border-top: 4px solid var(--mint); }
+  pre.output code { color: #0B3D2E; }
+
+  .callout {
+    background: var(--sun-tint);
+    border: 2px solid var(--sun);
+    border-radius: 16px;
+    padding: 1.1rem 1.3rem 1.1rem 3.2rem;
+    margin: 1.8rem 0;
+    font-size: 0.97rem;
+    position: relative;
+  }
+  .callout::before {
+    content: '!';
+    position: absolute;
+    left: 1rem; top: 1.05rem;
+    width: 1.5rem; height: 1.5rem;
+    border-radius: 50%;
+    background: var(--sun);
+    color: var(--ink);
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 0.95rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .callout p:last-child { margin-bottom: 0; }
+
+  .terms {
+    background: var(--violet-tint);
+    border-radius: 16px;
+    padding: 1.1rem 1.3rem 0.5rem;
+    margin: 1.7rem 0;
+    font-size: 0.96rem;
+  }
+  .terms .terms-label { font-family: var(--mono); font-size: 0.78rem; font-weight: 600; color: var(--violet); margin-bottom: 0.5rem; }
+  .terms dt { font-family: var(--display); font-weight: 700; }
+  .terms dd { margin: 0 0 0.8rem 0; color: var(--ink-soft); }
+
+  .table-wrap { overflow-x: auto; margin: 1.3rem 0 1.8rem; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; line-height: 1.55; }
+  th {
+    background: var(--blue);
+    color: #fff;
+    font-family: var(--display);
+    padding: 0.7rem 0.9rem;
+    text-align: left;
+    font-weight: 700;
+  }
+  td { padding: 0.65rem 0.9rem; border-top: 1px solid var(--line); vertical-align: top; }
+  tr:nth-child(even) td { background: #F8F9FE; }
+
+  figure {
+    margin: 2.3rem 0;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 1.4rem 1.4rem 1.1rem;
+    box-shadow: 0 6px 20px rgba(35, 70, 214, 0.06);
+  }
+  figure svg { display: block; width: 100%; height: auto; }
+  figcaption {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    margin-top: 0.9rem;
+    padding-top: 0.8rem;
+    border-top: 1px dashed var(--line);
+    line-height: 1.6;
+  }
+
+  /* Timeline */
+  .stage-sequence { position: relative; margin: 1.3rem 0 0.6rem; }
+  .stage-sequence::before {
+    content: '';
+    position: absolute;
+    left: 20px; top: 10px; bottom: 10px;
+    width: 3px;
+    border-radius: 2px;
+    background: linear-gradient(var(--blue), var(--coral), var(--sun), var(--mint));
+  }
+  .stage-item { position: relative; display: flex; align-items: flex-start; gap: 1.1rem; margin-bottom: 1rem; }
+  .stage-node {
+    position: relative; z-index: 1;
+    flex: 0 0 42px; width: 42px; height: 42px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #fff;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 0.85rem;
+    display: flex; align-items: center; justify-content: center;
+    border: 3px solid var(--page);
+  }
+  .stage-item:nth-child(4n+2) .stage-node { background: var(--coral-dark); }
+  .stage-item:nth-child(4n+3) .stage-node { background: var(--mint-dark); }
+  .stage-item:nth-child(4n+4) .stage-node { background: var(--violet); }
+  .stage-content {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    margin-top: 0.1rem;
+  }
+  .stage-content .stage-label { font-family: var(--display); font-size: 0.98rem; font-weight: 700; color: var(--ink); margin-bottom: 0.35rem; }
+  .stage-content p { margin-bottom: 0; font-size: 0.97rem; }
+
+  /* Inline expandable footnotes */
+  .note { display: inline; }
+  .note summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 0.66em;
+    font-weight: 600;
+    color: #fff;
+    background: var(--blue);
+    border-radius: 999px;
+    min-width: 1.45em;
+    height: 1.45em;
+    padding: 0 0.3em;
+    margin-left: 0.15em;
+    vertical-align: 0.35em;
+    list-style: none;
+  }
+  .note summary::-webkit-details-marker { display: none; }
+  .note summary::marker { content: ""; }
+  .note[open] summary { background: var(--ink-muted); }
+  .note summary:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+  .note .note-body {
+    display: block;
+    margin: 0.7rem 0 1rem;
+    padding: 0.9rem 1.1rem;
+    background: var(--blue-tint);
+    border-radius: 12px;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+
+  .sources { margin-top: 3.2rem; padding: 1.4rem 1.5rem; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+  .sources .sources-label { font-family: var(--display); font-size: 1rem; font-weight: 700; color: var(--blue); margin-bottom: 0.7rem; }
+  .sources ol { margin: 0 0 0 1.2rem; padding: 0; }
+  .sources li { font-family: var(--mono); font-size: 0.76rem; color: var(--ink-muted); line-height: 1.6; margin-bottom: 0.45rem; }
+
+  .post-footer {
+    margin-top: 2rem; padding-top: 1.3rem; border-top: 1px solid var(--line);
+    font-family: var(--mono); font-size: 0.78rem; color: var(--ink-muted);
+  }
+
+  .end-mark { display: flex; justify-content: center; gap: 8px; margin-top: 2.6rem; }
+  .end-mark span { width: 12px; height: 12px; background: var(--blue); border-radius: 3px; transform: rotate(45deg); }
+
+  @media (max-width: 600px) {
+    body { font-size: 17px; padding: 1.5rem 0.9rem 3rem; }
+    .hero { padding: 1.8rem 1.4rem 1.7rem; border-radius: 16px; }
+    .hero::before { width: 160px; height: 160px; right: -60px; top: -60px; }
+    .hero::after, .hero .dot-mint { display: none; }
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.4rem; }
+    figure { padding: 1rem 0.8rem 0.9rem; border-radius: 14px; }
+    .lede::first-letter { font-size: 3em; }
+    pre { font-size: 0.72rem; }
+  }
+</style>
+</head>
+<body>
+<article class="post">
+
+<div class="hero">
+  <span class="dot-mint" aria-hidden="true"></span>
+  <p class="series-label">Machine Learning Systems, Article 1 of 11</p>
+  <h1>The reality of ML in production</h1>
+  <p class="subtitle">What courses leave out: what an ML system actually is, when machine learning is the right tool, and why the notebook is the easy part.</p>
+</div>
+
+<p class="lede">You&rsquo;ve trained a model. The accuracy looks great, and you&rsquo;re proud of it. Then someone on your team asks a simple question: <em>&ldquo;Can we put this in production?&rdquo;</em></p>
+
+<p>This is where most machine learning courses stop, and where this series begins.</p>
+
+<p>&ldquo;Production&rdquo; means the model is running inside a real product, used by real people, making real decisions, every day, without you sitting next to it. The distance between a model that works in a Jupyter notebook and a model that works reliably in production is enormous. Most of the hard work happens in that gap.</p>
+
+<p>This series is written for people who have already studied machine learning and built a few projects, but haven&rsquo;t yet worked on a system that real users depend on. It follows the book <em>Designing Machine Learning Systems</em> by Chip Huyen, one chapter per article, and adds extra explanation and examples along the way. In this first article you will learn:</p>
+
+<ul>
+  <li>what a machine learning system actually contains, beyond the model</li>
+  <li>how to decide whether a problem needs machine learning at all</li>
+  <li>where ML is used in real products and businesses today</li>
+  <li>why ML in research and ML in production are very different jobs</li>
+  <li>why ML systems are harder to maintain than ordinary software, and why they are never &ldquo;finished&rdquo;</li>
+</ul>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>What is a machine learning system, really?</h2>
+
+<p>When most people hear &ldquo;machine learning system,&rdquo; they picture the algorithm: a neural network, a gradient boosting model, a transformer. That picture is understandable. The algorithm is the part you study, and it&rsquo;s the part that feels like the clever bit.</p>
+
+<p>But in a real company, the algorithm is a small piece of a much larger machine. In 2015, a group of engineers at Google published a paper called <em>Hidden Technical Debt in Machine Learning Systems</em>. Its most famous figure showed the &ldquo;ML code&rdquo; as a tiny box sitting in the middle of many much larger boxes, all of them the infrastructure needed to keep that model working.<details class="note"><summary>1</summary><span class="note-body">Sculley, D. et al. (2015). &ldquo;Hidden Technical Debt in Machine Learning Systems.&rdquo; Advances in Neural Information Processing Systems 28 (NeurIPS 2015). The caption of Figure 1 states that only a small fraction of real-world ML systems is made up of ML code, shown as the small box in the middle, with the surrounding infrastructure described as vast and complex. The diagram in this article is adapted from that figure.</span></details></p>
+
+<figure>
+  <svg viewBox="0 0 660 340" role="img" aria-label="The ML code is a small box surrounded by much larger boxes for configuration, data collection, data verification, feature extraction, machine resource management, analysis tools, process management, serving infrastructure and monitoring." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <rect x="10" y="15" width="150" height="75" rx="6" fill="#E8EDFF" stroke="#B9C7FF"/>
+    <text x="85" y="57" text-anchor="middle" font-size="13" fill="#2A2F4F">Configuration</text>
+    <rect x="170" y="15" width="250" height="75" rx="6" fill="#FFE9E6" stroke="#FFB4AA"/>
+    <text x="295" y="57" text-anchor="middle" font-size="13" fill="#2A2F4F">Data collection</text>
+    <rect x="430" y="15" width="220" height="75" rx="6" fill="#FFF4D6" stroke="#FFD978"/>
+    <text x="540" y="57" text-anchor="middle" font-size="13" fill="#2A2F4F">Data verification</text>
+
+    <rect x="10" y="100" width="220" height="75" rx="6" fill="#E3F8EF" stroke="#9FE3C7"/>
+    <text x="120" y="142" text-anchor="middle" font-size="13" fill="#2A2F4F">Feature extraction</text>
+    <rect x="302" y="118" width="56" height="40" rx="6" fill="#1B1F3B"/>
+    <text x="330" y="142" text-anchor="middle" font-size="11" font-weight="700" fill="#FFC53D">ML code</text>
+    <rect x="430" y="100" width="220" height="75" rx="6" fill="#F0EAFF" stroke="#CDB8F5"/>
+    <text x="540" y="135" text-anchor="middle" font-size="13" fill="#2A2F4F">Machine resource</text>
+    <text x="540" y="152" text-anchor="middle" font-size="13" fill="#2A2F4F">management</text>
+
+    <rect x="10" y="185" width="150" height="75" rx="6" fill="#E8EDFF" stroke="#B9C7FF"/>
+    <text x="85" y="227" text-anchor="middle" font-size="13" fill="#2A2F4F">Analysis tools</text>
+    <rect x="170" y="185" width="250" height="75" rx="6" fill="#FFE9E6" stroke="#FFB4AA"/>
+    <text x="295" y="227" text-anchor="middle" font-size="13" fill="#2A2F4F">Process management tools</text>
+    <rect x="430" y="185" width="220" height="75" rx="6" fill="#FFF4D6" stroke="#FFD978"/>
+    <text x="540" y="227" text-anchor="middle" font-size="13" fill="#2A2F4F">Serving infrastructure</text>
+
+    <rect x="10" y="270" width="640" height="55" rx="6" fill="#E3F8EF" stroke="#9FE3C7"/>
+    <text x="330" y="302" text-anchor="middle" font-size="13" fill="#2A2F4F">Monitoring</text>
+  </svg>
+  <figcaption>The model code is the small dark box in the middle. Everything around it is the system you have to build and maintain to keep that model useful. Adapted from Sculley et al. (2015).</figcaption>
+</figure>
+
+<p>A useful way to understand all those boxes is to follow one real feature from start to finish. Think about the message in a food delivery app that says <em>&ldquo;arrives in 32 minutes.&rdquo;</em> That number comes from an ML model, but the model is only one step. Here is everything that has to exist around it.</p>
+
+<p><strong>Business requirements.</strong> Before anyone trains anything, the team must agree on what &ldquo;good&rdquo; means. Is it worse to say 30 minutes and arrive in 40, or to say 40 and arrive in 30? Promising too little loses orders. Promising too much angers customers. That decision belongs to the business, not to the algorithm.</p>
+
+<p><strong>Data infrastructure.</strong> The model needs past orders, restaurant preparation times, GPS pings from delivery riders, traffic, and weather. Someone has to build the pipelines that collect this data, store it, clean it, and keep a record of which version of the data was used for which model.</p>
+
+<p><strong>Feature engineering.</strong> Raw data is not something a model can use directly. Engineers turn it into inputs such as &ldquo;distance between restaurant and customer,&rdquo; &ldquo;is it raining,&rdquo; &ldquo;is it Friday evening,&rdquo; and &ldquo;this restaurant&rsquo;s average prep time over the last 7 days.&rdquo;</p>
+
+<p><strong>The model itself.</strong> Training, evaluating, and choosing between candidate models. This is the part most courses focus on.</p>
+
+<p><strong>Serving infrastructure.</strong> When you open your cart, the app has a fraction of a second to show you an estimate. The model must be packaged and hosted so it can answer thousands of requests per second, quickly and without going down.</p>
+
+<p><strong>Monitoring.</strong> After launch, the team must keep checking: are actual delivery times drifting away from the predicted ones? Did a new city launch confuse the model? Without monitoring, nobody finds out until customers complain.</p>
+
+<p><strong>Feedback loops.</strong> Every completed delivery produces a new example: the prediction was 32 minutes, the real time was 37. These outcomes flow back into the data so the next version of the model can learn from them.</p>
+
+<p><strong>Human-in-the-loop workflows.</strong> Some situations need a person. During a festival or a sudden storm, operations staff might override the estimates. In other domains, such as medicine or lending, a human may need to review the model&rsquo;s decision before it takes effect.</p>
+
+<p>Think of the model as the engine in a car. The engine matters, but without the frame, the wheels, the fuel system, the dashboard, and the brakes, the engine alone goes nowhere. A practicing ML engineer spends far more time on the rest of the car than on the engine.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Knowing when to use machine learning</h2>
+
+<p>Machine learning has become popular enough that teams sometimes reach for it by default. That&rsquo;s a mistake. ML is a powerful tool, but it&rsquo;s a specific one, and it brings real costs: data collection, infrastructure, monitoring, and a system that can fail in ways that are hard to see.</p>
+
+<p>Chip Huyen gives a compact definition that is worth reading slowly. Machine learning is an approach to <strong>learn complex patterns</strong> from <strong>existing data</strong> and use these patterns to make <strong>predictions</strong> on <strong>unseen data</strong>. Each part of that sentence is a test your problem has to pass.</p>
+
+<h3>Breaking the definition apart</h3>
+
+<p><strong>&ldquo;Learn.&rdquo;</strong> The system must be able to learn. In most production systems, that means supervised learning: you show the model many examples of inputs together with the correct answers (called <em>labels</em>), and it learns to produce those answers on its own. If you want to predict house prices, you need many past houses along with the prices they actually sold for.</p>
+
+<p><strong>&ldquo;Complex patterns.&rdquo;</strong> There must be a pattern, and it must be complicated. If there&rsquo;s no pattern at all, no model can find one. Lottery numbers are random; a model trained on past draws will never predict the next one. If the pattern is simple, you don&rsquo;t need ML. A shipping fee that is a fixed amount per kilogram is just a formula. ML earns its place when a pattern clearly exists but is too tangled to write down by hand, such as the way a photo&rsquo;s pixels combine to show a cat.</p>
+
+<p><strong>&ldquo;Existing data.&rdquo;</strong> The patterns have to be learned from data that you have, or can collect. A model is only as good as the examples it learns from.</p>
+
+<p><strong>&ldquo;Predictions.&rdquo;</strong> ML is useful for problems where the answer is a prediction or an estimate: will this customer cancel their subscription, how many units will we sell tomorrow, is this email spam. If your problem is not a prediction problem, ML is probably not the right fit.</p>
+
+<p><strong>&ldquo;Unseen data.&rdquo;</strong> The new data the model sees in the future should look broadly like the data it learned from. A model trained on summer shopping behavior will struggle in December. A model trained on English reviews will not understand Hindi reviews.</p>
+
+<h3>Signs that ML will pay off</h3>
+
+<p>On top of those basic requirements, a few conditions make ML especially worthwhile.</p>
+
+<p><strong>The task is repetitive.</strong> Models learn from many examples. A decision your company makes a million times a day (which products to show, which transactions to flag) gives the model plenty to learn from and plenty of chances to be useful.</p>
+
+<p><strong>A wrong prediction is cheap.</strong> No model is right every time. If a movie recommendation is bad, the user scrolls past it and nothing terrible happens. That&rsquo;s a great place for ML. If one wrong prediction could cost a life or a fortune, you need extra safeguards, or a different approach.</p>
+
+<p><strong>It runs at scale.</strong> Building and maintaining an ML system is expensive. That cost only makes sense if the model will make enough predictions to pay for itself.</p>
+
+<p><strong>The patterns keep changing.</strong> If what &ldquo;normal&rdquo; looks like shifts over time, hand-written rules go stale and someone has to keep rewriting them. A model can be retrained on fresh data instead.</p>
+
+<h3>The spam story</h3>
+
+<p>Email spam is the classic example of all four conditions at once. Early spam filters were lists of hand-written rules: if the email contains &ldquo;Congratulations, you&rsquo;ve won,&rdquo; mark it as spam. Rules like these work at first. Then spammers notice, change their wording, and the rule list grows into thousands of conditions that nobody can maintain.</p>
+
+<p>In August 2002, the programmer Paul Graham published an essay called <em>A Plan for Spam</em>. He had spent months writing feature-by-feature rules himself and found that the last few percent of spam were very hard to catch: making the rules stricter also blocked real emails. When he switched to a statistical filter that learned from examples of spam and non-spam, it missed fewer than 5 spam messages per 1,000 on his own email collection, with no real emails wrongly blocked. It also found useful warning signs he had never thought of.<details class="note"><summary>2</summary><span class="note-body">Graham, P. (August 2002). &ldquo;A Plan for Spam.&rdquo; paulgraham.com. Graham reports that a filter checking only for the word &ldquo;click&rdquo; caught 79.7% of spam with 1.2% false positives, and that his statistical (Bayesian) filter missed fewer than 5 per 1,000 spams with zero false positives. These numbers were measured on his personal email corpus, not a public benchmark.</span></details> The task was repetitive (millions of emails), mistakes were mostly cheap (one spam in the inbox), it ran at scale, and the patterns kept changing. That is exactly where ML shines.</p>
+
+<figure>
+  <svg viewBox="0 0 660 500" role="img" aria-label="A decision flow. Five yes or no questions lead down to 'ML is a good fit'. A no answer at any step leads to a simpler alternative such as writing a rule, collecting data first, or adding human review." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs>
+      <marker id="arrF" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker>
+    </defs>
+    <!-- questions -->
+    <rect x="40" y="20" width="330" height="50" rx="8" fill="#fff" stroke="#2346D6" stroke-width="1.5"/>
+    <text x="205" y="50" text-anchor="middle" font-size="13" fill="#1B1F3B">1. Is there a real pattern to learn?</text>
+    <rect x="40" y="100" width="330" height="50" rx="8" fill="#fff" stroke="#2346D6" stroke-width="1.5"/>
+    <text x="205" y="130" text-anchor="middle" font-size="13" fill="#1B1F3B">2. Do you have data, or can you collect it?</text>
+    <rect x="40" y="180" width="330" height="50" rx="8" fill="#fff" stroke="#2346D6" stroke-width="1.5"/>
+    <text x="205" y="210" text-anchor="middle" font-size="13" fill="#1B1F3B">3. Is it too complex for a few rules?</text>
+    <rect x="40" y="260" width="330" height="50" rx="8" fill="#fff" stroke="#2346D6" stroke-width="1.5"/>
+    <text x="205" y="290" text-anchor="middle" font-size="13" fill="#1B1F3B">4. Can you afford some wrong predictions?</text>
+    <rect x="40" y="340" width="330" height="50" rx="8" fill="#fff" stroke="#2346D6" stroke-width="1.5"/>
+    <text x="205" y="364" text-anchor="middle" font-size="13" fill="#1B1F3B">5. Will it repeat at scale,</text>
+    <text x="205" y="381" text-anchor="middle" font-size="13" fill="#1B1F3B">or keep changing over time?</text>
+    <rect x="80" y="425" width="250" height="50" rx="8" fill="#2346D6"/>
+    <text x="205" y="455" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">ML is a good fit</text>
+
+    <!-- yes arrows -->
+    <line x1="205" y1="70" x2="205" y2="98" stroke="#5A6080" stroke-width="1.5" marker-end="url(#arrF)"/>
+    <text x="214" y="89" font-size="11" fill="#087A57" font-weight="700">yes</text>
+    <line x1="205" y1="150" x2="205" y2="178" stroke="#5A6080" stroke-width="1.5" marker-end="url(#arrF)"/>
+    <text x="214" y="169" font-size="11" fill="#087A57" font-weight="700">yes</text>
+    <line x1="205" y1="230" x2="205" y2="258" stroke="#5A6080" stroke-width="1.5" marker-end="url(#arrF)"/>
+    <text x="214" y="249" font-size="11" fill="#087A57" font-weight="700">yes</text>
+    <line x1="205" y1="310" x2="205" y2="338" stroke="#5A6080" stroke-width="1.5" marker-end="url(#arrF)"/>
+    <text x="214" y="329" font-size="11" fill="#087A57" font-weight="700">yes</text>
+    <line x1="205" y1="390" x2="205" y2="423" stroke="#5A6080" stroke-width="1.5" marker-end="url(#arrF)"/>
+    <text x="214" y="411" font-size="11" fill="#087A57" font-weight="700">yes</text>
+
+    <!-- no arrows and exits -->
+    <line x1="370" y1="45" x2="428" y2="45" stroke="#5A6080" stroke-width="1.5" marker-end="url(#arrF)"/>
+    <text x="388" y="38" font-size="11" fill="#D63A2F" font-weight="700">no</text>
+    <rect x="430" y="20" width="220" height="50" rx="8" fill="#FFF4D6" stroke="#FFD978"/>
+    <text x="540" y="41" text-anchor="middle" font-size="12" fill="#2A2F4F">Nothing to learn</text>
+    <text x="540" y="58" text-anchor="middle" font-size="12" fill="#5A6080">(e.g. lottery numbers)</text>
+
+    <line x1="370" y1="125" x2="428" y2="125" stroke="#5A6080" stroke-width="1.5" marker-end="url(#arrF)"/>
+    <text x="388" y="118" font-size="11" fill="#D63A2F" font-weight="700">no</text>
+    <rect x="430" y="100" width="220" height="50" rx="8" fill="#FFF4D6" stroke="#FFD978"/>
+    <text x="540" y="121" text-anchor="middle" font-size="12" fill="#2A2F4F">Start with rules or people,</text>
+    <text x="540" y="138" text-anchor="middle" font-size="12" fill="#2A2F4F">collect data as you go</text>
+
+    <line x1="370" y1="205" x2="428" y2="205" stroke="#5A6080" stroke-width="1.5" marker-end="url(#arrF)"/>
+    <text x="388" y="198" font-size="11" fill="#D63A2F" font-weight="700">no</text>
+    <rect x="430" y="180" width="220" height="50" rx="8" fill="#FFF4D6" stroke="#FFD978"/>
+    <text x="540" y="210" text-anchor="middle" font-size="12" fill="#2A2F4F">Just write the rule</text>
+
+    <line x1="370" y1="285" x2="428" y2="285" stroke="#5A6080" stroke-width="1.5" marker-end="url(#arrF)"/>
+    <text x="388" y="278" font-size="11" fill="#D63A2F" font-weight="700">no</text>
+    <rect x="430" y="260" width="220" height="50" rx="8" fill="#FFF4D6" stroke="#FFD978"/>
+    <text x="540" y="281" text-anchor="middle" font-size="12" fill="#2A2F4F">Use rules, or put a human</text>
+    <text x="540" y="298" text-anchor="middle" font-size="12" fill="#2A2F4F">in charge of the decision</text>
+
+    <line x1="370" y1="365" x2="428" y2="365" stroke="#5A6080" stroke-width="1.5" marker-end="url(#arrF)"/>
+    <text x="388" y="358" font-size="11" fill="#D63A2F" font-weight="700">no</text>
+    <rect x="430" y="340" width="220" height="50" rx="8" fill="#FFF4D6" stroke="#FFD978"/>
+    <text x="540" y="361" text-anchor="middle" font-size="12" fill="#2A2F4F">A simpler process is</text>
+    <text x="540" y="378" text-anchor="middle" font-size="12" fill="#2A2F4F">probably cheaper</text>
+  </svg>
+  <figcaption>A quick sanity check before reaching for ML. Every &ldquo;no&rdquo; points to a simpler option (in yellow) that is often the better choice.</figcaption>
+</figure>
+
+<h3>When ML is not a good fit</h3>
+
+<p><strong>A simple solution already works.</strong> If the rule &ldquo;flag every order over $10,000 for manual review&rdquo; already catches most of the fraud you care about, a model adds cost and complexity for a small gain. Always start by asking what the simplest non-ML solution would achieve.</p>
+
+<p><strong>Wrong predictions are very expensive.</strong> Some decisions are so costly that being right most of the time isn&rsquo;t good enough. Zillow learned this the hard way. Its Zillow Offers business used price predictions to buy homes directly and resell them. In November 2021 the company shut the business down, laid off about a quarter of its staff, and took losses of hundreds of millions of dollars. Its CEO explained that &ldquo;the unpredictability in forecasting home prices far exceeds what we anticipated.&rdquo;<details class="note"><summary>3</summary><span class="note-body">GeekWire (November 2, 2021), &ldquo;Zillow to shutter home buying business and lay off 2,000 employees as its big real estate bet falters.&rdquo; Zillow announced the wind-down of Zillow Offers with its Q3 2021 results, cutting roughly 25% of staff (about 2,000 people) and reporting write-downs of more than $500 million related to the shutdown. The quoted line is from CEO Rich Barton.</span></details> When every wrong prediction means buying a house for too much money, a small average error adds up very quickly.</p>
+
+<p><strong>You need an exact, explainable answer.</strong> If a bank must explain to a regulator or a court precisely why a loan was rejected, a model whose reasoning nobody can read may not be acceptable.</p>
+
+<p><strong>You have very little data.</strong> A startup with 500 customer records shouldn&rsquo;t be building a churn prediction model. A spreadsheet and a few good questions will teach them more.</p>
+
+<p><strong>It isn&rsquo;t ethical.</strong> Some decisions shouldn&rsquo;t be automated at all, even if a model could technically make them.</p>
+
+<h3>Two middle paths worth knowing</h3>
+
+<p><strong>Use ML for one part of the problem.</strong> &ldquo;Not a good fit&rdquo; often applies to the whole problem but not to every piece of it. A customer support chatbot can use a model to figure out what the customer is asking about (a refund, a delivery problem, a password reset) and then hand over to fixed, rule-based steps for the actual refund process. The risky part stays under strict rules; the fuzzy part uses ML.</p>
+
+<p><strong>No data yet? Start without ML and collect it.</strong> Many successful ML systems began as a manual process. Suppose you want to automatically route support tickets to the right team. In the first few months, people read each ticket and route it by hand. Every routing decision they make is a labeled example. After enough months, you have the training data you didn&rsquo;t have at the start.</p>
+
+<div class="callout">
+  <p>A habit of practicing engineers: before proposing an ML solution, ask &ldquo;What is the simplest non-ML solution, and why isn&rsquo;t it good enough?&rdquo; If you can&rsquo;t answer the second half clearly, you probably don&rsquo;t need ML yet.</p>
+</div>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Where ML is used in the real world</h2>
+
+<p>ML has spread far beyond search engines and &ldquo;customers also bought&rdquo; recommendations. It shows up in two broad places: products used by everyday people (consumer applications) and the internal operations of businesses (enterprise applications).</p>
+
+<h3>Consumer applications</h3>
+
+<p>You interact with ML many times a day, usually without noticing. The keyboard on your phone suggests the next word based on how you type. When your phone takes a surprisingly clear photo in a dark room, a model has combined several frames and removed noise in a fraction of a second. Face unlock compares your face to a stored version of it. Machine translation turns a menu in another language into something you can read. Voice assistants chain together several models: one turns your speech into text, another works out what you want, and another builds a reply. Social media feeds use ranking models to decide, every time you open the app, which of thousands of possible posts appear first.</p>
+
+<h3>Enterprise applications</h3>
+
+<p>Inside companies, ML is often less visible but worth a lot of money. The easiest way to understand each use case is to ask two questions: what does the model look at, and what does it predict?</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Use case</th><th>What the model looks at</th><th>What it predicts</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>Fraud detection</td><td>Amount, merchant, location, time, the card&rsquo;s past behavior</td><td>How likely this transaction is fraudulent</td></tr>
+    <tr><td>Price optimization</td><td>Demand, competitor prices, time until the event, stock left</td><td>The price that best balances sales and profit</td></tr>
+    <tr><td>Demand forecasting</td><td>Past sales, season, holidays, promotions, weather</td><td>How many units will sell next week, per store</td></tr>
+    <tr><td>Churn prediction</td><td>Usage drops, support complaints, payment failures</td><td>Which customers are likely to leave soon</td></tr>
+    <tr><td>Support ticket routing</td><td>The text of the ticket</td><td>Which team should handle it</td></tr>
+    <tr><td>Brand monitoring</td><td>Social media posts and reviews</td><td>Whether people are talking positively or negatively</td></tr>
+    <tr><td>Predictive maintenance</td><td>Sensor readings: temperature, vibration, pressure</td><td>Which machine is likely to fail soon</td></tr>
+    <tr><td>Content moderation</td><td>Posts, images, videos</td><td>Which items probably break the rules and need human review</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>A few of these deserve a sentence more. <strong>Fraud detection</strong> is one of the oldest uses of ML in industry. When you tap your card, a model scores the transaction within milliseconds, before the payment is approved; a high score can trigger a block or a verification text. <strong>Price optimization</strong> is behind airline fares and ride-sharing prices that change with demand; models forecast how many people will want a seat or a ride, and pricing logic uses those forecasts. <strong>Churn prediction</strong> matters because keeping an existing customer is usually much cheaper than finding a new one; if a model flags a customer who is about to leave, the company can offer help or a discount before it&rsquo;s too late. <strong>Content moderation</strong> exists because large platforms receive far more posts than any human team could read, so models decide which items humans should look at first.</p>
+
+<div class="callout">
+  <p>These examples look clean on paper. In practice, they are messy. A fraud system might be a dozen models chained together. A pricing system might be retrained every day by a dedicated team. When you read that a company &ldquo;uses ML,&rdquo; picture a group of engineers maintaining a whole system, not one person with a notebook.</p>
+</div>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>ML in research vs. ML in production</h2>
+
+<p>This is the most important mindset shift in the whole article. Most of us learn ML in a research-style setting: a course, a Kaggle competition, a paper. Production works by different rules. The book summarizes the main differences like this:</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th></th><th>Research</th><th>Production</th></tr>
+  </thead>
+  <tbody>
+    <tr><td><strong>Requirements</strong></td><td>Best score on a benchmark dataset</td><td>Different people want different, sometimes conflicting, things</td></tr>
+    <tr><td><strong>Computational priority</strong></td><td>Fast training, high throughput</td><td>Fast inference, low latency</td></tr>
+    <tr><td><strong>Data</strong></td><td>Static, clean, well prepared</td><td>Constantly changing, messy, often biased</td></tr>
+    <tr><td><strong>Fairness</strong></td><td>Often not a focus</td><td>Must be considered</td></tr>
+    <tr><td><strong>Interpretability</strong></td><td>Often not a focus</td><td>Must be considered</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Let&rsquo;s go through each row in plain terms.</p>
+
+<h3>1. Requirements: many people, many goals</h3>
+
+<p>In research, there is usually one clear goal: beat the current best score on a well-known dataset. In production, a model serves many people who want different things, and they don&rsquo;t always agree.</p>
+
+<p>Imagine you&rsquo;re building restaurant recommendations for a food app that earns a commission on each order. The ML engineers want the model that predicts which restaurant each user will order from most accurately. The sales team wants the model to favor expensive restaurants, because a bigger bill means a bigger commission. The product team notices that slower recommendations mean fewer orders, so they want answers that load almost instantly. The platform team is trying to upgrade the servers and wants fewer model updates in the meantime. And the manager wants the best profit margin, which might mean using a cheaper, simpler model.</p>
+
+<p>No single model makes everyone happy. A big part of an ML engineer&rsquo;s job is understanding these goals, explaining the trade-offs clearly, and helping the team decide.</p>
+
+<div class="table-wrap">
+<table>
+  <thead>
+    <tr><th>Who</th><th>What they want from the model</th><th>What it pulls against</th></tr>
+  </thead>
+  <tbody>
+    <tr><td>ML engineers</td><td>The most accurate predictions</td><td>Accurate models are often bigger and slower</td></tr>
+    <tr><td>Sales</td><td>More orders from expensive restaurants</td><td>Users may not want those restaurants</td></tr>
+    <tr><td>Product</td><td>Recommendations that load almost instantly</td><td>Rules out large, slow models</td></tr>
+    <tr><td>Platform team</td><td>Few changes while servers are upgraded</td><td>Slows down model updates</td></tr>
+    <tr><td>Management</td><td>The best profit margin</td><td>May favor a cheaper, simpler model</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>The Netflix Prize is a well-known example of research and production goals pulling apart. In 2009, Netflix awarded a $1 million prize to a team that improved its rating predictions by 10%. The winning solution combined many models into one large ensemble. Netflix tested it and decided the extra accuracy did &ldquo;not seem to justify the engineering effort&rdquo; needed to run it in production.<details class="note"><summary>4</summary><span class="note-body">Netflix Technology Blog (April 2012), &ldquo;Netflix Recommendations: Beyond the 5 stars (Part 1).&rdquo; Netflix explained that it evaluated the winning Grand Prize solution and that the additional accuracy gains did not appear to justify the engineering effort required to bring them into production.</span></details> Netflix also moved away from judging its recommendations by rating accuracy alone, and toward measures of what members actually watch and whether they keep their subscription.<details class="note"><summary>5</summary><span class="note-body">Gomez-Uribe, C.A. and Hunt, N. (2015). &ldquo;The Netflix Recommender System: Algorithms, Business Value, and Innovation.&rdquo; ACM Transactions on Management Information Systems, 6(4). The paper describes Netflix evaluating its recommender through engagement and retention in A/B tests rather than rating-prediction error alone.</span></details> A winning score is a research goal. A system that is affordable to run and keeps customers happy is a production goal.</p>
+
+<h3>2. Computational priority: inference speed matters more than training speed</h3>
+
+<p>In research, you train a model many times while you experiment, so you want training to be fast. In production, a model is trained occasionally but used constantly. Every time a user opens the app, the model must produce a prediction. Producing a prediction is called <em>inference</em>, and its speed is what users feel.</p>
+
+<p>Two words come up again and again here, and they are easy to mix up:</p>
+
+<div class="terms">
+  <div class="terms-label">Two terms to keep straight</div>
+  <dl>
+    <dt>Latency</dt>
+    <dd>How long one request takes, from the moment it arrives to the moment the answer is ready. Users feel latency directly.</dd>
+    <dt>Throughput</dt>
+    <dd>How many requests the system can finish in a given amount of time, for example 1,000 predictions per second. Your server bill depends heavily on throughput.</dd>
+  </dl>
+</div>
+
+<p>A coffee shop is a good way to picture it. Latency is how long you personally wait for your coffee. Throughput is how many coffees the shop sells per hour. A barista could wait until four orders arrive and make them all together. The shop now sells more coffee per hour (higher throughput), but the first customer waits longer (higher latency). Models work the same way. Servers, and especially GPUs, can process a group of requests (a <em>batch</em>) almost as fast as a single request, so batching raises throughput but can make some users wait.</p>
+
+<figure>
+  <svg viewBox="0 0 660 250" role="img" aria-label="Timeline comparison. Processing four requests one at a time gives each request 10 milliseconds of latency. Waiting to batch them together means the first request waits 45 milliseconds, but the server finishes four requests in 15 milliseconds of work." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <!-- axis -->
+    <line x1="130" y1="210" x2="630" y2="210" stroke="#5A6080" stroke-width="1"/>
+    <g font-size="11" fill="#5A6080" text-anchor="middle">
+      <line x1="130" y1="206" x2="130" y2="214" stroke="#5A6080"/><text x="130" y="228">0 ms</text>
+      <line x1="230" y1="206" x2="230" y2="214" stroke="#5A6080"/><text x="230" y="228">10</text>
+      <line x1="330" y1="206" x2="330" y2="214" stroke="#5A6080"/><text x="330" y="228">20</text>
+      <line x1="430" y1="206" x2="430" y2="214" stroke="#5A6080"/><text x="430" y="228">30</text>
+      <line x1="530" y1="206" x2="530" y2="214" stroke="#5A6080"/><text x="530" y="228">40</text>
+      <line x1="630" y1="206" x2="630" y2="214" stroke="#5A6080"/><text x="630" y="228">50</text>
+    </g>
+    <text x="380" y="246" text-anchor="middle" font-size="11" fill="#5A6080">Requests R1 to R4 arrive at 0, 10, 20 and 30 ms</text>
+
+    <!-- Row A -->
+    <text x="10" y="58" font-size="12" font-weight="700" fill="#1B1F3B">One at a time</text>
+    <text x="10" y="74" font-size="11" fill="#5A6080">10 ms each</text>
+    <rect x="130" y="45" width="98" height="34" rx="4" fill="#A9BCFF"/>
+    <text x="179" y="67" text-anchor="middle" font-size="12" fill="#1B1F3B">R1</text>
+    <rect x="230" y="45" width="98" height="34" rx="4" fill="#A9BCFF"/>
+    <text x="279" y="67" text-anchor="middle" font-size="12" fill="#1B1F3B">R2</text>
+    <rect x="330" y="45" width="98" height="34" rx="4" fill="#A9BCFF"/>
+    <text x="379" y="67" text-anchor="middle" font-size="12" fill="#1B1F3B">R3</text>
+    <rect x="430" y="45" width="98" height="34" rx="4" fill="#A9BCFF"/>
+    <text x="479" y="67" text-anchor="middle" font-size="12" fill="#1B1F3B">R4</text>
+    <text x="540" y="58" font-size="11" fill="#2346D6" font-weight="700">every request</text>
+    <text x="540" y="73" font-size="11" fill="#2346D6" font-weight="700">waits 10 ms</text>
+
+    <!-- Row B -->
+    <text x="10" y="148" font-size="12" font-weight="700" fill="#1B1F3B">Batch of 4</text>
+    <text x="10" y="164" font-size="11" fill="#5A6080">15 ms for all 4</text>
+    <g fill="#5A6080">
+      <circle cx="130" cy="120" r="4"/><circle cx="230" cy="120" r="4"/><circle cx="330" cy="120" r="4"/><circle cx="430" cy="120" r="4"/>
+    </g>
+    <g font-size="10" fill="#5A6080" text-anchor="middle">
+      <text x="130" y="110">R1</text><text x="230" y="110">R2</text><text x="330" y="110">R3</text><text x="430" y="110">R4</text>
+    </g>
+    <line x1="130" y1="128" x2="430" y2="128" stroke="#D63A2F" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <text x="280" y="145" text-anchor="middle" font-size="11" fill="#D63A2F">R1 sits waiting for the batch to fill</text>
+    <rect x="430" y="150" width="150" height="34" rx="4" fill="#2346D6"/>
+    <text x="505" y="172" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">R1 to R4 together</text>
+    <text x="590" y="163" font-size="11" fill="#D63A2F" font-weight="700">R1: 45 ms</text>
+    <text x="590" y="178" font-size="11" fill="#5A6080">R4: 15 ms</text>
+  </svg>
+  <figcaption>Batching does more work per second (4 requests in 15 ms of processing instead of 40 ms), but the earliest request waits much longer. Numbers are illustrative.</figcaption>
+</figure>
+
+<p>Why does this matter so much? Small differences multiply. Suppose one model answers in 5 milliseconds and another in 50 milliseconds. A 45 millisecond difference sounds tiny. At 100 million requests a day, it adds up to about 1,250 hours of extra serving time every single day (0.045 seconds &times; 100,000,000 &divide; 3,600). You pay for that time in servers, and your users feel it as a slower app.</p>
+
+<p>This is why a model that trains slowly but predicts quickly is often a better production choice than one that trains quickly but predicts slowly. It&rsquo;s also why engineers learn techniques such as quantization, pruning, and distillation, which make a trained model smaller and faster at the cost of a little accuracy. Those techniques get their own article later in the series.</p>
+
+<h3>Latency is a spread, not a single number</h3>
+
+<p>One more detail trips up many newcomers. Latency is different for every request, so it&rsquo;s a distribution. Reporting only the average hides the users who had the worst experience.</p>
+
+<p>Suppose you measure 20 requests and get these times in milliseconds: 32, 35, 38, 40, 41, 42, 44, 45, 46, 48, 50, 52, 55, 58, 60, 62, 65, 70, 420, 950. Most requests are fast. Two are very slow. The average works out to about 113 ms, which describes almost nobody: 18 of the 20 requests were far faster than that, and two were far slower.</p>
+
+<p>Engineers use <em>percentiles</em> instead. The 50th percentile (p50, also called the median) means half of the requests were faster than this value. The 95th percentile (p95) means 95% of requests were faster, so it describes the slowest 5%. For the list above, p50 is 49 ms and p95 is about 447 ms. Teams usually set goals on high percentiles, such as &ldquo;p99 under 100 ms,&rdquo; because the slow requests are the ones that make users give up.</p>
+
+<figure>
+  <svg viewBox="0 0 660 210" role="img" aria-label="Dot plot of 20 request latencies. Eighteen dots cluster between 30 and 70 milliseconds; two dots sit at 420 and 950. The median is 49 milliseconds, the mean is 113 milliseconds, and the 95th percentile is about 447 milliseconds." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <!-- axis 0..1000 ms mapped to x 40..620 -->
+    <line x1="40" y1="170" x2="620" y2="170" stroke="#5A6080"/>
+    <g font-size="11" fill="#5A6080" text-anchor="middle">
+      <line x1="40" y1="166" x2="40" y2="174" stroke="#5A6080"/><text x="40" y="188">0 ms</text>
+      <line x1="185" y1="166" x2="185" y2="174" stroke="#5A6080"/><text x="185" y="188">250</text>
+      <line x1="330" y1="166" x2="330" y2="174" stroke="#5A6080"/><text x="330" y="188">500</text>
+      <line x1="475" y1="166" x2="475" y2="174" stroke="#5A6080"/><text x="475" y="188">750</text>
+      <line x1="620" y1="166" x2="620" y2="174" stroke="#5A6080"/><text x="620" y="188">1000</text>
+    </g>
+    <text x="330" y="205" text-anchor="middle" font-size="11" fill="#5A6080">Latency per request</text>
+
+    <!-- stacked dots: bin 20-40 (3), 40-60 (11), 60-80 (4) -->
+    <g fill="#5A6080">
+      <circle cx="58" cy="161" r="3.5"/><circle cx="58" cy="153" r="3.5"/><circle cx="58" cy="145" r="3.5"/>
+      <circle cx="69" cy="161" r="3.5"/><circle cx="69" cy="153" r="3.5"/><circle cx="69" cy="145" r="3.5"/><circle cx="69" cy="137" r="3.5"/>
+      <circle cx="69" cy="129" r="3.5"/><circle cx="69" cy="121" r="3.5"/><circle cx="69" cy="113" r="3.5"/><circle cx="69" cy="105" r="3.5"/>
+      <circle cx="69" cy="97" r="3.5"/><circle cx="69" cy="89" r="3.5"/><circle cx="69" cy="81" r="3.5"/>
+      <circle cx="81" cy="161" r="3.5"/><circle cx="81" cy="153" r="3.5"/><circle cx="81" cy="145" r="3.5"/><circle cx="81" cy="137" r="3.5"/>
+      <circle cx="284" cy="161" r="3.5"/>
+      <circle cx="591" cy="161" r="3.5"/>
+    </g>
+
+    <!-- markers -->
+    <line x1="68" y1="40" x2="68" y2="165" stroke="#2346D6" stroke-width="1.5"/>
+    <text x="74" y="36" font-size="11" font-weight="700" fill="#2346D6">p50 = 49 ms</text>
+    <line x1="106" y1="58" x2="106" y2="165" stroke="#D63A2F" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="112" y="62" font-size="11" font-weight="700" fill="#D63A2F">mean = 113 ms (describes almost no one)</text>
+    <line x1="299" y1="84" x2="299" y2="165" stroke="#1B1F3B" stroke-width="1.5"/>
+    <text x="305" y="88" font-size="11" font-weight="700" fill="#1B1F3B">p95 &asymp; 447 ms</text>
+  </svg>
+  <figcaption>Most requests are fast, a few are very slow. The mean lands in an empty gap; percentiles describe what users actually experience. Values computed from the 20 example requests above.</figcaption>
+</figure>
+
+<h3>3. Data: clean and fixed vs. messy and moving</h3>
+
+<p>Research datasets are a gift. Someone has already collected them, cleaned them, labeled them carefully, and frozen them, so every researcher works on exactly the same rows. Production data is nothing like that.</p>
+
+<p><strong>Values go missing.</strong> A sensor goes offline. A user skips the &ldquo;age&rdquo; field. An API call times out and the field arrives empty.</p>
+
+<p><strong>Samples are biased.</strong> Historical data records decisions people made in the past, including their mistakes and prejudices. A hiring model trained on years of past hiring decisions will learn whatever patterns those decisions contained, fair or not.</p>
+
+<p><strong>Labels arrive late or wrong.</strong> In fraud detection, you often don&rsquo;t know a transaction was fraudulent until the customer disputes it weeks or even months later. Until then, it sits in your data labeled &ldquo;legitimate.&rdquo;</p>
+
+<p><strong>The world shifts.</strong> The data a model sees after launch slowly (or suddenly) stops looking like the data it was trained on. This is called <em>distribution shift</em>. It can be gradual, like a user base getting older over the years, or sudden, like the way the COVID-19 lockdowns in 2020 changed shopping, travel, and work habits almost overnight.</p>
+
+<p><strong>The data never stops arriving.</strong> In research you load a file once. In production, new data flows in every second, and your pipelines must handle it continuously.</p>
+
+<h3>4. Fairness: real people, real consequences</h3>
+
+<p>In a research paper, fairness can be mentioned in a short &ldquo;limitations&rdquo; section at the end. In production, a biased model harms real people, often at large scale.</p>
+
+<p>Amazon learned this with an experimental recruiting tool. The tool learned from about ten years of resumes submitted to the company, most of them from men, which reflected who had historically been hired in tech. It learned to downgrade resumes that included the word &ldquo;women&rsquo;s,&rdquo; as in &ldquo;women&rsquo;s chess club captain,&rdquo; and it downgraded graduates of two all-women&rsquo;s colleges. Amazon eventually scrapped the project.<details class="note"><summary>6</summary><span class="note-body">Dastin, J. (October 10, 2018). &ldquo;Amazon scraps secret AI recruiting tool that showed bias against women.&rdquo; Reuters. The tool was trained on roughly a decade of resumes, penalized resumes containing the word &ldquo;women&rsquo;s,&rdquo; and downgraded graduates of two all-women&rsquo;s colleges. The team working on it was disbanded by early 2017.</span></details> Nobody programmed the model to be unfair. It copied the patterns in the data it was given.</p>
+
+<p>Scale makes this worse. A model that treats 1% of users unfairly sounds like a small problem until you remember that 1% of 50 million users is half a million people.</p>
+
+<h3>5. Interpretability: being able to explain why</h3>
+
+<p>Interpretability means being able to understand why a model made a particular decision. In production it matters for three reasons. Users and business leaders need to trust the model before they rely on it. Some decisions legally require reasons; in the United States, for example, lenders must tell rejected applicants the main reasons for the decision. And engineers need it to debug: when a model makes a strange prediction, you can&rsquo;t fix it if you can&rsquo;t see what drove it. Tools such as SHAP and LIME exist to show which inputs pushed a prediction up or down.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>ML systems vs. traditional software</h2>
+
+<p>ML systems are software, so it&rsquo;s tempting to build them exactly the way we build any other software. Many good software engineering habits do carry over. But some important things work differently, and those differences explain why ML systems are hard to maintain.</p>
+
+<h3>Who writes the rules?</h3>
+
+<p>In 2017, Andrej Karpathy wrote an essay calling neural networks &ldquo;Software 2.0.&rdquo;<details class="note"><summary>7</summary><span class="note-body">Karpathy, A. (November 11, 2017). &ldquo;Software 2.0.&rdquo; Medium. Karpathy describes Software 1.0 as explicit instructions written by a programmer, and Software 2.0 as a program found by optimization against a goal, expressed as neural network weights rather than human-readable code.</span></details> His point was simple. In traditional software (Software 1.0), a programmer writes the rules. In ML (Software 2.0), the programmer provides examples of the desired behavior, and an optimization process finds the rules.</p>
+
+<figure>
+  <svg viewBox="0 0 660 270" role="img" aria-label="Traditional software takes input data and rules written by a person, runs a program, and produces answers. Machine learning takes input data and known answers, runs training, and produces the rules as a model." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs>
+      <marker id="arrS" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker>
+    </defs>
+    <text x="10" y="22" font-size="13" font-weight="700" fill="#1B1F3B">Traditional software</text>
+    <rect x="10" y="35" width="160" height="38" rx="6" fill="#F4F5FB" stroke="#CDD2E6"/>
+    <text x="90" y="59" text-anchor="middle" font-size="12" fill="#2A2F4F">Input data</text>
+    <rect x="10" y="83" width="160" height="38" rx="6" fill="#fff" stroke="#2346D6" stroke-width="1.5"/>
+    <text x="90" y="107" text-anchor="middle" font-size="12" font-weight="700" fill="#2346D6">Rules you write</text>
+    <rect x="260" y="53" width="140" height="50" rx="6" fill="#F4F5FB" stroke="#CDD2E6"/>
+    <text x="330" y="83" text-anchor="middle" font-size="12" fill="#2A2F4F">Program runs</text>
+    <rect x="490" y="59" width="160" height="38" rx="6" fill="#F4F5FB" stroke="#CDD2E6"/>
+    <text x="570" y="83" text-anchor="middle" font-size="12" fill="#2A2F4F">Answers</text>
+    <line x1="170" y1="54" x2="258" y2="72" stroke="#5A6080" stroke-width="1.5" marker-end="url(#arrS)"/>
+    <line x1="170" y1="102" x2="258" y2="86" stroke="#5A6080" stroke-width="1.5" marker-end="url(#arrS)"/>
+    <line x1="400" y1="78" x2="488" y2="78" stroke="#5A6080" stroke-width="1.5" marker-end="url(#arrS)"/>
+    <text x="444" y="70" text-anchor="middle" font-size="11" fill="#5A6080">produces</text>
+
+    <line x1="10" y1="140" x2="650" y2="140" stroke="#E2E5F1"/>
+
+    <text x="10" y="165" font-size="13" font-weight="700" fill="#1B1F3B">Machine learning</text>
+    <rect x="10" y="178" width="160" height="38" rx="6" fill="#F4F5FB" stroke="#CDD2E6"/>
+    <text x="90" y="202" text-anchor="middle" font-size="12" fill="#2A2F4F">Input data</text>
+    <rect x="10" y="226" width="160" height="38" rx="6" fill="#F4F5FB" stroke="#CDD2E6"/>
+    <text x="90" y="250" text-anchor="middle" font-size="12" fill="#2A2F4F">Known answers (labels)</text>
+    <rect x="260" y="196" width="140" height="50" rx="6" fill="#F4F5FB" stroke="#CDD2E6"/>
+    <text x="330" y="226" text-anchor="middle" font-size="12" fill="#2A2F4F">Training</text>
+    <rect x="490" y="202" width="160" height="38" rx="6" fill="#fff" stroke="#2346D6" stroke-width="1.5"/>
+    <text x="570" y="226" text-anchor="middle" font-size="12" font-weight="700" fill="#2346D6">Rules (the model)</text>
+    <line x1="170" y1="197" x2="258" y2="215" stroke="#5A6080" stroke-width="1.5" marker-end="url(#arrS)"/>
+    <line x1="170" y1="245" x2="258" y2="229" stroke="#5A6080" stroke-width="1.5" marker-end="url(#arrS)"/>
+    <line x1="400" y1="221" x2="488" y2="221" stroke="#5A6080" stroke-width="1.5" marker-end="url(#arrS)"/>
+    <text x="444" y="213" text-anchor="middle" font-size="11" fill="#5A6080">produces</text>
+  </svg>
+  <figcaption>The rules move from an input to an output. In traditional software you write them; in ML you supply examples and training writes them for you.</figcaption>
+</figure>
+
+<p>Here is a hand-written loan rule in ordinary Python:</p>
+
+<pre><code>def should_approve_loan(credit_score, income, debt):
+    if credit_score &gt; 700 and income / debt &gt; 3:
+        return True
+    return False</code></pre>
+
+<p>Anyone can read it, and it always gives the same answer for the same inputs. When it breaks, it usually breaks loudly. For example, if <code>debt</code> is 0, Python raises a <code>ZeroDivisionError</code> and you find the bug right away.</p>
+
+<p>Now look at the ML version of the same idea. Instead of writing the rule, we give a model thousands of past applications and the decisions that were made on them. Below, the past decisions secretly followed the same rule as above (with a few random mistakes mixed in), and we ask a small decision tree to learn from them. A decision tree is useful for teaching because, unlike most models, you can print out what it learned.</p>
+
+<pre><code>import numpy as np
+from sklearn.tree import DecisionTreeClassifier, export_text
+
+rng = np.random.default_rng(0)
+n = 2000
+credit = rng.integers(500, 850, n)
+income_to_debt = rng.uniform(0.5, 6.0, n)
+
+# Past decisions followed a hidden rule, with 3% random mistakes
+approved = ((credit &gt; 700) &amp; (income_to_debt &gt; 3)).astype(int)
+mistakes = rng.random(n) &lt; 0.03
+approved[mistakes] = 1 - approved[mistakes]
+
+X = np.column_stack([credit, income_to_debt])
+tree = DecisionTreeClassifier(max_depth=2, random_state=0).fit(X, approved)
+print(export_text(tree, feature_names=["credit_score", "income_to_debt"], decimals=1))</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>|--- credit_score &lt;= 700.5
+|   |--- income_to_debt &lt;= 4.7
+|   |   |--- class: 0
+|   |--- income_to_debt &gt;  4.7
+|   |   |--- class: 0
+|--- credit_score &gt;  700.5
+|   |--- income_to_debt &lt;= 3.0
+|   |   |--- class: 0
+|   |--- income_to_debt &gt;  3.0
+|   |   |--- class: 1</code></pre>
+
+<p>Nobody told the tree &ldquo;700&rdquo; or &ldquo;3.&rdquo; It found both numbers on its own, just from the examples: approve only when the credit score is above about 700 and the income-to-debt ratio is above 3. (It also made one extra split on the left side where both branches say &ldquo;0&rdquo;. Trees sometimes do that; it doesn&rsquo;t change any answer here.) That is Software 2.0 in miniature.</p>
+
+<p>The catch is that this tree is the easy case. A gradient boosting model made of hundreds of trees, or a neural network with millions of weights, also contains learned rules, but no person can read them. You can only test the model by feeding it inputs and watching what comes out.</p>
+
+<h3>ML systems fail silently</h3>
+
+<p>When traditional software breaks, it usually announces it: an exception, a crash, an error message, a failing test. When an ML model breaks, it usually keeps working. It keeps returning predictions, often with high confidence. They are simply wrong.</p>
+
+<p>Here is a small, realistic example. A model is trained on income measured in <em>thousands</em> of dollars (so 45 means $45,000). Months later, another team changes an upstream pipeline and starts sending income in plain dollars (45000). Nothing crashes. Watch what happens to the predictions:</p>
+
+<pre><code>import numpy as np
+from sklearn.linear_model import LogisticRegression
+
+rng = np.random.default_rng(0)
+income = rng.uniform(20_000, 150_000, 2000)          # dollars
+approved = (income &gt; 60_000).astype(int)
+
+# The model is trained on income in thousands of dollars
+model = LogisticRegression(max_iter=1000).fit((income / 1000).reshape(-1, 1), approved)
+
+applicants = np.array([45_000, 80_000, 120_000])
+print(model.predict_proba((applicants / 1000).reshape(-1, 1))[:, 1].round(3))  # correct units
+print(model.predict_proba(applicants.reshape(-1, 1))[:, 1].round(3))           # after the upstream change</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>[0. 1. 1.]
+[1. 1. 1.]</code></pre>
+
+<p>The applicant earning $45,000 should be rejected, and with the correct units the model gives them an approval probability of 0. After the upstream change, the same applicant gets a probability of 1.0. There was no error, no warning, and no crash. If this ran in production, the model would approve everyone, and the first sign of trouble might be a pile of bad loans months later.</p>
+
+<figure>
+  <svg viewBox="0 0 660 230" role="img" aria-label="Comparison. In traditional software, a bad input causes an error, which triggers an alert so an engineer fixes it. In an ML system, the same kind of bad input goes into the model, which returns a confident prediction, the decision is made, and no alert fires." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs>
+      <marker id="arrX" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker>
+    </defs>
+    <text x="10" y="22" font-size="13" font-weight="700" fill="#1B1F3B">Traditional software</text>
+    <rect x="10" y="35" width="135" height="56" rx="6" fill="#F4F5FB" stroke="#CDD2E6"/>
+    <text x="77" y="60" text-anchor="middle" font-size="12" fill="#2A2F4F">Bad input</text>
+    <text x="77" y="77" text-anchor="middle" font-size="11" fill="#5A6080">(debt = 0)</text>
+    <rect x="180" y="35" width="135" height="56" rx="6" fill="#F4F5FB" stroke="#CDD2E6"/>
+    <text x="247" y="68" text-anchor="middle" font-size="12" fill="#2A2F4F">Program</text>
+    <rect x="350" y="35" width="135" height="56" rx="6" fill="#FFE9E6" stroke="#FFB4AA"/>
+    <text x="417" y="60" text-anchor="middle" font-size="12" font-weight="700" fill="#D63A2F">Error raised</text>
+    <text x="417" y="77" text-anchor="middle" font-size="11" fill="#D63A2F">ZeroDivisionError</text>
+    <rect x="520" y="35" width="130" height="56" rx="6" fill="#E3F8EF" stroke="#12B886"/>
+    <text x="585" y="60" text-anchor="middle" font-size="12" fill="#087A57" font-weight="700">Alert fires,</text>
+    <text x="585" y="77" text-anchor="middle" font-size="12" fill="#087A57" font-weight="700">bug gets fixed</text>
+    <line x1="145" y1="63" x2="178" y2="63" stroke="#5A6080" stroke-width="1.5" marker-end="url(#arrX)"/>
+    <line x1="315" y1="63" x2="348" y2="63" stroke="#5A6080" stroke-width="1.5" marker-end="url(#arrX)"/>
+    <line x1="485" y1="63" x2="518" y2="63" stroke="#5A6080" stroke-width="1.5" marker-end="url(#arrX)"/>
+
+    <text x="10" y="135" font-size="13" font-weight="700" fill="#1B1F3B">ML system</text>
+    <rect x="10" y="148" width="135" height="56" rx="6" fill="#F4F5FB" stroke="#CDD2E6"/>
+    <text x="77" y="173" text-anchor="middle" font-size="12" fill="#2A2F4F">Bad input</text>
+    <text x="77" y="190" text-anchor="middle" font-size="11" fill="#5A6080">(dollars, not thousands)</text>
+    <rect x="180" y="148" width="135" height="56" rx="6" fill="#F4F5FB" stroke="#CDD2E6"/>
+    <text x="247" y="181" text-anchor="middle" font-size="12" fill="#2A2F4F">Model</text>
+    <rect x="350" y="148" width="135" height="56" rx="6" fill="#F4F5FB" stroke="#CDD2E6"/>
+    <text x="417" y="173" text-anchor="middle" font-size="12" fill="#2A2F4F">Confident answer</text>
+    <text x="417" y="190" text-anchor="middle" font-size="11" fill="#5A6080">approve, p = 1.0</text>
+    <rect x="520" y="148" width="130" height="56" rx="6" fill="#FFE9E6" stroke="#FFB4AA"/>
+    <text x="585" y="173" text-anchor="middle" font-size="12" fill="#D63A2F" font-weight="700">Loan approved.</text>
+    <text x="585" y="190" text-anchor="middle" font-size="12" fill="#D63A2F" font-weight="700">No alert.</text>
+    <line x1="145" y1="176" x2="178" y2="176" stroke="#5A6080" stroke-width="1.5" marker-end="url(#arrX)"/>
+    <line x1="315" y1="176" x2="348" y2="176" stroke="#5A6080" stroke-width="1.5" marker-end="url(#arrX)"/>
+    <line x1="485" y1="176" x2="518" y2="176" stroke="#5A6080" stroke-width="1.5" marker-end="url(#arrX)"/>
+    <text x="502" y="222" text-anchor="middle" font-size="11" fill="#D63A2F">no error anywhere in this path</text>
+  </svg>
+  <figcaption>The same kind of mistake has very different outcomes. Ordinary code stops and complains; an ML model carries on and gives a wrong answer with full confidence.</figcaption>
+</figure>
+
+<p>This is why monitoring is not optional in production ML. Teams keep watching three things:</p>
+
+<ul>
+  <li><strong>The inputs.</strong> Does the incoming data still look like the training data? In the example above, a simple check that income values suddenly became 1,000 times larger would have caught the problem on day one.</li>
+  <li><strong>The predictions.</strong> Is the model suddenly approving far more people, or flagging far fewer transactions, than usual?</li>
+  <li><strong>The business results.</strong> Are the outcomes the model was built to improve (fewer bad loans, more orders, fewer complaints) actually moving in the right direction?</li>
+</ul>
+
+<h3>Code, data, and settings all need versions</h3>
+
+<p>Traditional software mostly has one thing to track: the code. If something breaks, you look at what changed in the code. An ML model is the result of three things together: the code that trained it, the exact data it was trained on, and the settings used during training (the hyperparameters, such as the learning rate or tree depth). Change any one of them and you get a different model.</p>
+
+<figure>
+  <svg viewBox="0 0 660 230" role="img" aria-label="Three inputs, the training code, the dataset version, and the training settings, all feed into a training run that produces a model file. Each input is tracked with a tool: Git for code, DVC for data, and MLflow or Weights and Biases for settings and results." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs>
+      <marker id="arrV" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker>
+    </defs>
+    <rect x="10" y="15" width="200" height="50" rx="6" fill="#FFE9E6" stroke="#FFB4AA"/>
+    <text x="110" y="37" text-anchor="middle" font-size="12" font-weight="700" fill="#2A2F4F">Code</text>
+    <text x="110" y="54" text-anchor="middle" font-size="11" fill="#5A6080">training script, features</text>
+    <rect x="10" y="85" width="200" height="50" rx="6" fill="#E3F8EF" stroke="#9FE3C7"/>
+    <text x="110" y="107" text-anchor="middle" font-size="12" font-weight="700" fill="#2A2F4F">Data</text>
+    <text x="110" y="124" text-anchor="middle" font-size="11" fill="#5A6080">the exact dataset version</text>
+    <rect x="10" y="155" width="200" height="50" rx="6" fill="#F0EAFF" stroke="#CDB8F5"/>
+    <text x="110" y="177" text-anchor="middle" font-size="12" font-weight="700" fill="#2A2F4F">Settings</text>
+    <text x="110" y="194" text-anchor="middle" font-size="11" fill="#5A6080">hyperparameters, random seed</text>
+
+    <text x="222" y="34" font-size="11" fill="#D63A2F" font-weight="700">Git</text>
+    <text x="222" y="104" font-size="11" fill="#087A57" font-weight="700">DVC</text>
+    <text x="222" y="200" font-size="11" fill="#7A4BD8" font-weight="700">MLflow, W&amp;B</text>
+
+    <rect x="330" y="85" width="140" height="50" rx="6" fill="#F4F5FB" stroke="#CDD2E6"/>
+    <text x="400" y="115" text-anchor="middle" font-size="12" fill="#2A2F4F">Training run</text>
+    <rect x="530" y="85" width="120" height="50" rx="6" fill="#2346D6"/>
+    <text x="590" y="115" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">Model file</text>
+
+    <line x1="210" y1="40" x2="328" y2="96" stroke="#5A6080" stroke-width="1.5" marker-end="url(#arrV)"/>
+    <line x1="210" y1="110" x2="328" y2="110" stroke="#5A6080" stroke-width="1.5" marker-end="url(#arrV)"/>
+    <line x1="210" y1="180" x2="328" y2="124" stroke="#5A6080" stroke-width="1.5" marker-end="url(#arrV)"/>
+    <line x1="470" y1="110" x2="528" y2="110" stroke="#5A6080" stroke-width="1.5" marker-end="url(#arrV)"/>
+    <text x="499" y="102" text-anchor="middle" font-size="11" fill="#5A6080">produces</text>
+    <text x="500" y="200" text-anchor="middle" font-size="12" fill="#D63A2F">Change any one input and you get a different model.</text>
+  </svg>
+  <figcaption>To reproduce or debug a model, you need all three inputs, not just the code. Each input is colour-matched to a common tool for tracking it.</figcaption>
+</figure>
+
+<p>So when a model starts behaving badly, the first questions are: which version of the code trained it, which exact dataset did it see, and which settings were used? If you can&rsquo;t answer those, debugging turns into guesswork. This is why teams use tools such as Git for code, DVC (Data Version Control) for datasets, and MLflow or Weights &amp; Biases to record each training run. Data also needs its own testing: checking that values fall in expected ranges, that no column has suddenly gone empty, and that no one has slipped bad or even deliberately misleading examples into the training set.</p>
+
+<p>Model size adds one more difference. Large models can need many gigabytes of memory, which affects where they can run (a big server, a phone, a browser) and how fast they can answer. Ordinary application code rarely forces those decisions.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>An ML system is never &ldquo;done&rdquo;</h2>
+
+<p>A traditional software feature is usually finished once it ships, unless the requirements change. An ML model starts going out of date on the day it launches, because the world it learned from keeps changing. New fraud tricks appear. Fashions change. A competitor launches a new product. Prices rise. The model doesn&rsquo;t know any of this until you retrain it on new data.</p>
+
+<figure>
+  <svg viewBox="0 0 660 330" role="img" aria-label="A loop of six steps: collect and label data, train the model, evaluate offline, deploy, monitor in production, notice decay, then back to collecting data. The center reads: the world keeps changing." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs>
+      <marker id="arrL" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2346D6"/></marker>
+    </defs>
+    <rect x="250" y="26" width="160" height="38" rx="19" fill="#fff" stroke="#2346D6" stroke-width="1.5"/>
+    <text x="330" y="50" text-anchor="middle" font-size="12" fill="#1B1F3B">Collect &amp; label data</text>
+    <rect x="449" y="86" width="160" height="38" rx="19" fill="#fff" stroke="#2346D6" stroke-width="1.5"/>
+    <text x="529" y="110" text-anchor="middle" font-size="12" fill="#1B1F3B">Train the model</text>
+    <rect x="449" y="206" width="160" height="38" rx="19" fill="#fff" stroke="#2346D6" stroke-width="1.5"/>
+    <text x="529" y="230" text-anchor="middle" font-size="12" fill="#1B1F3B">Evaluate offline</text>
+    <rect x="250" y="266" width="160" height="38" rx="19" fill="#2346D6"/>
+    <text x="330" y="290" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">Deploy</text>
+    <rect x="51" y="206" width="160" height="38" rx="19" fill="#fff" stroke="#2346D6" stroke-width="1.5"/>
+    <text x="131" y="230" text-anchor="middle" font-size="12" fill="#1B1F3B">Monitor in production</text>
+    <rect x="51" y="86" width="160" height="38" rx="19" fill="#FFE9E6" stroke="#D63A2F" stroke-width="1.5"/>
+    <text x="131" y="110" text-anchor="middle" font-size="12" fill="#D63A2F" font-weight="700">Notice decay</text>
+
+    <line x1="405" y1="64" x2="468" y2="84" stroke="#2346D6" stroke-width="1.5" marker-end="url(#arrL)"/>
+    <line x1="529" y1="124" x2="529" y2="204" stroke="#2346D6" stroke-width="1.5" marker-end="url(#arrL)"/>
+    <line x1="470" y1="246" x2="405" y2="266" stroke="#2346D6" stroke-width="1.5" marker-end="url(#arrL)"/>
+    <line x1="255" y1="266" x2="192" y2="246" stroke="#2346D6" stroke-width="1.5" marker-end="url(#arrL)"/>
+    <line x1="131" y1="206" x2="131" y2="126" stroke="#2346D6" stroke-width="1.5" marker-end="url(#arrL)"/>
+    <line x1="190" y1="86" x2="253" y2="66" stroke="#2346D6" stroke-width="1.5" marker-end="url(#arrL)"/>
+
+    <text x="139" y="170" font-size="11" fill="#5A6080">metrics drift</text>
+    <text x="537" y="170" font-size="11" fill="#5A6080">new version</text>
+    <text x="330" y="160" text-anchor="middle" font-size="14" font-weight="700" fill="#1B1F3B">The world</text>
+    <text x="330" y="180" text-anchor="middle" font-size="14" font-weight="700" fill="#1B1F3B">keeps changing</text>
+  </svg>
+  <figcaption>Deployment is one step in a loop, not the finish line. Monitoring spots decay, and the loop starts again with fresh data.</figcaption>
+</figure>
+
+<p>Keeping this loop running needs its own infrastructure:</p>
+
+<ul>
+  <li><strong>Automated retraining pipelines</strong> that pull fresh data and train a new version of the model without someone doing it by hand each time.</li>
+  <li><strong>A/B testing</strong>, which means sending part of your traffic to the new model and the rest to the old one, then comparing real results before switching everyone over.</li>
+  <li><strong>Rollback</strong>, the ability to switch back to the previous model within minutes if the new one turns out worse.</li>
+  <li><strong>Human review</strong> for high-stakes decisions, such as medical diagnoses or large loans, even after much of the process is automated.</li>
+</ul>
+
+<p>This also changes what the job looks like. After a model ships, you don&rsquo;t move on and forget it. You own it: you respond when monitoring alerts fire, you review whether it needs retraining, and you stay in regular contact with product and data teams about what is changing around it.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Putting it together: what a real ML project looks like</h2>
+
+<p>Here is a realistic timeline for building a fraud detection model at a mid-size fintech company. The details will differ between companies, but the overall shape is very common.</p>
+
+<figure>
+  <svg viewBox="0 0 660 340" role="img" aria-label="Gantt chart of a 20-week fraud project. Modeling takes weeks 10 to 12, a small slice. Scoping, data audit, feature engineering, evaluation, staged rollout, retraining and ongoing reviews take the rest." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs>
+      <marker id="arrG" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#A9BCFF"/></marker>
+    </defs>
+    <!-- scale: week w -> x = 210 + w*21.5 -->
+    <g font-size="12" fill="#2A2F4F">
+      <text x="10" y="31">Scope, define &ldquo;fraud&rdquo;</text>
+      <text x="10" y="63">Data audit and fixes</text>
+      <text x="10" y="95">Feature engineering</text>
+      <text x="10" y="127" font-weight="700" fill="#2346D6">Modeling</text>
+      <text x="10" y="159">Evaluation and fixes</text>
+      <text x="10" y="191">5% rollout</text>
+      <text x="10" y="223">Full rollout, dashboards</text>
+      <text x="10" y="255">New fraud pattern, retrain</text>
+      <text x="10" y="287">Ongoing reviews, audits</text>
+    </g>
+    <rect x="210" y="16" width="64.5" height="22" rx="4" fill="#FFD978"/>
+    <rect x="274.5" y="48" width="64.5" height="22" rx="4" fill="#FFD978"/>
+    <rect x="339" y="80" width="64.5" height="22" rx="4" fill="#FFD978"/>
+    <rect x="403.5" y="112" width="64.5" height="22" rx="4" fill="#2346D6"/>
+    <rect x="468" y="144" width="43" height="22" rx="4" fill="#FFD978"/>
+    <rect x="511" y="176" width="21.5" height="22" rx="4" fill="#FFD978"/>
+    <rect x="532.5" y="208" width="21.5" height="22" rx="4" fill="#FFD978"/>
+    <rect x="575.5" y="240" width="43" height="22" rx="4" fill="#FFD978"/>
+    <rect x="618.5" y="272" width="16" height="22" rx="4" fill="#A9BCFF"/>
+    <line x1="634" y1="283" x2="650" y2="283" stroke="#A9BCFF" stroke-width="3" marker-end="url(#arrG)"/>
+
+    <line x1="210" y1="305" x2="640" y2="305" stroke="#5A6080"/>
+    <g font-size="11" fill="#5A6080" text-anchor="middle">
+      <text x="210" y="322">wk 0</text>
+      <text x="317.5" y="322">5</text>
+      <text x="425" y="322">10</text>
+      <text x="532.5" y="322">15</text>
+      <text x="640" y="322">20</text>
+    </g>
+  </svg>
+  <figcaption>The blue bar is the part most courses teach. It is about three weeks out of a project that never really ends.</figcaption>
+</figure>
+
+<div class="stage-sequence">
+  <div class="stage-item">
+    <div class="stage-node">1</div>
+    <div class="stage-content"><div class="stage-label">Weeks 1 to 3: scoping</div><p>Work out what &ldquo;fraud&rdquo; actually means for this company. Is it any transaction a customer later disputes (a <em>chargeback</em>), only confirmed fraud cases, or both? Agree with the product and finance teams on how success will be measured.</p></div>
+  </div>
+  <div class="stage-item">
+    <div class="stage-node">2</div>
+    <div class="stage-content"><div class="stage-label">Weeks 4 to 6: data audit</div><p>Three years of transaction data exist, but 18 months of it turn out to have a labeling problem. The team works with data engineering to fix the pipeline before any model can be trusted.</p></div>
+  </div>
+  <div class="stage-item">
+    <div class="stage-node">3</div>
+    <div class="stage-content"><div class="stage-label">Weeks 7 to 9: feature engineering</div><p>The team builds more than 50 features from raw transactions. Several of them turn out to cause <em>data leakage</em>: they quietly use information that wouldn&rsquo;t be available at the moment of a real transaction, which makes the model look far better in testing than it will be in real life. Those features are rebuilt.</p></div>
+  </div>
+  <div class="stage-item">
+    <div class="stage-node">4</div>
+    <div class="stage-content"><div class="stage-label">Weeks 10 to 12: modeling</div><p>A simple logistic regression comes first, as a baseline to beat. Then gradient boosting. A neural network performs only slightly better while costing about ten times more to run, so the team ships the gradient boosting model.</p></div>
+  </div>
+  <div class="stage-item">
+    <div class="stage-node">5</div>
+    <div class="stage-content"><div class="stage-label">Weeks 13 to 14: evaluation</div><p>The model catches a smaller share of fraud in one geographic region (its <em>recall</em> is lower there). The cause: that region is underrepresented in the training data. The team collects more examples and retrains.</p></div>
+  </div>
+  <div class="stage-item">
+    <div class="stage-node">6</div>
+    <div class="stage-content"><div class="stage-label">Week 15: careful launch</div><p>The model is switched on for 5% of traffic using a <em>feature flag</em>, a setting that turns a feature on for some users and off for others without a new release. The team watches closely.</p></div>
+  </div>
+  <div class="stage-item">
+    <div class="stage-node">7</div>
+    <div class="stage-content"><div class="stage-label">Week 16: full rollout</div><p>Everyone gets the new model. Dashboards and alerts go live.</p></div>
+  </div>
+  <div class="stage-item">
+    <div class="stage-node">8</div>
+    <div class="stage-content"><div class="stage-label">Around weeks 18 to 19: the world changes</div><p>Fraudsters try a new pattern. Monitoring shows performance dropping, and the team retrains on the newest data.</p></div>
+  </div>
+  <div class="stage-item">
+    <div class="stage-node">9</div>
+    <div class="stage-content"><div class="stage-label">From then on: ownership</div><p>Regular reviews, fairness checks, retraining, and infrastructure upgrades, for as long as the model is in use.</p></div>
+  </div>
+</div>
+
+<p>Building the model itself took about three weeks. Everything else took the rest, and the &ldquo;rest&rdquo; never fully ends. That ratio is the single most useful thing to remember from this article.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Key takeaways</h2>
+
+<ul>
+  <li>A production ML system is much more than a model. Business goals, data pipelines, features, serving, monitoring, and feedback loops make up most of the work.</li>
+  <li>Use ML when there is a real, complex pattern, you have (or can collect) data, the task repeats at scale, mistakes are affordable, and patterns change over time. If a simple rule works, use the rule.</li>
+  <li>Production ML is judged by business results, speed for users, cost, fairness, and explainability, not by benchmark accuracy alone.</li>
+  <li>Latency is felt by users and is best described with percentiles such as p95 and p99, not averages.</li>
+  <li>ML systems fail silently. Monitoring the inputs, the predictions, and the business results is as important as the model itself.</li>
+  <li>A model depends on code, data, and settings together; all three must be versioned to reproduce or debug it.</li>
+  <li>An ML system is never finished. Retraining, testing, rollback, and ownership are part of the job.</li>
+</ul>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<p><strong>Next:</strong> Article 2 looks at how ML systems are designed before any model is trained: linking ML metrics to business goals, the four requirements every production system must meet (reliability, scalability, maintainability, and adaptability), the iterative process real projects follow, and how the way you frame a problem can matter more than the algorithm you choose.</p>
+
+<div class="end-mark" aria-hidden="true"><span></span></div>
+
+<div class="sources">
+  <div class="sources-label">Sources</div>
+  <ol>
+    <li>Sculley, D. et al. (2015). &ldquo;Hidden Technical Debt in Machine Learning Systems.&rdquo; NeurIPS 2015.</li>
+    <li>Graham, P. (2002). &ldquo;A Plan for Spam.&rdquo; paulgraham.com.</li>
+    <li>GeekWire (November 2, 2021). Zillow shuts down Zillow Offers and lays off about 25% of staff.</li>
+    <li>Netflix Technology Blog (2012). &ldquo;Netflix Recommendations: Beyond the 5 stars (Part 1).&rdquo;</li>
+    <li>Gomez-Uribe, C.A. and Hunt, N. (2015). &ldquo;The Netflix Recommender System.&rdquo; ACM TMIS 6(4).</li>
+    <li>Dastin, J. (2018). &ldquo;Amazon scraps secret AI recruiting tool that showed bias against women.&rdquo; Reuters.</li>
+    <li>Karpathy, A. (2017). &ldquo;Software 2.0.&rdquo; Medium.</li>
+    <li>Huyen, C. (2022). <em>Designing Machine Learning Systems</em>, Chapter 1. O&rsquo;Reilly Media.</li>
+  </ol>
+</div>
+
+<div class="post-footer">
+  <p>Machine Learning Systems, Article 1 of 11. Based on <em>Designing Machine Learning Systems</em> by Chip Huyen (O&rsquo;Reilly, 2022). Code outputs shown in this article were produced by running the code.</p>
+</div>
+
+</article>
+</body>
+</html>

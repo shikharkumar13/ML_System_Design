@@ -1,0 +1,1118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Training Data | Machine Learning Systems</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page: #F6F7FC;
+    --card: #FFFFFF;
+    --ink: #1B1F3B;
+    --ink-soft: #2A2F4F;
+    --ink-muted: #5A6080;
+    --blue: #2346D6;
+    --blue-tint: #E8EDFF;
+    --coral: #FF5A4E;
+    --coral-dark: #D63A2F;
+    --coral-tint: #FFE9E6;
+    --sun: #FFC53D;
+    --sun-tint: #FFF4D6;
+    --mint: #12B886;
+    --mint-dark: #087A57;
+    --mint-tint: #E3F8EF;
+    --violet: #7A4BD8;
+    --violet-tint: #F0EAFF;
+    --line: #E2E5F1;
+    --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', 'Menlo', 'Courier New', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--serif);
+    font-size: 20px;
+    line-height: 1.8;
+    color: var(--ink);
+    background: var(--page);
+    padding: 2.5rem 1rem 4rem;
+  }
+
+  .post { max-width: 884px; margin: 0 auto; counter-reset: section; }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--blue);
+    color: #fff;
+    border-radius: 22px;
+    padding: 2.6rem 2.6rem 2.4rem;
+    margin-bottom: 2.8rem;
+  }
+  .hero::before, .hero::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .hero::before { width: 260px; height: 260px; right: -70px; top: -90px; background: var(--coral); }
+  .hero::after { width: 150px; height: 150px; right: 120px; bottom: -80px; background: var(--sun); }
+  .hero > * { position: relative; z-index: 1; }
+  .hero .dot-mint {
+    position: absolute; z-index: 0;
+    width: 64px; height: 64px; border-radius: 50%;
+    right: 40px; bottom: 34px;
+    background: var(--mint);
+  }
+
+  .series-label {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--sun);
+    border-radius: 999px;
+    padding: 0.32rem 0.9rem;
+    margin-bottom: 1.2rem;
+  }
+
+  h1 {
+    font-family: var(--display);
+    font-size: 2.9rem;
+    line-height: 1.1;
+    font-weight: 800;
+    margin-bottom: 0.8rem;
+    letter-spacing: -0.02em;
+    max-width: 18ch;
+  }
+
+  .subtitle {
+    font-size: 1.15rem;
+    color: #E3E8FF;
+    line-height: 1.6;
+    max-width: 52ch;
+  }
+
+  /* Section break: three coloured dots */
+  .brk { display: flex; justify-content: center; gap: 10px; margin: 3rem 0; }
+  .brk span { width: 9px; height: 9px; border-radius: 50%; background: var(--blue); }
+  .brk::before, .brk::after { content: ''; width: 9px; height: 9px; border-radius: 50%; }
+  .brk::before { background: var(--coral); }
+  .brk::after { background: var(--sun); }
+  .brk { flex-direction: row; }
+  .brk span { order: 1; }
+  .brk::after { order: 2; }
+
+  /* Section headings with numbered colour chips */
+  h2 {
+    font-family: var(--display);
+    font-size: 1.8rem;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    margin: 0 0 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    counter-increment: section;
+  }
+  h2::before {
+    content: counter(section, decimal-leading-zero);
+    flex: 0 0 auto;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--blue);
+    border-radius: 10px;
+    padding: 0.3rem 0.55rem;
+    letter-spacing: 0;
+  }
+  h2:nth-of-type(4n+2)::before { background: var(--coral-dark); }
+  h2:nth-of-type(4n+3)::before { background: var(--mint-dark); }
+  h2:nth-of-type(4n+4)::before { background: var(--violet); }
+
+  h3 {
+    font-family: var(--display);
+    font-size: 1.28rem;
+    font-weight: 700;
+    margin: 2rem 0 0.7rem;
+    color: var(--ink);
+  }
+
+  p { margin-bottom: 1.3rem; }
+
+  .lede::first-letter {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 3.7em;
+    line-height: 0.8;
+    float: left;
+    padding-right: 0.1em;
+    padding-top: 0.05em;
+    color: var(--coral-dark);
+  }
+
+  ul, ol { margin: 0.6rem 0 1.3rem 1.5rem; }
+  li { margin-bottom: 0.55rem; }
+  li::marker { color: var(--blue); font-weight: 700; }
+
+  strong { font-weight: 700; color: var(--ink); }
+  a { color: var(--blue); }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.82em;
+    background: var(--violet-tint);
+    color: #4B2A9E;
+    padding: 0.12em 0.42em;
+    border-radius: 5px;
+  }
+
+  pre {
+    background: #1B1F3B;
+    border-radius: 14px;
+    padding: 1.15rem 1.3rem;
+    overflow-x: auto;
+    margin: 1.2rem 0 1.5rem;
+    font-size: 0.8rem;
+    line-height: 1.65;
+    border-top: 4px solid var(--violet);
+  }
+  pre code { background: none; padding: 0; font-size: inherit; color: #E6E9FA; }
+  .out-label {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--mint-dark);
+    margin: -0.6rem 0 0.4rem;
+  }
+  pre.output { background: var(--mint-tint); border-top: 4px solid var(--mint); }
+  pre.output code { color: #0B3D2E; }
+
+  .callout {
+    background: var(--sun-tint);
+    border: 2px solid var(--sun);
+    border-radius: 16px;
+    padding: 1.1rem 1.3rem 1.1rem 3.2rem;
+    margin: 1.8rem 0;
+    font-size: 0.97rem;
+    position: relative;
+  }
+  .callout::before {
+    content: '!';
+    position: absolute;
+    left: 1rem; top: 1.05rem;
+    width: 1.5rem; height: 1.5rem;
+    border-radius: 50%;
+    background: var(--sun);
+    color: var(--ink);
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 0.95rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .callout p:last-child { margin-bottom: 0; }
+
+  .terms {
+    background: var(--violet-tint);
+    border-radius: 16px;
+    padding: 1.1rem 1.3rem 0.5rem;
+    margin: 1.7rem 0;
+    font-size: 0.96rem;
+  }
+  .terms .terms-label { font-family: var(--mono); font-size: 0.78rem; font-weight: 600; color: var(--violet); margin-bottom: 0.5rem; }
+  .terms dt { font-family: var(--display); font-weight: 700; }
+  .terms dd { margin: 0 0 0.8rem 0; color: var(--ink-soft); }
+
+  .table-wrap { overflow-x: auto; margin: 1.3rem 0 1.8rem; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; line-height: 1.55; }
+  th {
+    background: var(--blue);
+    color: #fff;
+    font-family: var(--display);
+    padding: 0.7rem 0.9rem;
+    text-align: left;
+    font-weight: 700;
+  }
+  td { padding: 0.65rem 0.9rem; border-top: 1px solid var(--line); vertical-align: top; }
+  tr:nth-child(even) td { background: #F8F9FE; }
+
+  figure {
+    margin: 2.3rem 0;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 1.4rem 1.4rem 1.1rem;
+    box-shadow: 0 6px 20px rgba(35, 70, 214, 0.06);
+  }
+  figure svg { display: block; width: 100%; height: auto; }
+  figcaption {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    margin-top: 0.9rem;
+    padding-top: 0.8rem;
+    border-top: 1px dashed var(--line);
+    line-height: 1.6;
+  }
+
+  /* Timeline */
+  .stage-sequence { position: relative; margin: 1.3rem 0 0.6rem; }
+  .stage-sequence::before {
+    content: '';
+    position: absolute;
+    left: 20px; top: 10px; bottom: 10px;
+    width: 3px;
+    border-radius: 2px;
+    background: linear-gradient(var(--blue), var(--coral), var(--sun), var(--mint));
+  }
+  .stage-item { position: relative; display: flex; align-items: flex-start; gap: 1.1rem; margin-bottom: 1rem; }
+  .stage-node {
+    position: relative; z-index: 1;
+    flex: 0 0 42px; width: 42px; height: 42px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #fff;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 0.85rem;
+    display: flex; align-items: center; justify-content: center;
+    border: 3px solid var(--page);
+  }
+  .stage-item:nth-child(4n+2) .stage-node { background: var(--coral-dark); }
+  .stage-item:nth-child(4n+3) .stage-node { background: var(--mint-dark); }
+  .stage-item:nth-child(4n+4) .stage-node { background: var(--violet); }
+  .stage-content {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    margin-top: 0.1rem;
+  }
+  .stage-content .stage-label { font-family: var(--display); font-size: 0.98rem; font-weight: 700; color: var(--ink); margin-bottom: 0.35rem; }
+  .stage-content p { margin-bottom: 0; font-size: 0.97rem; }
+
+  /* Inline expandable footnotes */
+  .note { display: inline; }
+  .note summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 0.66em;
+    font-weight: 600;
+    color: #fff;
+    background: var(--blue);
+    border-radius: 999px;
+    min-width: 1.45em;
+    height: 1.45em;
+    padding: 0 0.3em;
+    margin-left: 0.15em;
+    vertical-align: 0.35em;
+    list-style: none;
+  }
+  .note summary::-webkit-details-marker { display: none; }
+  .note summary::marker { content: ""; }
+  .note[open] summary { background: var(--ink-muted); }
+  .note summary:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+  .note .note-body {
+    display: block;
+    margin: 0.7rem 0 1rem;
+    padding: 0.9rem 1.1rem;
+    background: var(--blue-tint);
+    border-radius: 12px;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+
+  .sources { margin-top: 3.2rem; padding: 1.4rem 1.5rem; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+  .sources .sources-label { font-family: var(--display); font-size: 1rem; font-weight: 700; color: var(--blue); margin-bottom: 0.7rem; }
+  .sources ol { margin: 0 0 0 1.2rem; padding: 0; }
+  .sources li { font-family: var(--mono); font-size: 0.76rem; color: var(--ink-muted); line-height: 1.6; margin-bottom: 0.45rem; }
+
+  .post-footer {
+    margin-top: 2rem; padding-top: 1.3rem; border-top: 1px solid var(--line);
+    font-family: var(--mono); font-size: 0.78rem; color: var(--ink-muted);
+  }
+
+  .end-mark { display: flex; justify-content: center; gap: 8px; margin-top: 2.6rem; }
+  .end-mark span { width: 12px; height: 12px; background: var(--blue); border-radius: 3px; transform: rotate(45deg); }
+
+  @media (max-width: 600px) {
+    body { font-size: 17px; padding: 1.5rem 0.9rem 3rem; }
+    .hero { padding: 1.8rem 1.4rem 1.7rem; border-radius: 16px; }
+    .hero::before { width: 160px; height: 160px; right: -60px; top: -60px; }
+    .hero::after, .hero .dot-mint { display: none; }
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.4rem; }
+    figure { padding: 1rem 0.8rem 0.9rem; border-radius: 14px; }
+    .lede::first-letter { font-size: 3em; }
+    pre { font-size: 0.72rem; }
+  }
+  /* Requirement / concept cards */
+  .card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem 0 1.8rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-top: 5px solid var(--blue); border-radius: 16px; padding: 1.05rem 1.2rem 1.1rem; }
+  .card:nth-child(4n+2) { border-top-color: var(--coral); }
+  .card:nth-child(4n+3) { border-top-color: var(--mint); }
+  .card:nth-child(4n+4) { border-top-color: var(--violet); }
+  .card h4 { font-family: var(--display); font-size: 1.08rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .card .q { font-family: var(--mono); font-size: 0.74rem; color: var(--ink-muted); margin-bottom: 0.45rem; }
+  .card p { font-size: 0.93rem; line-height: 1.65; margin: 0; color: var(--ink-soft); }
+  @media (max-width: 600px) { .card-grid { grid-template-columns: 1fr; } }
+
+</style>
+</head>
+<body>
+<article class="post">
+<div class="hero">
+  <span class="dot-mint" aria-hidden="true"></span>
+  <p class="series-label">Machine Learning Systems, Article 4 of 11</p>
+  <h1>Training data</h1>
+  <p class="subtitle">Sampling, labeling, class imbalance, and data augmentation: the work that turns raw data into something a model can actually learn from, and the hidden traps along the way.</p>
+</div>
+
+<p class="lede">You almost never train on all your data. You don&rsquo;t have access to every transaction your company will ever process. You can&rsquo;t afford to compute features over ten years of logs for every experiment. And even when you do have the data, most of it has no label: nobody told you which transactions were fraud, which emails were spam, or which photos contain a cat.</p>
+
+<p>Article 3 covered how raw data is collected, stored, and moved. This article covers the next step: turning that raw data into a <em>training set</em>. In this article you will learn:</p>
+
+<ul>
+  <li>how to choose which data to train on (sampling), and how the wrong choice quietly biases a model</li>
+  <li>where labels come from, why they are often the real bottleneck, and six ways to get them</li>
+  <li>why rare events like fraud break ordinary models and metrics, and how to fix it</li>
+  <li>how data augmentation creates more training signal from data you already have</li>
+</ul>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Sampling: choosing what the model sees</h2>
+
+<p>Sampling means choosing a subset of data from a larger population. You sample for two reasons. Sometimes you simply can&rsquo;t get the whole population (you can&rsquo;t observe every customer who might ever use your app). Other times you have the data but processing all of it would be too slow or expensive, so you pick a smaller set for experiments.</p>
+
+<p>How you sample shapes what the model learns. A badly chosen sample gives the model a distorted picture of the world, and that distortion usually stays hidden until the model meets real users and does badly on exactly the cases your sample left out.</p>
+
+<figure>
+  <svg viewBox="0 0 840 240" role="img" aria-label="A population of 60 items includes 4 rare ones. A simple random sample of 10 happens to contain no rare items. A stratified sample guarantees 2 rare items. A weighted sample that makes rare items 5 times more likely contains 3." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <text x="20" y="24" font-size="13" font-weight="700" fill="#1B1F3B">Population: 60 items, 4 rare</text>
+    <g fill="#2346D6">
+      <circle cx="30" cy="50" r="7"/><circle cx="54" cy="50" r="7"/><circle cx="78" cy="50" r="7"/><circle cx="102" cy="50" r="7"/><circle cx="126" cy="50" r="7"/><circle cx="150" cy="50" r="7"/><circle cx="174" cy="50" r="7"/><circle cx="198" cy="50" r="7"/><circle cx="222" cy="50" r="7"/><circle cx="246" cy="50" r="7"/>
+      <circle cx="30" cy="74" r="7"/><circle cx="54" cy="74" r="7"/><circle cx="102" cy="74" r="7"/><circle cx="126" cy="74" r="7"/><circle cx="150" cy="74" r="7"/><circle cx="174" cy="74" r="7"/><circle cx="198" cy="74" r="7"/><circle cx="222" cy="74" r="7"/><circle cx="246" cy="74" r="7"/>
+      <circle cx="30" cy="98" r="7"/><circle cx="54" cy="98" r="7"/><circle cx="78" cy="98" r="7"/><circle cx="102" cy="98" r="7"/><circle cx="126" cy="98" r="7"/><circle cx="150" cy="98" r="7"/><circle cx="174" cy="98" r="7"/><circle cx="222" cy="98" r="7"/><circle cx="246" cy="98" r="7"/>
+      <circle cx="30" cy="122" r="7"/><circle cx="54" cy="122" r="7"/><circle cx="78" cy="122" r="7"/><circle cx="102" cy="122" r="7"/><circle cx="126" cy="122" r="7"/><circle cx="150" cy="122" r="7"/><circle cx="174" cy="122" r="7"/><circle cx="198" cy="122" r="7"/><circle cx="222" cy="122" r="7"/><circle cx="246" cy="122" r="7"/>
+      <circle cx="30" cy="146" r="7"/><circle cx="54" cy="146" r="7"/><circle cx="78" cy="146" r="7"/><circle cx="126" cy="146" r="7"/><circle cx="150" cy="146" r="7"/><circle cx="174" cy="146" r="7"/><circle cx="198" cy="146" r="7"/><circle cx="222" cy="146" r="7"/><circle cx="246" cy="146" r="7"/>
+      <circle cx="30" cy="170" r="7"/><circle cx="54" cy="170" r="7"/><circle cx="78" cy="170" r="7"/><circle cx="102" cy="170" r="7"/><circle cx="126" cy="170" r="7"/><circle cx="150" cy="170" r="7"/><circle cx="174" cy="170" r="7"/><circle cx="198" cy="170" r="7"/><circle cx="222" cy="170" r="7"/>
+    </g>
+    <g fill="#FF5A4E" stroke="#D63A2F" stroke-width="1.5">
+      <circle cx="78" cy="74" r="7"/><circle cx="198" cy="98" r="7"/><circle cx="102" cy="146" r="7"/><circle cx="246" cy="170" r="7"/>
+    </g>
+
+    <rect x="285" y="36" width="170" height="160" rx="12" fill="#F4F5FB" stroke="#CDD2E6"/>
+    <text x="370" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">Simple random</text>
+    <g fill="#2346D6"><circle cx="314" cy="90" r="7"/><circle cx="342" cy="90" r="7"/><circle cx="370" cy="90" r="7"/><circle cx="398" cy="90" r="7"/><circle cx="426" cy="90" r="7"/><circle cx="314" cy="116" r="7"/><circle cx="342" cy="116" r="7"/><circle cx="370" cy="116" r="7"/><circle cx="398" cy="116" r="7"/><circle cx="426" cy="116" r="7"/></g>
+    <text x="370" y="156" text-anchor="middle" font-size="12" font-weight="700" fill="#D63A2F">0 rare items</text>
+    <text x="370" y="176" text-anchor="middle" font-size="11" fill="#5A6080">possible, and common</text>
+
+    <rect x="475" y="36" width="170" height="160" rx="12" fill="#E3F8EF" stroke="#9FE3C7"/>
+    <text x="560" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">Stratified</text>
+    <g fill="#2346D6"><circle cx="504" cy="90" r="7"/><circle cx="532" cy="90" r="7"/><circle cx="560" cy="90" r="7"/><circle cx="588" cy="90" r="7"/><circle cx="616" cy="90" r="7"/><circle cx="504" cy="116" r="7"/><circle cx="532" cy="116" r="7"/><circle cx="560" cy="116" r="7"/></g>
+    <g fill="#FF5A4E" stroke="#D63A2F" stroke-width="1.5"><circle cx="588" cy="116" r="7"/><circle cx="616" cy="116" r="7"/></g>
+    <text x="560" y="156" text-anchor="middle" font-size="12" font-weight="700" fill="#087A57">2 rare items</text>
+    <text x="560" y="176" text-anchor="middle" font-size="11" fill="#5A6080">each group sampled separately</text>
+
+    <rect x="665" y="36" width="165" height="160" rx="12" fill="#F0EAFF" stroke="#CDB8F5"/>
+    <text x="747" y="58" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">Weighted</text>
+    <g fill="#2346D6"><circle cx="692" cy="90" r="7"/><circle cx="719" cy="90" r="7"/><circle cx="746" cy="90" r="7"/><circle cx="773" cy="90" r="7"/><circle cx="800" cy="90" r="7"/><circle cx="692" cy="116" r="7"/><circle cx="719" cy="116" r="7"/></g>
+    <g fill="#FF5A4E" stroke="#D63A2F" stroke-width="1.5"><circle cx="746" cy="116" r="7"/><circle cx="773" cy="116" r="7"/><circle cx="800" cy="116" r="7"/></g>
+    <text x="747" y="156" text-anchor="middle" font-size="12" font-weight="700" fill="#7A4BD8">3 rare items</text>
+    <text x="747" y="176" text-anchor="middle" font-size="11" fill="#5A6080">rare items 5&#215; more likely</text>
+    <text x="560" y="226" text-anchor="middle" font-size="12" fill="#5A6080">each panel draws 10 items from the same population</text>
+  </svg>
+  <figcaption>The same population, three ways of drawing 10 items. Only the last two make sure the rare group shows up. Samples are illustrative.</figcaption>
+</figure>
+
+<h3>Nonprobability sampling</h3>
+
+<p>In nonprobability sampling, data is chosen by some rule other than chance, so some items have no real chance of being picked while others are heavily overrepresented. This nearly always introduces bias. It&rsquo;s worth naming the common forms, because teams fall into them without noticing:</p>
+
+<ul>
+  <li><strong>Convenience sampling:</strong> using whatever is easiest to get, such as the first 100,000 reviews an API will give you rather than a fair sample of all reviews.</li>
+  <li><strong>Snowball sampling:</strong> starting from a few known examples and following links to find more, such as starting with known bot accounts and collecting the accounts they interact with. Useful for finding rare cases, but the result reflects the network you followed, not the real population.</li>
+  <li><strong>Judgment sampling:</strong> letting an expert choose. A doctor picking &ldquo;typical&rdquo; X-rays builds their own idea of typical into the data.</li>
+  <li><strong>Quota sampling:</strong> taking a fixed number from each group (say, 200 reviews per star rating) without choosing randomly within each group.</li>
+</ul>
+
+<div class="callout">
+  <p>Nonprobability sampling is everywhere in real projects. Train a content moderation model on posts users reported, and you aren&rsquo;t learning from a fair sample of harmful content. You&rsquo;re learning from content someone found annoying enough to report, which misses subtle harm and harm aimed at people less likely to use the report button. The sampling method, more than the algorithm, is one of the most common sources of bias in production ML.</p>
+</div>
+
+<h3>Simple random sampling</h3>
+
+<p>Every item has the same chance of being picked, like drawing names from a hat. It&rsquo;s easy and unbiased by design. Its weakness is rare groups. If only 0.1% of transactions are fraud, a random 1% sample might contain only a handful of fraud cases, or none at all, which is far too few for a model to learn from.</p>
+
+<h3>Stratified sampling</h3>
+
+<p>To fix the rare-group problem, split the population into groups (called <em>strata</em>) and sample from each group separately. That guarantees every group appears. If enterprise customers are 2% of your users but your most valuable churn risk, stratifying by plan type makes sure the model sees enough of them.</p>
+
+<p>The same idea matters when you split data into training and test sets. With rare classes, a purely random split can leave the test set with almost none of them, making your evaluation meaningless. Here&rsquo;s a dataset of 2,000 transactions with about 1% fraud, split three different ways:</p>
+
+<pre><code>import numpy as np
+from sklearn.model_selection import train_test_split
+
+rng = np.random.default_rng(1)
+y = (rng.random(2_000) &lt; 0.01).astype(int)     # about 1% fraud
+X = np.arange(len(y)).reshape(-1, 1)
+
+print("fraud cases in full data:", y.sum())
+for seed in range(3):
+    _, _, _, y_test = train_test_split(X, y, test_size=0.2, random_state=seed)
+    _, _, _, y_strat = train_test_split(X, y, test_size=0.2, random_state=seed, stratify=y)
+    print(f"split {seed}: random test set has {y_test.sum()} fraud, stratified has {y_strat.sum()}")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>fraud cases in full data: 18
+split 0: random test set has 4 fraud, stratified has 4
+split 1: random test set has 1 fraud, stratified has 4
+split 2: random test set has 5 fraud, stratified has 4</code></pre>
+
+<p>With random splitting, the test set holds anywhere from 1 to 5 fraud cases depending on luck. Judging a fraud model on a single fraud case tells you almost nothing. Stratified splitting gives 4 every time, matching the true 1% rate.</p>
+
+<h3>Weighted sampling</h3>
+
+<p>Instead of grouping, you give each item its own chance of being selected, based on what you care about. You might give recent transactions a higher weight because they better reflect today&rsquo;s fraud tricks, or upweight a region where you&rsquo;re about to launch. This is how domain knowledge gets built into the data pipeline: you are telling the sampler &ldquo;these items matter more,&rdquo; even if they aren&rsquo;t more common.</p>
+
+<h3>Reservoir sampling</h3>
+
+<p>Reservoir sampling solves a tricky problem: how do you keep a fair random sample from a <em>stream</em> of data when you don&rsquo;t know how long the stream will be? Think of a live feed of events where you want to keep 10,000 randomly chosen ones for monitoring, without storing everything.</p>
+
+<p>The algorithm is short. Keep a &ldquo;reservoir&rdquo; with room for <em>k</em> items. Put the first <em>k</em> items straight in. For every item after that, say the <em>n</em>-th, pick a random whole number <em>i</em> between 1 and <em>n</em>. If <em>i</em> is <em>k</em> or less, replace the item in slot <em>i</em> with the new one; otherwise skip the new item. That&rsquo;s it.</p>
+
+<figure>
+  <svg viewBox="0 0 840 260" role="img" aria-label="Items 1 to 7 arrive in a stream. A reservoir with 3 slots holds items 2, 5 and 6. When item 7 arrives, pick a random number i from 1 to 7. If i is 3 or less, item 7 replaces slot i. Otherwise item 7 is skipped." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs>
+      <marker id="m4b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker>
+    </defs>
+    <text x="20" y="22" font-size="12" font-weight="700" fill="#5A6080">STREAM (length unknown)</text>
+    <g font-size="13" text-anchor="middle" fill="#1B1F3B">
+      <rect x="20" y="34" width="48" height="36" rx="8" fill="#F4F5FB" stroke="#CDD2E6"/><text x="44" y="57">1</text>
+      <rect x="76" y="34" width="48" height="36" rx="8" fill="#F4F5FB" stroke="#CDD2E6"/><text x="100" y="57">2</text>
+      <rect x="132" y="34" width="48" height="36" rx="8" fill="#F4F5FB" stroke="#CDD2E6"/><text x="156" y="57">3</text>
+      <rect x="188" y="34" width="48" height="36" rx="8" fill="#F4F5FB" stroke="#CDD2E6"/><text x="212" y="57">4</text>
+      <rect x="244" y="34" width="48" height="36" rx="8" fill="#F4F5FB" stroke="#CDD2E6"/><text x="268" y="57">5</text>
+      <rect x="300" y="34" width="48" height="36" rx="8" fill="#F4F5FB" stroke="#CDD2E6"/><text x="324" y="57">6</text>
+      <rect x="356" y="34" width="48" height="36" rx="8" fill="#FFC53D" stroke="#E0A800"/><text x="380" y="57" font-weight="700">7</text>
+    </g>
+    <text x="428" y="57" font-size="16" fill="#5A6080">&#8230;</text>
+
+    <text x="40" y="150" font-size="12" font-weight="700" fill="#5A6080">RESERVOIR (k = 3)</text>
+    <g font-size="14" text-anchor="middle" fill="#1B1F3B">
+      <rect x="40" y="162" width="90" height="48" rx="10" fill="#E8EDFF" stroke="#B9C7FF"/><text x="85" y="185" font-weight="700">2</text><text x="85" y="201" font-size="10" fill="#5A6080">slot 1</text>
+      <rect x="140" y="162" width="90" height="48" rx="10" fill="#E8EDFF" stroke="#B9C7FF"/><text x="185" y="185" font-weight="700">5</text><text x="185" y="201" font-size="10" fill="#5A6080">slot 2</text>
+      <rect x="240" y="162" width="90" height="48" rx="10" fill="#E8EDFF" stroke="#B9C7FF"/><text x="285" y="185" font-weight="700">6</text><text x="285" y="201" font-size="10" fill="#5A6080">slot 3</text>
+    </g>
+
+    <line x1="404" y1="70" x2="548" y2="110" stroke="#5A6080" stroke-width="1.6" marker-end="url(#m4b)"/>
+    <rect x="550" y="90" width="275" height="50" rx="10" fill="#1B1F3B"/>
+    <text x="687" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#FFC53D">Item 7 arrives (n = 7)</text>
+    <text x="687" y="129" text-anchor="middle" font-size="12" fill="#E6E9FA">pick a random i from 1 to 7</text>
+    <rect x="550" y="180" width="135" height="58" rx="10" fill="#E3F8EF" stroke="#9FE3C7"/>
+    <text x="617" y="203" text-anchor="middle" font-size="12" font-weight="700" fill="#087A57">i &#8804; 3 (chance 3/7)</text>
+    <text x="617" y="221" text-anchor="middle" font-size="11" fill="#2A2F4F">7 replaces slot i</text>
+    <rect x="695" y="180" width="130" height="58" rx="10" fill="#F4F5FB" stroke="#CDD2E6"/>
+    <text x="760" y="203" text-anchor="middle" font-size="12" font-weight="700" fill="#5A6080">i &gt; 3 (chance 4/7)</text>
+    <text x="760" y="221" text-anchor="middle" font-size="11" fill="#2A2F4F">skip item 7</text>
+    <line x1="640" y1="140" x2="625" y2="178" stroke="#5A6080" stroke-width="1.6" marker-end="url(#m4b)"/>
+    <line x1="735" y1="140" x2="752" y2="178" stroke="#5A6080" stroke-width="1.6" marker-end="url(#m4b)"/>
+    <path d="M550,209 C460,240 380,236 335,200" fill="none" stroke="#087A57" stroke-width="1.8" stroke-dasharray="5 4" marker-end="url(#m4b)"/>
+  </svg>
+  <figcaption>The n-th item gets into the reservoir with probability k/n. That shrinking chance is exactly what keeps the sample fair as the stream grows.</figcaption>
+</figure>
+
+<p>Why does this work? The n-th item gets in with probability k/n, and items already inside get pushed out at just the rate needed so that, at every moment, each item seen so far has the same k/n chance of being in the reservoir. You can check it with a quick simulation:</p>
+
+<pre><code>import random
+from collections import Counter
+
+def reservoir_sample(stream, k):
+    reservoir = []
+    for n, item in enumerate(stream, start=1):
+        if n &lt;= k:
+            reservoir.append(item)          # fill the first k slots
+        else:
+            i = random.randint(1, n)        # pick a number from 1 to n
+            if i &lt;= k:                      # with probability k/n...
+                reservoir[i - 1] = item     # ...replace a random slot
+    return reservoir
+
+# Check fairness: sample 3 items from a stream of 10, many times
+random.seed(0)
+counts = Counter()
+for _ in range(100_000):
+    counts.update(reservoir_sample(range(1, 11), k=3))
+for item in range(1, 11):
+    print(f"item {item:&gt;2}: kept {counts[item] / 100_000:.1%} of the time")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>item  1: kept 30.0% of the time
+item  2: kept 30.0% of the time
+item  3: kept 30.0% of the time
+item  4: kept 30.1% of the time
+item  5: kept 29.8% of the time
+item  6: kept 29.9% of the time
+item  7: kept 30.1% of the time
+item  8: kept 29.8% of the time
+item  9: kept 30.2% of the time
+item 10: kept 30.2% of the time</code></pre>
+
+<p>Every item, whether it arrived first or last, ends up in the sample about 30% of the time, which is exactly 3 out of 10. The algorithm never needed to know the stream had 10 items.</p>
+
+<h3>Importance sampling</h3>
+
+<p>Sometimes the data you can collect comes from a different distribution than the one you care about. <em>Importance sampling</em> lets you use the data you have, but correct for the mismatch by giving each example a weight: how common it is in the distribution you care about (P) divided by how common it is in the data you collected (Q).</p>
+
+<p>A simple example: your app&rsquo;s survey mostly reached young users, but your real customers are older on average. If you just average the survey answers, you get a number that describes the survey, not your customers. Reweighting fixes it:</p>
+
+<pre><code>import numpy as np
+
+# Your app's survey reached mostly young users, but the real customer base is older
+groups      = ["18-30", "31-50", "51+"]
+in_sample   = np.array([0.60, 0.30, 0.10])   # share of each group in the data you collected (Q)
+in_reality  = np.array([0.25, 0.45, 0.30])   # share of each group among real customers (P)
+avg_spend   = np.array([20.0, 45.0, 70.0])   # average monthly spend of each group
+
+weights = in_reality / in_sample            # importance weight = P / Q
+print("weights:", ", ".join(f"{g}: {w:.2f}" for g, w in zip(groups, weights)))
+print(f"naive average from the sample:   {np.sum(in_sample * avg_spend):.2f}")
+print(f"reweighted average:              {np.sum(in_sample * weights * avg_spend):.2f}")
+print(f"true average among customers:    {np.sum(in_reality * avg_spend):.2f}")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>weights: 18-30: 0.42, 31-50: 1.50, 51+: 3.00
+naive average from the sample:   32.50
+reweighted average:              46.25
+true average among customers:    46.25</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 270" role="img" aria-label="Bar chart for three age groups. Young users are 60 percent of the sample but 25 percent of customers, weight 0.42. Middle-aged users are 30 percent of the sample but 45 percent of customers, weight 1.50. Older users are 10 percent of the sample but 30 percent of customers, weight 3.00." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <rect x="20" y="14" width="14" height="14" rx="3" fill="#CDD2E6"/><text x="40" y="26" font-size="12" fill="#2A2F4F">share in your sample (Q)</text>
+    <rect x="220" y="14" width="14" height="14" rx="3" fill="#2346D6"/><text x="240" y="26" font-size="12" fill="#2A2F4F">share among real customers (P)</text>
+    <line x1="60" y1="225" x2="800" y2="225" stroke="#5A6080"/>
+    <rect x="115" y="75" width="60" height="150" rx="4" fill="#CDD2E6"/><text x="145" y="68" text-anchor="middle" font-size="12" fill="#5A6080">60%</text>
+    <rect x="185" y="162.5" width="60" height="62.5" rx="4" fill="#2346D6"/><text x="215" y="155" text-anchor="middle" font-size="12" font-weight="700" fill="#2346D6">25%</text>
+    <rect x="355" y="150" width="60" height="75" rx="4" fill="#CDD2E6"/><text x="385" y="143" text-anchor="middle" font-size="12" fill="#5A6080">30%</text>
+    <rect x="425" y="112.5" width="60" height="112.5" rx="4" fill="#2346D6"/><text x="455" y="105" text-anchor="middle" font-size="12" font-weight="700" fill="#2346D6">45%</text>
+    <rect x="595" y="200" width="60" height="25" rx="4" fill="#CDD2E6"/><text x="625" y="193" text-anchor="middle" font-size="12" fill="#5A6080">10%</text>
+    <rect x="665" y="150" width="60" height="75" rx="4" fill="#2346D6"/><text x="695" y="143" text-anchor="middle" font-size="12" font-weight="700" fill="#2346D6">30%</text>
+    <g font-size="13" text-anchor="middle" fill="#1B1F3B" font-weight="700">
+      <text x="180" y="246">18&#8211;30</text><text x="420" y="246">31&#8211;50</text><text x="660" y="246">51+</text>
+    </g>
+    <g font-size="12" text-anchor="middle" font-weight="700">
+      <text x="180" y="264" fill="#D63A2F">weight 0.42</text><text x="420" y="264" fill="#087A57">weight 1.50</text><text x="660" y="264" fill="#087A57">weight 3.00</text>
+    </g>
+  </svg>
+  <figcaption>Groups your sample over-represents get weights below 1; groups it under-represents get weights above 1. Weighted, the sample answers questions about the real population.</figcaption>
+</figure>
+
+<p>The reweighted answer matches the true average exactly. The same idea shows up in more advanced places, such as reinforcement learning, where you want to estimate how a new policy would perform using data that was collected while an old policy was running.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Labeling: the bottleneck nobody talks about enough</h2>
+
+<p>Most production models use supervised learning, which means no labels, no model. In industry, getting good labels is often the single biggest obstacle to shipping an ML system, bigger than choosing an architecture and bigger than compute. There are six main ways to get labels, each with different costs:</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Approach</th><th>Main idea</th><th>Human labels needed</th><th>Works best when</th></tr></thead>
+  <tbody>
+    <tr><td>Hand labels</td><td>People label each example</td><td>All of them</td><td>Stakes are high and budget allows</td></tr>
+    <tr><td>Natural labels</td><td>The system&rsquo;s own outcomes become labels</td><td>None</td><td>Outcomes arrive quickly</td></tr>
+    <tr><td>Weak supervision</td><td>Rules and heuristics write noisy labels</td><td>None (but experts write the rules)</td><td>Experts can state useful rules</td></tr>
+    <tr><td>Semi-supervision</td><td>Spread a few labels to similar examples</td><td>A small starting set</td><td>Few labels, lots of unlabeled data</td></tr>
+    <tr><td>Transfer learning</td><td>Start from a model trained on another task</td><td>A small set for fine-tuning</td><td>A related pretrained model exists</td></tr>
+    <tr><td>Active learning</td><td>Only label the most useful examples</td><td>Fewer, carefully chosen</td><td>Each label is expensive</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Hand labels</h3>
+
+<p>The default: people look at each example and label it. Radiologists mark tumors, annotators tag toxic comments, translators produce translations. The obvious costs are money and time, especially when labeling needs experts. A less obvious cost is privacy: sending medical records or private messages to an outside labeling company can break privacy rules, so many companies keep labeling in-house.</p>
+
+<p>Another problem is <strong>label multiplicity</strong>: different labelers disagree. Is this comment &ldquo;toxic&rdquo; or just &ldquo;rude&rdquo;? Is this tumor &ldquo;malignant&rdquo; or &ldquo;uncertain&rdquo;? Disagreement grows with how much expertise and judgment the task needs. The best defense is a precise problem definition and written labeling guidelines with clear examples of borderline cases, so different people make the same call. When disagreement remains, you need a rule for resolving it: majority vote, an expert tie-breaker, or keeping all the labels and letting the model learn that some examples are genuinely ambiguous.</p>
+
+<p>The most underestimated issue is <strong>data lineage</strong>: keeping track of where each label came from. When model performance suddenly drops, one of the first questions should be whether something changed in how the data was labeled. A realistic example: a sentiment model for support tickets loses 8% accuracy after a refresh. The team spends two weeks inspecting the model code before finding the real cause. Three months earlier, the company switched labeling vendors, and the new vendor&rsquo;s annotators labeled &ldquo;neutral but slightly frustrated&rdquo; tickets differently. The model didn&rsquo;t get worse; the meaning of the label changed underneath it. Recording which vendor, guideline version, and annotator produced each label would have found this in an hour.</p>
+
+<h3>Natural labels</h3>
+
+<p>Sometimes the system produces the correct answer on its own, as a side effect of normal use. These are <em>natural labels</em>. If a user clicks a recommended item, that&rsquo;s a positive label. If a customer later disputes a charge and it turns out to be fraud, that dispute is the label. No annotator is needed.</p>
+
+<p>Natural labels come in two kinds. <em>Explicit</em> labels are things users deliberately tell you, like a thumbs-down or a star rating. <em>Implicit</em> labels are inferred from behavior, like assuming a recommendation was good because the user clicked it, or bad because they scrolled past. Implicit labels are far more plentiful but noisier: a user might scroll past something they would have liked simply because they were in a hurry.</p>
+
+<p>The key property of natural labels is the <strong>feedback loop length</strong>: how long it takes for the label to arrive after the prediction is made.</p>
+
+<figure>
+  <svg viewBox="0 0 840 220" role="img" aria-label="Short feedback loop, for example ad clicks: the label arrives within seconds or minutes, so retraining and validation can be fast. Long feedback loop, for example fraud via chargebacks: labels arrive 30 to 90 or more days later, so the newest data is unlabeled and validating a model takes months." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <rect x="15" y="15" width="395" height="190" rx="14" fill="#E3F8EF" stroke="#9FE3C7"/>
+    <rect x="15" y="15" width="395" height="42" rx="14" fill="#087A57"/>
+    <rect x="15" y="40" width="395" height="17" fill="#087A57"/>
+    <text x="212" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Short loop: seconds to minutes</text>
+    <g font-size="13" fill="#2A2F4F">
+      <text x="35" y="86">Example: ad or recommendation clicks</text>
+      <text x="35" y="110">Ad shown &#8594; clicked or not, within a minute</text>
+    </g>
+    <text x="35" y="150" font-size="13" font-weight="700" fill="#087A57">&#10003; retrain often</text>
+    <text x="35" y="174" font-size="13" font-weight="700" fill="#087A57">&#10003; know quickly if a new model works</text>
+
+    <rect x="430" y="15" width="395" height="190" rx="14" fill="#FFF4D6" stroke="#FFD978"/>
+    <rect x="430" y="15" width="395" height="42" rx="14" fill="#B57800"/>
+    <rect x="430" y="40" width="395" height="17" fill="#B57800"/>
+    <text x="627" y="42" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Long loop: 30 to 90+ days</text>
+    <g font-size="13" fill="#2A2F4F">
+      <text x="450" y="86">Example: fraud confirmed by chargebacks</text>
+      <text x="450" y="110">Payment made &#8594; disputed weeks later</text>
+    </g>
+    <text x="450" y="150" font-size="13" font-weight="700" fill="#A33B2E">&#9888; newest data has no labels yet</text>
+    <text x="450" y="174" font-size="13" font-weight="700" fill="#A33B2E">&#9888; judging a new model takes months</text>
+  </svg>
+  <figcaption>Feedback loop length decides how fresh your labels can be, how often you can retrain, and how fast you learn whether a change helped.</figcaption>
+</figure>
+
+<p>A long loop means your most recent data is your least certain: those transactions might still turn out to be fraud. Card networks generally allow customers to dispute charges for up to around 120 days in many cases, so &ldquo;confirmed legitimate&rdquo; can take months to become true.<details class="note"><summary>1</summary><span class="note-body">Visa and Mastercard rules allow cardholders to initiate chargebacks up to 120 days after a transaction in many categories, with investigation time on top. Exact windows vary by network, reason code, and region.</span></details></p>
+
+<p>Even with short loops, there&rsquo;s a hidden choice: how long do you wait before deciding that a user <em>didn&rsquo;t</em> click? Pick a short window and you get labels quickly, but some late clicks get wrongly labeled as &ldquo;not clicked.&rdquo; Pick a long window and the labels are more accurate, but they arrive later.</p>
+
+<figure>
+  <svg viewBox="0 0 840 230" role="img" aria-label="A recommendation is shown at time zero and the user clicks at 25 minutes. With a 10-minute window, the example is labeled not clicked at 10 minutes, which is wrong. With a 60-minute window, it is correctly labeled clicked, but the label is only final after an hour." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <text x="60" y="26" font-size="12" font-weight="700" fill="#1B1F3B">Recommendation shown at 0 min</text>
+    <rect x="60" y="48" width="123" height="40" rx="6" fill="#FFE9E6" stroke="#FFB4AA"/>
+    <text x="70" y="73" font-size="12" font-weight="700" fill="#D63A2F">10-min window</text>
+    <text x="440" y="66" font-size="12" font-weight="700" fill="#D63A2F">labeled &ldquo;not clicked&rdquo; at 10 min: wrong</text>
+    <text x="440" y="83" font-size="11" fill="#5A6080">fast label, but the late click is missed</text>
+    <rect x="60" y="110" width="740" height="40" rx="6" fill="#E3F8EF" stroke="#9FE3C7"/>
+    <text x="70" y="135" font-size="12" font-weight="700" fill="#087A57">60-min window</text>
+    <text x="440" y="127" font-size="12" font-weight="700" fill="#087A57">labeled &ldquo;clicked&rdquo;: correct</text>
+    <text x="440" y="143" font-size="11" fill="#5A6080">but only final after an hour</text>
+    <line x1="368" y1="38" x2="368" y2="162" stroke="#7A4BD8" stroke-width="2" stroke-dasharray="5 4"/>
+    <circle cx="368" cy="38" r="6" fill="#7A4BD8"/>
+    <text x="376" y="34" font-size="12" font-weight="700" fill="#7A4BD8">user clicks at 25 min</text>
+    <line x1="60" y1="178" x2="800" y2="178" stroke="#5A6080"/>
+    <g font-size="11" fill="#5A6080" text-anchor="middle">
+      <line x1="60" y1="173" x2="60" y2="183" stroke="#5A6080"/><text x="60" y="198">0</text>
+      <line x1="183" y1="173" x2="183" y2="183" stroke="#5A6080"/><text x="183" y="198">10</text>
+      <line x1="307" y1="173" x2="307" y2="183" stroke="#5A6080"/><text x="307" y="198">20</text>
+      <line x1="430" y1="173" x2="430" y2="183" stroke="#5A6080"/><text x="430" y="198">30</text>
+      <line x1="553" y1="173" x2="553" y2="183" stroke="#5A6080"/><text x="553" y="198">40</text>
+      <line x1="677" y1="173" x2="677" y2="183" stroke="#5A6080"/><text x="677" y="198">50</text>
+      <line x1="800" y1="173" x2="800" y2="183" stroke="#5A6080"/><text x="800" y="198">60 min</text>
+    </g>
+  </svg>
+  <figcaption>The labeling window is a trade-off between speed and accuracy. Teams usually pick it by checking how long most real clicks take to happen.</figcaption>
+</figure>
+
+<h3>Weak supervision</h3>
+
+<p>Instead of labeling examples one by one, you write <em>labeling functions</em>: small rules that assign a label (or say &ldquo;don&rsquo;t know&rdquo;) to each example. They can be keyword rules, patterns, lookups in a database, or even the guesses of an older model. Each rule is imperfect and some will disagree, so a <em>label model</em> combines them, estimating how reliable each rule is and producing one probabilistic label per example. Snorkel, an open-source tool from Stanford, is the best-known system built on this idea.</p>
+
+<figure>
+  <svg viewBox="0 0 840 290" role="img" aria-label="Four labeling functions vote on one support ticket: two say billing, one abstains, one says technical. A label model weighs each function by its estimated reliability and outputs a probabilistic label, billing 0.86, which is then used to train the real classifier." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs>
+      <marker id="m4f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker>
+    </defs>
+    <text x="20" y="20" font-size="12" font-weight="700" fill="#5A6080">LABELING FUNCTIONS</text>
+    <text x="300" y="20" font-size="12" font-weight="700" fill="#5A6080">VOTE ON TICKET #92</text>
+    <g font-size="12" fill="#1B1F3B">
+      <rect x="20" y="32" width="260" height="44" rx="10" fill="#F4F5FB" stroke="#CDD2E6"/><text x="34" y="59">mentions &ldquo;refund&rdquo; or &ldquo;invoice&rdquo;</text>
+      <rect x="20" y="88" width="260" height="44" rx="10" fill="#F4F5FB" stroke="#CDD2E6"/><text x="34" y="115">contains an order-number pattern</text>
+      <rect x="20" y="144" width="260" height="44" rx="10" fill="#F4F5FB" stroke="#CDD2E6"/><text x="34" y="171">customer is on the enterprise plan</text>
+      <rect x="20" y="200" width="260" height="44" rx="10" fill="#F4F5FB" stroke="#CDD2E6"/><text x="34" y="227">an old keyword model&rsquo;s guess</text>
+    </g>
+    <g font-size="12" font-weight="700" text-anchor="middle">
+      <rect x="300" y="42" width="96" height="24" rx="12" fill="#E8EDFF"/><text x="348" y="59" fill="#2346D6">billing</text>
+      <rect x="300" y="98" width="96" height="24" rx="12" fill="#E8EDFF"/><text x="348" y="115" fill="#2346D6">billing</text>
+      <rect x="300" y="154" width="96" height="24" rx="12" fill="#F4F5FB" stroke="#CDD2E6"/><text x="348" y="171" fill="#5A6080">don&rsquo;t know</text>
+      <rect x="300" y="210" width="96" height="24" rx="12" fill="#FFE9E6"/><text x="348" y="227" fill="#D63A2F">technical</text>
+    </g>
+    <line x1="400" y1="54" x2="458" y2="120" stroke="#5A6080" stroke-width="1.4" marker-end="url(#m4f)"/>
+    <line x1="400" y1="110" x2="458" y2="132" stroke="#5A6080" stroke-width="1.4" marker-end="url(#m4f)"/>
+    <line x1="400" y1="166" x2="458" y2="146" stroke="#5A6080" stroke-width="1.4" marker-end="url(#m4f)"/>
+    <line x1="400" y1="222" x2="458" y2="158" stroke="#5A6080" stroke-width="1.4" marker-end="url(#m4f)"/>
+    <rect x="460" y="94" width="170" height="90" rx="14" fill="#7A4BD8"/>
+    <text x="545" y="124" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">Label model</text>
+    <text x="545" y="144" text-anchor="middle" font-size="11" fill="#F0EAFF">weighs each rule by</text>
+    <text x="545" y="160" text-anchor="middle" font-size="11" fill="#F0EAFF">how reliable it seems</text>
+    <line x1="630" y1="139" x2="668" y2="139" stroke="#5A6080" stroke-width="1.6" marker-end="url(#m4f)"/>
+    <rect x="670" y="104" width="155" height="70" rx="12" fill="#E8EDFF" stroke="#B9C7FF"/>
+    <text x="747" y="130" text-anchor="middle" font-size="12" fill="#5A6080">label for ticket #92</text>
+    <text x="747" y="154" text-anchor="middle" font-size="15" font-weight="700" fill="#2346D6">billing (0.86)</text>
+    <line x1="747" y1="174" x2="747" y2="212" stroke="#5A6080" stroke-width="1.6" marker-end="url(#m4f)"/>
+    <rect x="660" y="214" width="175" height="54" rx="12" fill="#2346D6"/>
+    <text x="747" y="237" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">train the real classifier</text>
+    <text x="747" y="254" text-anchor="middle" font-size="11" fill="#E3E8FF">on thousands of such labels</text>
+  </svg>
+  <figcaption>No one labels ticket #92 by hand. Several cheap rules vote, a label model combines the votes, and the result becomes training data. The 0.86 is illustrative.</figcaption>
+</figure>
+
+<p>Weak supervision trades label quality for speed and scale, and it can work remarkably well where expert time is precious. In a 2020 Stanford study on medical imaging and monitoring tasks, clinicians spent under eight hours each writing labeling functions. Models trained on the resulting weak labels came within a few points of models trained on large hand-labeled datasets that had taken physician-months to physician-years to build.<details class="note"><summary>2</summary><span class="note-body">Dunnmon, J.A., Ratner, A.J. et al. (2020). &ldquo;Cross-Modal Data Programming Enables Rapid Medical Machine Learning.&rdquo; Patterns. Across tasks including chest radiographs, CT, and EEG, labeling functions took under eight clinician-hours per application; resulting models were on average within 3.75 ROC-AUC points of models trained on large hand-labeled datasets and outperformed models trained on medium-sized ones.</span></details> A big extra benefit: when the labeling guidelines change, you edit a rule and relabel everything in minutes instead of starting a new labeling project.</p>
+
+<h3>Semi-supervision</h3>
+
+<p>Semi-supervision starts with a small set of real labels and uses assumptions about the data to label more. The most common assumption is that similar examples share the same label. In <em>self-training</em>, you train a model on the small labeled set, use it to predict labels for unlabeled examples, keep the predictions it&rsquo;s most confident about as new labels, retrain, and repeat. The labeled set grows outward from the starting seed.</p>
+
+<p>The risk is that mistakes reinforce themselves. If the first model has a blind spot, it will confidently mislabel a whole group of similar examples and then train on its own errors. Teams usually keep a clean, hand-labeled validation set to catch this.</p>
+
+<h3>Transfer learning</h3>
+
+<p>Transfer learning skips most of the labeling by starting from a model already trained on a related task with plenty of data. A model trained on millions of everyday photos (such as ImageNet) has already learned edges, textures, and shapes; fine-tuning it on a few thousand labeled X-rays can work well because those visual basics carry over. Large language models trained on huge amounts of text are fine-tuned the same way for sentiment analysis, classification, and many other tasks, and some tasks need no new labels at all, just a well-written instruction.</p>
+
+<p>In practice, this is the biggest single reason labeling budgets have shrunk. Most teams don&rsquo;t train from scratch anymore, so &ldquo;we need 500,000 labels&rdquo; often becomes &ldquo;we need 5,000.&rdquo;</p>
+
+<h3>Active learning</h3>
+
+<p>Active learning asks a smarter question than &ldquo;what should we label next?&rdquo; It asks &ldquo;which examples, if labeled, would teach the model the most?&rdquo; The most common answer is <em>uncertainty sampling</em>: run the current model on unlabeled data and send humans the examples it is least sure about, such as those with predicted probabilities near 0.5. Another approach, <em>query-by-committee</em>, trains several models and sends the examples they disagree on most.</p>
+
+<figure>
+  <svg viewBox="0 0 840 300" role="img" aria-label="Active learning loop: train a model on the labeled set, score the unlabeled pool, pick the most uncertain examples, have humans label just those, and train again." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs>
+      <marker id="m4g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#2346D6"/></marker>
+    </defs>
+    <rect x="300" y="22" width="240" height="48" rx="24" fill="#E8EDFF" stroke="#B9C7FF"/>
+    <text x="420" y="51" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">1. Train on labeled examples</text>
+    <rect x="580" y="126" width="245" height="48" rx="24" fill="#FFF4D6" stroke="#FFD978"/>
+    <text x="702" y="155" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">2. Score the unlabeled pool</text>
+    <rect x="290" y="230" width="260" height="48" rx="24" fill="#FFE9E6" stroke="#FFB4AA"/>
+    <text x="420" y="252" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">3. Pick the most uncertain</text>
+    <text x="420" y="268" text-anchor="middle" font-size="11" fill="#5A6080">predictions closest to 0.5</text>
+    <rect x="15" y="126" width="245" height="48" rx="24" fill="#E3F8EF" stroke="#9FE3C7"/>
+    <text x="137" y="155" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">4. Humans label just those</text>
+    <g stroke="#2346D6" stroke-width="1.8" fill="none">
+      <path d="M540,52 C640,60 700,90 702,124" marker-end="url(#m4g)"/>
+      <path d="M702,174 C700,215 640,245 552,252" marker-end="url(#m4g)"/>
+      <path d="M290,254 C200,250 140,215 137,176" marker-end="url(#m4g)"/>
+      <path d="M137,126 C140,90 200,58 298,50" marker-end="url(#m4g)"/>
+    </g>
+    <text x="420" y="145" text-anchor="middle" font-size="15" font-weight="700" fill="#1B1F3B">Label smarter,</text>
+    <text x="420" y="166" text-anchor="middle" font-size="15" font-weight="700" fill="#1B1F3B">not more</text>
+  </svg>
+  <figcaption>Each round spends the labeling budget where the model is most confused. Easy examples it already handles well never reach a human.</figcaption>
+</figure>
+
+<p>In content moderation, clearly fine and clearly harmful posts don&rsquo;t need expensive human review; the model already gets them right. The borderline posts are where human judgment adds the most. Many studies have found that carefully chosen labeled sets can match much larger randomly chosen ones, which can cut labeling costs substantially.<details class="note"><summary>3</summary><span class="note-body">Settles, B. (2009). &ldquo;Active Learning Literature Survey.&rdquo; University of Wisconsin&ndash;Madison Computer Sciences Technical Report 1648. The size of the savings varies widely by task and query strategy.</span></details></p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Class imbalance: when reality isn&rsquo;t balanced</h2>
+
+<p>Class imbalance means one class has far more examples than another. In production this is the normal case, not the exception. Fraud is rare. Serious disease is rare. Machine failure is rare. The events you most want to predict are usually the least common.</p>
+
+<p>It happens for three reasons. Sometimes the world is simply like that (most transactions really are legitimate). Sometimes the data was collected in a biased way (a dataset of hospital visits over-represents sick people). And sometimes labeling errors make one class look rarer or more common than it is.</p>
+
+<figure>
+  <svg viewBox="0 0 840 200" role="img" aria-label="A bar shows 99 percent legitimate transactions and a thin sliver of 1 percent fraud. A model that always predicts not fraud achieves 99 percent accuracy while catching no fraud at all." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <rect x="20" y="30" width="792" height="44" rx="8" fill="#2346D6"/>
+    <rect x="812" y="30" width="8" height="44" rx="2" fill="#FF5A4E"/>
+    <text x="416" y="58" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">Legitimate transactions: 99%</text>
+    <text x="820" y="96" text-anchor="end" font-size="13" font-weight="700" fill="#D63A2F">Fraud: 1% &#8593;</text>
+    <rect x="20" y="118" width="800" height="62" rx="12" fill="#FFE9E6" stroke="#FFB4AA"/>
+    <text x="40" y="143" font-size="13" fill="#2A2F4F">A model that always answers &ldquo;not fraud&rdquo; scores <tspan font-weight="700">99% accuracy</tspan></text>
+    <text x="40" y="166" font-size="13" font-weight="700" fill="#D63A2F">and catches exactly zero fraud.</text>
+  </svg>
+  <figcaption>With heavy imbalance, accuracy rewards the laziest possible model. That&rsquo;s why accuracy is the wrong scorecard here.</figcaption>
+</figure>
+
+<p>Imbalance causes three problems. The model sees too few rare examples to learn their patterns. It can find a lazy shortcut (always predict the common class) that looks excellent on accuracy. And the two kinds of mistake usually cost very different amounts: missing a fraud costs money, while flagging a good customer costs some annoyance.</p>
+
+<h3>Evaluation metrics: stop trusting accuracy</h3>
+
+<p>Here is the lazy model in code:</p>
+
+<pre><code>import numpy as np
+from sklearn.metrics import accuracy_score, precision_score, recall_score
+
+y_true = np.array([1] * 10 + [0] * 990)       # 10 fraud cases in 1,000 transactions
+y_pred = np.zeros(1_000, dtype=int)            # a "model" that always says: not fraud
+
+print(f"accuracy:  {accuracy_score(y_true, y_pred):.1%}")
+print(f"recall:    {recall_score(y_true, y_pred):.1%}")
+print(f"precision: {precision_score(y_true, y_pred, zero_division=0):.1%}")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>accuracy:  99.0%
+recall:    0.0%
+precision: 0.0%</code></pre>
+
+<p>Accuracy says 99%. Recall says the model is useless. Better metrics for imbalanced problems look at the rare class directly:</p>
+
+<ul>
+  <li><strong>Precision:</strong> of everything the model flagged as fraud, how much really was fraud? Matters when false alarms are costly, such as blocking good customers.</li>
+  <li><strong>Recall:</strong> of all the real fraud, how much did the model catch? Matters when misses are costly.</li>
+  <li><strong>F1 score:</strong> a single number that balances precision and recall.</li>
+  <li><strong>ROC curve and PR curve:</strong> show performance across every possible decision threshold, not just one.</li>
+</ul>
+
+<p>Those last two behave differently on imbalanced data, and the difference trips people up. The ROC curve plots recall against the <em>false positive rate</em> (the share of legitimate transactions wrongly flagged). When legitimate transactions vastly outnumber fraud, even a large number of false alarms is a small rate, so ROC curves can look flattering. The precision-recall (PR) curve plots precision instead, which directly shows how many of your flagged cases are real. Here is one model on data with 1% positives:</p>
+
+<pre><code>from sklearn.datasets import make_classification
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import train_test_split
+from sklearn.metrics import roc_auc_score, average_precision_score
+
+X, y = make_classification(n_samples=50_000, n_features=20, n_informative=5,
+                           weights=[0.99, 0.01], class_sep=1.2, flip_y=0, random_state=0)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, stratify=y, random_state=0)
+
+model = LogisticRegression(max_iter=1000).fit(X_train, y_train)
+scores = model.predict_proba(X_test)[:, 1]
+
+print(f"positive rate in test set: {y_test.mean():.1%}")
+print(f"ROC AUC:                   {roc_auc_score(y_test, scores):.3f}")
+print(f"PR AUC (avg precision):    {average_precision_score(y_test, scores):.3f}")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>positive rate in test set: 1.0%
+ROC AUC:                   0.925
+PR AUC (avg precision):    0.354</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 300" role="img" aria-label="Two charts for the same model on data with 1 percent positives. The ROC curve bows high toward the top-left with an area of 0.925 against 0.5 for random guessing. The precision-recall curve drops quickly from high precision at low recall, with an area of 0.354 against 0.01 for random guessing." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <text x="210" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">ROC curve</text>
+    <line x1="60" y1="250" x2="360" y2="250" stroke="#5A6080"/><line x1="60" y1="30" x2="60" y2="250" stroke="#5A6080"/>
+    <line x1="60" y1="250" x2="360" y2="30" stroke="#CDD2E6" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <polyline points="60,250 60.0,233.9 72.0,101.9 84.0,81.3 96.0,72.5 108.0,60.8 120.0,57.9 132.0,53.5 144.0,52.0 156.0,47.6 168.0,38.8 180.0,35.9 192.0,35.9 204.0,35.9 216.0,35.9 228.0,34.4 240.0,34.4 252.0,34.4 264.0,34.4 276.0,30.0 360.0,30.0" fill="none" stroke="#2346D6" stroke-width="3"/>
+    <text x="200" y="150" font-size="13" font-weight="700" fill="#2346D6">AUC = 0.925</text>
+    <text x="220" y="200" font-size="11" fill="#5A6080">random = 0.5</text>
+    <g font-size="11" fill="#5A6080" text-anchor="middle"><text x="60" y="266">0</text><text x="210" y="266">0.5</text><text x="360" y="266">1</text></g>
+    <text x="210" y="286" text-anchor="middle" font-size="11" fill="#5A6080">false positive rate</text>
+    <text x="40" y="140" text-anchor="middle" font-size="11" fill="#5A6080" transform="rotate(-90 40 140)">recall</text>
+
+    <text x="630" y="18" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">Precision-recall curve</text>
+    <line x1="480" y1="250" x2="780" y2="250" stroke="#5A6080"/><line x1="480" y1="30" x2="480" y2="250" stroke="#5A6080"/>
+    <line x1="480" y1="247.8" x2="780" y2="247.8" stroke="#CDD2E6" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <polyline points="480.0,30.0 492.0,30.0 504.0,59.3 516.0,89.2 528.0,92.2 540.0,92.2 552.0,108.6 564.0,123.4 576.0,149.3 588.0,154.2 600.0,165.4 612.0,177.0 624.0,191.1 636.0,201.5 648.0,205.6 660.0,209.6 672.0,215.8 684.0,218.9 696.0,224.1 708.0,229.3 720.0,236.0 732.0,237.8 744.0,241.6 756.0,243.3 768.0,244.0 780.0,246.9" fill="none" stroke="#D63A2F" stroke-width="3"/>
+    <text x="610" y="110" font-size="13" font-weight="700" fill="#D63A2F">AUC = 0.354</text>
+    <text x="492" y="241" font-size="11" fill="#5A6080">random = 0.01</text>
+    <g font-size="11" fill="#5A6080" text-anchor="middle"><text x="480" y="266">0</text><text x="630" y="266">0.5</text><text x="780" y="266">1</text></g>
+    <text x="630" y="286" text-anchor="middle" font-size="11" fill="#5A6080">recall</text>
+    <text x="460" y="140" text-anchor="middle" font-size="11" fill="#5A6080" transform="rotate(-90 460 140)">precision</text>
+  </svg>
+  <figcaption>Same model, same data. ROC looks excellent; the PR curve shows that once you try to catch more than a small share of positives, most flagged cases are false alarms. Curves computed from the code above.</figcaption>
+</figure>
+
+<p>Neither number is wrong. They answer different questions. But when positives are rare and you care about how many flagged cases are real, the PR curve gives a more honest picture. The right metric depends on the real cost of each kind of mistake, which is a business decision to make together with stakeholders, as Article 2 discussed.</p>
+
+<h3>Data-level methods: resampling</h3>
+
+<p>One family of fixes changes the training data so the classes are more balanced.</p>
+
+<ul>
+  <li><strong>Undersampling</strong> removes examples from the common class. Simple, but you throw away data.</li>
+  <li><strong>Oversampling</strong> duplicates examples from the rare class. Simple, but the model may memorize those exact examples.</li>
+  <li><strong>SMOTE</strong> (Synthetic Minority Oversampling Technique) creates new rare-class examples by picking a rare example, picking one of its nearest rare neighbors, and placing a new point somewhere on the line between them.<details class="note"><summary>4</summary><span class="note-body">Chawla, N.V., Bowyer, K.W., Hall, L.O. and Kegelmeyer, W.P. (2002). &ldquo;SMOTE: Synthetic Minority Over-sampling Technique.&rdquo; Journal of Artificial Intelligence Research 16. Implemented in the imbalanced-learn library for Python.</span></details></li>
+  <li><strong>Tomek links</strong> find pairs of very close points from opposite classes and remove the common-class point from each pair, which cleans up the blurry border between classes.</li>
+</ul>
+
+<figure>
+  <svg viewBox="0 0 840 260" role="img" aria-label="Left, SMOTE: new synthetic rare-class points are placed on the lines between existing rare-class points and their neighbors. Right, Tomek links: a common-class point that sits right next to a rare-class point is removed to clean up the boundary." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <text x="20" y="22" font-size="13" font-weight="700" fill="#1B1F3B">SMOTE: create new rare examples</text>
+    <g fill="#B9C7FF"><circle cx="260" cy="70" r="6"/><circle cx="300" cy="110" r="6"/><circle cx="340" cy="80" r="6"/><circle cx="280" cy="170" r="6"/><circle cx="350" cy="150" r="6"/><circle cx="380" cy="200" r="6"/><circle cx="320" cy="210" r="6"/><circle cx="380" cy="110" r="6"/><circle cx="250" cy="220" r="6"/><circle cx="360" cy="60" r="6"/></g>
+    <g stroke="#D63A2F" stroke-width="1.4" stroke-dasharray="4 3">
+      <line x1="90" y1="150" x2="140" y2="110"/><line x1="140" y1="110" x2="210" y2="130"/><line x1="170" y1="170" x2="210" y2="130"/><line x1="90" y1="150" x2="130" y2="200"/>
+    </g>
+    <g fill="#FF5A4E"><circle cx="90" cy="150" r="7"/><circle cx="140" cy="110" r="7"/><circle cx="170" cy="170" r="7"/><circle cx="210" cy="130" r="7"/><circle cx="130" cy="200" r="7"/></g>
+    <g fill="#fff" stroke="#D63A2F" stroke-width="2"><circle cx="112" cy="132" r="6"/><circle cx="178" cy="121" r="6"/><circle cx="190" cy="150" r="6"/><circle cx="108" cy="172" r="6"/></g>
+    <circle cx="40" cy="244" r="6" fill="#FF5A4E"/><text x="52" y="248" font-size="11" fill="#2A2F4F">real rare example</text>
+    <circle cx="170" cy="244" r="6" fill="#fff" stroke="#D63A2F" stroke-width="2"/><text x="182" y="248" font-size="11" fill="#2A2F4F">synthetic (SMOTE)</text>
+    <circle cx="300" cy="244" r="6" fill="#B9C7FF"/><text x="312" y="248" font-size="11" fill="#2A2F4F">common class</text>
+
+    <line x1="420" y1="15" x2="420" y2="250" stroke="#E2E5F1"/>
+
+    <text x="440" y="22" font-size="13" font-weight="700" fill="#1B1F3B">Tomek links: clean the border</text>
+    <g fill="#B9C7FF"><circle cx="470" cy="80" r="6"/><circle cx="510" cy="130" r="6"/><circle cx="480" cy="180" r="6"/><circle cx="540" cy="90" r="6"/><circle cx="560" cy="200" r="6"/><circle cx="590" cy="110" r="6"/><circle cx="520" cy="220" r="6"/><circle cx="600" cy="170" r="6"/></g>
+    <g fill="#FF5A4E"><circle cx="700" cy="90" r="7"/><circle cx="740" cy="140" r="7"/><circle cx="720" cy="200" r="7"/><circle cx="780" cy="110" r="7"/><circle cx="660" cy="160" r="7"/></g>
+    <ellipse cx="645" cy="152" rx="34" ry="22" fill="none" stroke="#7A4BD8" stroke-width="2" stroke-dasharray="4 3"/>
+    <circle cx="630" cy="145" r="6" fill="#B9C7FF"/>
+    <line x1="623" y1="138" x2="637" y2="152" stroke="#D63A2F" stroke-width="2.5"/><line x1="637" y1="138" x2="623" y2="152" stroke="#D63A2F" stroke-width="2.5"/>
+    <text x="645" y="196" text-anchor="middle" font-size="11" font-weight="700" fill="#7A4BD8">closest opposite pair</text>
+    <text x="645" y="244" text-anchor="middle" font-size="12" fill="#2A2F4F">remove the common-class point</text>
+  </svg>
+  <figcaption>SMOTE adds varied rare examples instead of exact copies; Tomek links remove confusing common-class points that sit right on the border.</figcaption>
+</figure>
+
+<div class="callout">
+  <p>The resampling trap: only resample the <strong>training</strong> set. Your validation and test sets must keep the real-world class balance, because that&rsquo;s what the model will face in production. A common mistake is resampling before splitting, which spreads synthetic or duplicated examples into the test set and makes results look far better than they are.</p>
+</div>
+
+<h3>Algorithm-level methods: changing how the model learns</h3>
+
+<p>The other family leaves the data alone and changes how the training process counts mistakes.</p>
+
+<p><strong>Cost-sensitive learning</strong> gives each type of mistake its own cost. If missing a fraud case costs 50 times more than a false alarm, the loss function counts it 50 times more, so the model learns to avoid it.</p>
+
+<p><strong>Class-balanced loss</strong> weights each class by how rare it is, so the rare class contributes as much to learning as the common one despite having fewer examples. In scikit-learn, many models support this with a single setting, <code>class_weight="balanced"</code>.</p>
+
+<p><strong>Focal loss</strong> was introduced for object detection, where background regions vastly outnumber actual objects.<details class="note"><summary>5</summary><span class="note-body">Lin, T.-Y., Goyal, P., Girshick, R., He, K. and Doll&aacute;r, P. (2017). &ldquo;Focal Loss for Dense Object Detection.&rdquo; Proceedings of ICCV 2017. The paper introduced focal loss together with the RetinaNet detector.</span></details> It takes ordinary cross-entropy and multiplies it by (1 &minus; p)<sup>&gamma;</sup>, where p is the probability the model gave to the correct answer and &gamma; (gamma) is usually 2. When the model is already confident and right, that factor is tiny, so easy examples barely count. When the model is wrong, the factor stays close to 1. Learning effort flows to the hard examples, which are disproportionately the rare class.</p>
+
+<pre><code>import math
+
+def cross_entropy(p):            # p = probability given to the correct class
+    return -math.log(p)
+
+def focal_loss(p, gamma=2.0):
+    return -((1 - p) ** gamma) * math.log(p)
+
+for label, p in [("easy example", 0.95), ("medium example", 0.6), ("hard example", 0.1)]:
+    print(f"{label:&lt;15} p={p:&lt;4}  cross-entropy={cross_entropy(p):.4f}  focal={focal_loss(p):.4f}")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>easy example    p=0.95  cross-entropy=0.0513  focal=0.0001
+medium example  p=0.6   cross-entropy=0.5108  focal=0.0817
+hard example    p=0.1   cross-entropy=2.3026  focal=1.8651</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 290" role="img" aria-label="Two loss curves against the probability given to the correct answer. Focal loss drops to nearly zero much sooner than cross-entropy. At p equals 0.1 both are high; at p equals 0.6 focal loss is about 0.08 against 0.51 for cross-entropy; at p equals 0.95 focal loss is essentially zero." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <line x1="70" y1="250" x2="790" y2="250" stroke="#5A6080"/><line x1="70" y1="30" x2="70" y2="250" stroke="#5A6080"/>
+    <g font-size="11" fill="#5A6080">
+      <text x="62" y="254" text-anchor="end">0</text><text x="62" y="199" text-anchor="end">1</text><text x="62" y="144" text-anchor="end">2</text><text x="62" y="89" text-anchor="end">3</text><text x="62" y="34" text-anchor="end">4</text>
+      <text x="70" y="266" text-anchor="middle">0</text><text x="239" y="266" text-anchor="middle">0.25</text><text x="423" y="266" text-anchor="middle">0.5</text><text x="606" y="266" text-anchor="middle">0.75</text><text x="790" y="266" text-anchor="middle">1.0</text>
+    </g>
+    <text x="430" y="284" text-anchor="middle" font-size="12" fill="#5A6080">probability the model gave to the correct answer</text>
+    <text x="32" y="140" text-anchor="middle" font-size="12" fill="#5A6080" transform="rotate(-90 32 140)">loss</text>
+    <polyline points="70.0,34.8 77.3,57.1 92.0,85.2 106.7,103.7 128.8,123.4 165.5,145.7 202.2,161.5 275.7,183.8 349.2,199.6 422.7,211.9 496.1,221.9 569.6,230.4 643.1,237.7 716.5,244.2 753.3,247.2 790.0,250.0" fill="none" stroke="#2346D6" stroke-width="3"/>
+    <polyline points="70.0,43.4 77.3,68.5 92.0,101.3 106.7,123.5 128.8,147.4 165.5,174.6 202.2,193.3 275.7,217.6 349.2,231.9 422.7,240.5 496.1,245.5 569.6,248.2 643.1,249.5 716.5,249.9 753.3,250.0 790.0,250.0" fill="none" stroke="#D63A2F" stroke-width="3"/>
+    <text x="300" y="172" font-size="13" font-weight="700" fill="#2346D6">cross-entropy</text>
+    <text x="100" y="240" font-size="13" font-weight="700" fill="#D63A2F">focal loss (&#947; = 2)</text>
+    <line x1="496" y1="222" x2="496" y2="245" stroke="#7A4BD8" stroke-width="2"/>
+    <text x="504" y="205" font-size="12" font-weight="700" fill="#7A4BD8">p = 0.6: 0.51 &#8594; 0.08</text>
+    <text x="620" y="226" font-size="12" fill="#5A6080">easy examples: almost no loss</text>
+  </svg>
+  <figcaption>Focal loss stays close to cross-entropy for hard examples (left) and shrinks the loss on easy ones (right), so training spends its effort where the model is still wrong. Curves computed from the formulas above.</figcaption>
+</figure>
+
+<p>Algorithm-level methods are often preferred in production because they don&rsquo;t change the data, so there&rsquo;s no risk of synthetic examples leaking into evaluation. In practice, teams often combine a class-weighted loss with a decision threshold chosen from the PR curve.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Data augmentation: manufacturing more signal</h2>
+
+<p>Data augmentation creates extra training examples from the ones you already have, without collecting or labeling anything new. It&rsquo;s most valuable when labels are expensive, and it also makes models sturdier against the natural variation they&rsquo;ll meet in production.</p>
+
+<h3>Label-preserving transformations</h3>
+
+<p>Change an example in a way that clearly doesn&rsquo;t change its label. For images: flip horizontally, rotate a little, crop, adjust brightness. A flipped photo of a cat is still a cat. For text: swap a word for a synonym (&ldquo;the movie was great&rdquo; becomes &ldquo;the movie was excellent&rdquo;), or translate a sentence into another language and back to get a natural paraphrase. These teach the model that irrelevant changes shouldn&rsquo;t change the answer.</p>
+
+<p>&ldquo;Clearly doesn&rsquo;t change the label&rdquo; needs care. Flipping a handwritten 6 upside down makes a 9. Flipping a chest X-ray swaps left and right, which matters to doctors. Flipping a photo of a street sign makes the text unreadable. Always check that a transformation really preserves the label for your task.</p>
+
+<h3>Perturbation</h3>
+
+<p>Add small amounts of noise to examples. Some noise is natural (a blurry photo, a typo). Some is deliberately chosen to fool a model, which is called an <em>adversarial example</em>. Neural networks can be surprisingly fragile: in one well-known study, changing a single pixel was enough to make a network misclassify about 68% of the images in a CIFAR-10 test set and about 16% of ImageNet test images.<details class="note"><summary>6</summary><span class="note-body">Su, J., Vargas, D.V. and Sakurai, K. (2019). &ldquo;One Pixel Attack for Fooling Deep Neural Networks.&rdquo; IEEE Transactions on Evolutionary Computation. The paper reports that 67.97% of natural images in the Kaggle CIFAR-10 test set and 16.04% of ImageNet (ILSVRC 2012) test images could be perturbed to at least one target class by changing one pixel.</span></details> Training on perturbed examples, known as <em>adversarial training</em>, makes decision boundaries sturdier. That matters most in systems someone has a reason to fool, such as spam filters and fraud detection.</p>
+
+<h3>Data synthesis</h3>
+
+<p>Create entirely new examples. For text, templates work well. A voice assistant team might write &ldquo;What&rsquo;s the weather in [CITY] [TIME]?&rdquo; and fill in hundreds of cities and times to get thousands of labeled training queries without a single human labeler.</p>
+
+<p>For images, a popular technique is <em>mixup</em>. Take two training images, blend their pixels (say 70% of one and 30% of the other), and blend their labels the same way. A 70% cat, 30% dog image gets a label of 0.7 cat and 0.3 dog.<details class="note"><summary>7</summary><span class="note-body">Zhang, H., Cisse, M., Dauphin, Y.N. and Lopez-Paz, D. (2018). &ldquo;mixup: Beyond Empirical Risk Minimization.&rdquo; ICLR 2018 (arXiv:1710.09412). The paper reports improved generalization and better-calibrated predictions across several benchmarks.</span></details> This sounds odd, but it teaches the model to change its predictions smoothly between classes instead of jumping sharply, which tends to improve accuracy and make its probabilities more trustworthy.</p>
+
+<figure>
+  <svg viewBox="0 0 840 250" role="img" aria-label="Mixup: a cat image with label cat 1.0 and a dog image with label dog 1.0 are blended 70 percent and 30 percent. The new training image is a blend of both, and its label is 0.7 cat and 0.3 dog." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <g>
+      <rect x="40" y="30" width="130" height="130" rx="10" fill="#E8EDFF" stroke="#B9C7FF"/>
+      <path d="M70,140 L70,80 L85,55 L100,80 L115,80 L130,55 L145,80 L145,140 Z" fill="#2346D6"/>
+      <circle cx="93" cy="98" r="5" fill="#fff"/><circle cx="122" cy="98" r="5" fill="#fff"/>
+      <text x="105" y="185" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">image A</text>
+      <text x="105" y="205" text-anchor="middle" font-size="12" fill="#2346D6">cat 1.0, dog 0.0</text>
+    </g>
+    <text x="205" y="102" text-anchor="middle" font-size="26" font-weight="700" fill="#5A6080">&#215;0.7</text>
+    <text x="270" y="102" text-anchor="middle" font-size="26" font-weight="700" fill="#5A6080">+</text>
+    <g>
+      <rect x="305" y="30" width="130" height="130" rx="10" fill="#FFE9E6" stroke="#FFB4AA"/>
+      <ellipse cx="370" cy="105" rx="40" ry="35" fill="#FF5A4E"/>
+      <ellipse cx="330" cy="95" rx="12" ry="26" fill="#D63A2F"/><ellipse cx="410" cy="95" rx="12" ry="26" fill="#D63A2F"/>
+      <circle cx="357" cy="98" r="5" fill="#fff"/><circle cx="383" cy="98" r="5" fill="#fff"/>
+      <text x="370" y="185" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">image B</text>
+      <text x="370" y="205" text-anchor="middle" font-size="12" fill="#D63A2F">cat 0.0, dog 1.0</text>
+    </g>
+    <text x="470" y="102" text-anchor="middle" font-size="26" font-weight="700" fill="#5A6080">&#215;0.3</text>
+    <text x="530" y="102" text-anchor="middle" font-size="26" font-weight="700" fill="#5A6080">=</text>
+    <g>
+      <rect x="575" y="30" width="130" height="130" rx="10" fill="#F0EAFF" stroke="#CDB8F5"/>
+      <g opacity="0.7"><path d="M605,140 L605,80 L620,55 L635,80 L650,80 L665,55 L680,80 L680,140 Z" fill="#2346D6"/></g>
+      <g opacity="0.3"><ellipse cx="640" cy="105" rx="40" ry="35" fill="#FF5A4E"/><ellipse cx="600" cy="95" rx="12" ry="26" fill="#D63A2F"/><ellipse cx="680" cy="95" rx="12" ry="26" fill="#D63A2F"/></g>
+      <text x="640" y="185" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">mixed image</text>
+      <text x="640" y="205" text-anchor="middle" font-size="12" font-weight="700" fill="#7A4BD8">cat 0.7, dog 0.3</text>
+    </g>
+    <rect x="725" y="66" width="105" height="60" rx="10" fill="#1B1F3B"/>
+    <text x="777" y="91" text-anchor="middle" font-size="11" fill="#E6E9FA">pixels and</text>
+    <text x="777" y="108" text-anchor="middle" font-size="11" fill="#E6E9FA">labels blend</text>
+    <text x="420" y="240" text-anchor="middle" font-size="12" fill="#5A6080">the mixing ratio is drawn at random for every new pair</text>
+  </svg>
+  <figcaption>Mixup blends two examples and their labels by the same ratio. The model learns that halfway between a cat and a dog, its answer should also be somewhere in between.</figcaption>
+</figure>
+
+<p>Synthetic data has a catch: it only helps if it resembles real data. Templates written by engineers often sound more formal than how people really talk, and a model trained only on them may struggle with real users. Mix synthetic data with real data, and always evaluate on real examples.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Putting it together: a training set for a fraud model</h2>
+
+<p>Here is how every part of this article combines in one realistic project:</p>
+
+<div class="stage-sequence">
+  <div class="stage-item"><div class="stage-node">1</div><div class="stage-content"><div class="stage-label">Sampling</div><p>Training on all 2 billion historical transactions is too expensive. The team uses stratified sampling so fraud (0.1% of transactions) is well represented, and weighted sampling to favor recent months, since fraud tricks change. The test set is split by time and stratified, so it reflects real future conditions.</p></div></div>
+  <div class="stage-item"><div class="stage-node">2</div><div class="stage-content"><div class="stage-label">Labeling</div><p>Most labels are natural: confirmed chargebacks. But the feedback loop is months long, so the newest transactions are unlabeled. The team adds weak supervision rules (new device plus new shipping address plus high amount, for example) to get faster, noisier signal, and uses active learning to send the most uncertain cases to fraud analysts.</p></div></div>
+  <div class="stage-item"><div class="stage-node">3</div><div class="stage-content"><div class="stage-label">Class imbalance</div><p>Fraud is still rare in the training set. The team uses a class-weighted loss rather than heavy resampling, judges models by precision, recall, and the PR curve instead of accuracy, and picks a decision threshold with the business based on the cost of misses versus false alarms.</p></div></div>
+  <div class="stage-item"><div class="stage-node">4</div><div class="stage-content"><div class="stage-label">Data augmentation</div><p>For a related model that reads chat messages between buyers and sellers, the team expands its small set of hand-labeled scam messages with synonym swaps and back-translation, and adds lightly perturbed examples so scammers&rsquo; small spelling tricks don&rsquo;t fool the model.</p></div></div>
+</div>
+
+<p>No single technique solved the problem. Real training sets are almost always built by layering several of these approaches, each covering a different weakness in the available data.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Key takeaways</h2>
+
+<ul>
+  <li>How you sample shapes what the model learns. Nonprobability sampling quietly adds bias; stratified and weighted sampling make sure rare but important groups are included.</li>
+  <li>Reservoir sampling keeps a fair sample from a stream of unknown length; importance sampling corrects for collecting data from the wrong distribution by reweighting.</li>
+  <li>Labels are often the real bottleneck. Hand labels need clear guidelines and lineage tracking; natural labels are limited by feedback loop length and labeling windows.</li>
+  <li>Weak supervision, semi-supervision, transfer learning, and active learning all reduce labeling cost, each with its own risks.</li>
+  <li>Class imbalance is normal in production. Don&rsquo;t trust accuracy; use precision, recall, F1, and especially the PR curve when positives are rare.</li>
+  <li>Fix imbalance by resampling the training set only, or by changing the loss (class weights, focal loss).</li>
+  <li>Augmentation creates more training signal, but transformations must truly preserve labels and synthetic data must resemble real data.</li>
+</ul>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<p><strong>Next:</strong> Article 5 covers feature engineering: how raw data becomes the inputs a model uses, the standard techniques every practitioner needs, data leakage (the failure that makes models look great offline and fail in production), and how to tell whether a feature is worth keeping.</p>
+
+<div class="end-mark" aria-hidden="true"><span></span></div>
+
+<div class="sources">
+  <div class="sources-label">Sources</div>
+  <ol>
+    <li>Visa and Mastercard chargeback rules (dispute windows of up to about 120 days in many categories).</li>
+    <li>Dunnmon, J.A., Ratner, A.J. et al. (2020). &ldquo;Cross-Modal Data Programming Enables Rapid Medical Machine Learning.&rdquo; Patterns.</li>
+    <li>Settles, B. (2009). &ldquo;Active Learning Literature Survey.&rdquo; UW&ndash;Madison Technical Report 1648.</li>
+    <li>Chawla, N.V. et al. (2002). &ldquo;SMOTE: Synthetic Minority Over-sampling Technique.&rdquo; JAIR 16.</li>
+    <li>Lin, T.-Y. et al. (2017). &ldquo;Focal Loss for Dense Object Detection.&rdquo; ICCV 2017.</li>
+    <li>Su, J., Vargas, D.V. and Sakurai, K. (2019). &ldquo;One Pixel Attack for Fooling Deep Neural Networks.&rdquo; IEEE Transactions on Evolutionary Computation.</li>
+    <li>Zhang, H. et al. (2018). &ldquo;mixup: Beyond Empirical Risk Minimization.&rdquo; ICLR 2018.</li>
+    <li>Huyen, C. (2022). <em>Designing Machine Learning Systems</em>, Chapter 4. O&rsquo;Reilly Media.</li>
+  </ol>
+</div>
+
+<div class="post-footer">
+  <p>Machine Learning Systems, Article 4 of 11. Based on <em>Designing Machine Learning Systems</em> by Chip Huyen (O&rsquo;Reilly, 2022). Code outputs shown in this article were produced by running the code.</p>
+</div>
+
+</article>
+</body>
+</html>

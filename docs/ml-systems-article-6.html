@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Model Development | Machine Learning Systems</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page: #F6F7FC;
+    --card: #FFFFFF;
+    --ink: #1B1F3B;
+    --ink-soft: #2A2F4F;
+    --ink-muted: #5A6080;
+    --blue: #2346D6;
+    --blue-tint: #E8EDFF;
+    --coral: #FF5A4E;
+    --coral-dark: #D63A2F;
+    --coral-tint: #FFE9E6;
+    --sun: #FFC53D;
+    --sun-tint: #FFF4D6;
+    --mint: #12B886;
+    --mint-dark: #087A57;
+    --mint-tint: #E3F8EF;
+    --violet: #7A4BD8;
+    --violet-tint: #F0EAFF;
+    --line: #E2E5F1;
+    --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', 'Menlo', 'Courier New', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--serif);
+    font-size: 20px;
+    line-height: 1.8;
+    color: var(--ink);
+    background: var(--page);
+    padding: 2.5rem 1rem 4rem;
+  }
+
+  .post { max-width: 884px; margin: 0 auto; counter-reset: section; }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--blue);
+    color: #fff;
+    border-radius: 22px;
+    padding: 2.6rem 2.6rem 2.4rem;
+    margin-bottom: 2.8rem;
+  }
+  .hero::before, .hero::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .hero::before { width: 260px; height: 260px; right: -70px; top: -90px; background: var(--coral); }
+  .hero::after { width: 150px; height: 150px; right: 120px; bottom: -80px; background: var(--sun); }
+  .hero > * { position: relative; z-index: 1; }
+  .hero .dot-mint {
+    position: absolute; z-index: 0;
+    width: 64px; height: 64px; border-radius: 50%;
+    right: 40px; bottom: 34px;
+    background: var(--mint);
+  }
+
+  .series-label {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--sun);
+    border-radius: 999px;
+    padding: 0.32rem 0.9rem;
+    margin-bottom: 1.2rem;
+  }
+
+  h1 {
+    font-family: var(--display);
+    font-size: 2.9rem;
+    line-height: 1.1;
+    font-weight: 800;
+    margin-bottom: 0.8rem;
+    letter-spacing: -0.02em;
+    max-width: 18ch;
+  }
+
+  .subtitle {
+    font-size: 1.15rem;
+    color: #E3E8FF;
+    line-height: 1.6;
+    max-width: 52ch;
+  }
+
+  /* Section break: three coloured dots */
+  .brk { display: flex; justify-content: center; gap: 10px; margin: 3rem 0; }
+  .brk span { width: 9px; height: 9px; border-radius: 50%; background: var(--blue); }
+  .brk::before, .brk::after { content: ''; width: 9px; height: 9px; border-radius: 50%; }
+  .brk::before { background: var(--coral); }
+  .brk::after { background: var(--sun); }
+  .brk { flex-direction: row; }
+  .brk span { order: 1; }
+  .brk::after { order: 2; }
+
+  /* Section headings with numbered colour chips */
+  h2 {
+    font-family: var(--display);
+    font-size: 1.8rem;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    margin: 0 0 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    counter-increment: section;
+  }
+  h2::before {
+    content: counter(section, decimal-leading-zero);
+    flex: 0 0 auto;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--blue);
+    border-radius: 10px;
+    padding: 0.3rem 0.55rem;
+    letter-spacing: 0;
+  }
+  h2:nth-of-type(4n+2)::before { background: var(--coral-dark); }
+  h2:nth-of-type(4n+3)::before { background: var(--mint-dark); }
+  h2:nth-of-type(4n+4)::before { background: var(--violet); }
+
+  h3 {
+    font-family: var(--display);
+    font-size: 1.28rem;
+    font-weight: 700;
+    margin: 2rem 0 0.7rem;
+    color: var(--ink);
+  }
+
+  p { margin-bottom: 1.3rem; }
+
+  .lede::first-letter {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 3.7em;
+    line-height: 0.8;
+    float: left;
+    padding-right: 0.1em;
+    padding-top: 0.05em;
+    color: var(--coral-dark);
+  }
+
+  ul, ol { margin: 0.6rem 0 1.3rem 1.5rem; }
+  li { margin-bottom: 0.55rem; }
+  li::marker { color: var(--blue); font-weight: 700; }
+
+  strong { font-weight: 700; color: var(--ink); }
+  a { color: var(--blue); }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.82em;
+    background: var(--violet-tint);
+    color: #4B2A9E;
+    padding: 0.12em 0.42em;
+    border-radius: 5px;
+  }
+
+  pre {
+    background: #1B1F3B;
+    border-radius: 14px;
+    padding: 1.15rem 1.3rem;
+    overflow-x: auto;
+    margin: 1.2rem 0 1.5rem;
+    font-size: 0.8rem;
+    line-height: 1.65;
+    border-top: 4px solid var(--violet);
+  }
+  pre code { background: none; padding: 0; font-size: inherit; color: #E6E9FA; }
+  .out-label {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--mint-dark);
+    margin: -0.6rem 0 0.4rem;
+  }
+  pre.output { background: var(--mint-tint); border-top: 4px solid var(--mint); }
+  pre.output code { color: #0B3D2E; }
+
+  .callout {
+    background: var(--sun-tint);
+    border: 2px solid var(--sun);
+    border-radius: 16px;
+    padding: 1.1rem 1.3rem 1.1rem 3.2rem;
+    margin: 1.8rem 0;
+    font-size: 0.97rem;
+    position: relative;
+  }
+  .callout::before {
+    content: '!';
+    position: absolute;
+    left: 1rem; top: 1.05rem;
+    width: 1.5rem; height: 1.5rem;
+    border-radius: 50%;
+    background: var(--sun);
+    color: var(--ink);
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 0.95rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .callout p:last-child { margin-bottom: 0; }
+
+  .terms {
+    background: var(--violet-tint);
+    border-radius: 16px;
+    padding: 1.1rem 1.3rem 0.5rem;
+    margin: 1.7rem 0;
+    font-size: 0.96rem;
+  }
+  .terms .terms-label { font-family: var(--mono); font-size: 0.78rem; font-weight: 600; color: var(--violet); margin-bottom: 0.5rem; }
+  .terms dt { font-family: var(--display); font-weight: 700; }
+  .terms dd { margin: 0 0 0.8rem 0; color: var(--ink-soft); }
+
+  .table-wrap { overflow-x: auto; margin: 1.3rem 0 1.8rem; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; line-height: 1.55; }
+  th {
+    background: var(--blue);
+    color: #fff;
+    font-family: var(--display);
+    padding: 0.7rem 0.9rem;
+    text-align: left;
+    font-weight: 700;
+  }
+  td { padding: 0.65rem 0.9rem; border-top: 1px solid var(--line); vertical-align: top; }
+  tr:nth-child(even) td { background: #F8F9FE; }
+
+  figure {
+    margin: 2.3rem 0;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 1.4rem 1.4rem 1.1rem;
+    box-shadow: 0 6px 20px rgba(35, 70, 214, 0.06);
+  }
+  figure svg { display: block; width: 100%; height: auto; }
+  figcaption {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    margin-top: 0.9rem;
+    padding-top: 0.8rem;
+    border-top: 1px dashed var(--line);
+    line-height: 1.6;
+  }
+
+  /* Timeline */
+  .stage-sequence { position: relative; margin: 1.3rem 0 0.6rem; }
+  .stage-sequence::before {
+    content: '';
+    position: absolute;
+    left: 20px; top: 10px; bottom: 10px;
+    width: 3px;
+    border-radius: 2px;
+    background: linear-gradient(var(--blue), var(--coral), var(--sun), var(--mint));
+  }
+  .stage-item { position: relative; display: flex; align-items: flex-start; gap: 1.1rem; margin-bottom: 1rem; }
+  .stage-node {
+    position: relative; z-index: 1;
+    flex: 0 0 42px; width: 42px; height: 42px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #fff;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 0.85rem;
+    display: flex; align-items: center; justify-content: center;
+    border: 3px solid var(--page);
+  }
+  .stage-item:nth-child(4n+2) .stage-node { background: var(--coral-dark); }
+  .stage-item:nth-child(4n+3) .stage-node { background: var(--mint-dark); }
+  .stage-item:nth-child(4n+4) .stage-node { background: var(--violet); }
+  .stage-content {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    margin-top: 0.1rem;
+  }
+  .stage-content .stage-label { font-family: var(--display); font-size: 0.98rem; font-weight: 700; color: var(--ink); margin-bottom: 0.35rem; }
+  .stage-content p { margin-bottom: 0; font-size: 0.97rem; }
+
+  /* Inline expandable footnotes */
+  .note { display: inline; }
+  .note summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 0.66em;
+    font-weight: 600;
+    color: #fff;
+    background: var(--blue);
+    border-radius: 999px;
+    min-width: 1.45em;
+    height: 1.45em;
+    padding: 0 0.3em;
+    margin-left: 0.15em;
+    vertical-align: 0.35em;
+    list-style: none;
+  }
+  .note summary::-webkit-details-marker { display: none; }
+  .note summary::marker { content: ""; }
+  .note[open] summary { background: var(--ink-muted); }
+  .note summary:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+  .note .note-body {
+    display: block;
+    margin: 0.7rem 0 1rem;
+    padding: 0.9rem 1.1rem;
+    background: var(--blue-tint);
+    border-radius: 12px;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+
+  .sources { margin-top: 3.2rem; padding: 1.4rem 1.5rem; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+  .sources .sources-label { font-family: var(--display); font-size: 1rem; font-weight: 700; color: var(--blue); margin-bottom: 0.7rem; }
+  .sources ol { margin: 0 0 0 1.2rem; padding: 0; }
+  .sources li { font-family: var(--mono); font-size: 0.76rem; color: var(--ink-muted); line-height: 1.6; margin-bottom: 0.45rem; }
+
+  .post-footer {
+    margin-top: 2rem; padding-top: 1.3rem; border-top: 1px solid var(--line);
+    font-family: var(--mono); font-size: 0.78rem; color: var(--ink-muted);
+  }
+
+  .end-mark { display: flex; justify-content: center; gap: 8px; margin-top: 2.6rem; }
+  .end-mark span { width: 12px; height: 12px; background: var(--blue); border-radius: 3px; transform: rotate(45deg); }
+
+  @media (max-width: 600px) {
+    body { font-size: 17px; padding: 1.5rem 0.9rem 3rem; }
+    .hero { padding: 1.8rem 1.4rem 1.7rem; border-radius: 16px; }
+    .hero::before { width: 160px; height: 160px; right: -60px; top: -60px; }
+    .hero::after, .hero .dot-mint { display: none; }
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.4rem; }
+    figure { padding: 1rem 0.8rem 0.9rem; border-radius: 14px; }
+    .lede::first-letter { font-size: 3em; }
+    pre { font-size: 0.72rem; }
+  }
+  /* Requirement / concept cards */
+  .card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem 0 1.8rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-top: 5px solid var(--blue); border-radius: 16px; padding: 1.05rem 1.2rem 1.1rem; }
+  .card:nth-child(4n+2) { border-top-color: var(--coral); }
+  .card:nth-child(4n+3) { border-top-color: var(--mint); }
+  .card:nth-child(4n+4) { border-top-color: var(--violet); }
+  .card h4 { font-family: var(--display); font-size: 1.08rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .card .q { font-family: var(--mono); font-size: 0.74rem; color: var(--ink-muted); margin-bottom: 0.45rem; }
+  .card p { font-size: 0.93rem; line-height: 1.65; margin: 0; color: var(--ink-soft); }
+  @media (max-width: 600px) { .card-grid { grid-template-columns: 1fr; } }
+
+</style>
+</head>
+<body>
+<article class="post">
+<div class="hero">
+  <span class="dot-mint" aria-hidden="true"></span>
+  <p class="series-label">Machine Learning Systems, Article 6 of 11</p>
+  <h1>Model development and offline evaluation</h1>
+  <p class="subtitle">How experienced engineers choose, train, debug, and test a model before it ships, and why a single accuracy number almost never tells you whether a model is ready.</p>
+</div>
+
+<p class="lede">By the time you reach modeling, most courses make it feel like the main event has finally arrived. In practice, this is where a different kind of discipline takes over. It has little to do with chasing the newest architecture and a lot to do with strategy, careful bookkeeping, and resisting your own instincts. The engineers who are best at this stage are often the ones most suspicious of their own results.</p>
+
+<p>Articles 4 and 5 covered building the training data and turning it into features. This article covers what happens next. In this article you will learn:</p>
+
+<ul>
+  <li>the four phases most ML projects move through, and six practical tips for choosing a model</li>
+  <li>why ensembles work, and the difference between bagging, boosting, and stacking</li>
+  <li>how to track and version experiments so any result can be reproduced months later</li>
+  <li>how to debug models that fail silently, including the &ldquo;overfit one batch&rdquo; test</li>
+  <li>how training scales across many machines, and what AutoML can and can&rsquo;t do</li>
+  <li>how to evaluate a model offline properly: baselines, behavioral tests, calibration, confidence, and slices</li>
+</ul>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>The four phases of model development</h2>
+
+<p>Most successful ML projects don&rsquo;t start with a neural network. They move through roughly four phases, and each phase only begins once the previous one has stopped paying off.</p>
+
+<figure>
+  <svg viewBox="0 0 840 260" role="img" aria-label="A staircase of four phases. Phase 1, before machine learning: a simple rule or heuristic. Phase 2: the simplest machine learning model. Phase 3: optimize the simple model with better features, tuning and more data. Phase 4: complex models, only when the simple ones have plateaued. Each step costs more effort." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs>
+      <marker id="m6a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker>
+    </defs>
+    <rect x="20" y="170" width="190" height="70" rx="12" fill="#FFF4D6" stroke="#FFD978"/>
+    <text x="115" y="194" text-anchor="middle" font-size="11" font-weight="700" fill="#B57800">PHASE 1</text>
+    <text x="115" y="213" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">Before ML</text>
+    <text x="115" y="230" text-anchor="middle" font-size="11" fill="#2A2F4F">a rule or heuristic</text>
+    <rect x="220" y="125" width="190" height="70" rx="12" fill="#E3F8EF" stroke="#9FE3C7"/>
+    <text x="315" y="149" text-anchor="middle" font-size="11" font-weight="700" fill="#087A57">PHASE 2</text>
+    <text x="315" y="168" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">Simplest ML model</text>
+    <text x="315" y="185" text-anchor="middle" font-size="11" fill="#2A2F4F">logistic regression, small tree</text>
+    <rect x="420" y="80" width="190" height="70" rx="12" fill="#E8EDFF" stroke="#B9C7FF"/>
+    <text x="515" y="104" text-anchor="middle" font-size="11" font-weight="700" fill="#2346D6">PHASE 3</text>
+    <text x="515" y="123" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">Optimize simple models</text>
+    <text x="515" y="140" text-anchor="middle" font-size="11" fill="#2A2F4F">features, tuning, more data</text>
+    <rect x="620" y="35" width="200" height="70" rx="12" fill="#F0EAFF" stroke="#CDB8F5"/>
+    <text x="720" y="59" text-anchor="middle" font-size="11" font-weight="700" fill="#7A4BD8">PHASE 4</text>
+    <text x="720" y="78" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">Complex models</text>
+    <text x="720" y="95" text-anchor="middle" font-size="11" fill="#2A2F4F">only once simple ones plateau</text>
+    <line x1="30" y1="24" x2="600" y2="24" stroke="#5A6080" stroke-width="1.5" marker-end="url(#m6a)"/>
+    <text x="30" y="16" font-size="11" font-weight="700" fill="#5A6080">effort and cost per step</text>
+  </svg>
+  <figcaption>Each phase is entered only when the previous one stops improving. Many products never need Phase 4.</figcaption>
+</figure>
+
+<ol>
+  <li><strong>Before ML.</strong> If this is your first attempt at the problem, try a non-ML solution. A rule like &ldquo;recommend the most popular items&rdquo; or &ldquo;flag transactions over $5,000 from a new device&rdquo; is fast to build and gives you a baseline that any model must beat. Sometimes the rule turns out to be good enough.</li>
+  <li><strong>Simplest ML model.</strong> Train something simple and easy to inspect, such as logistic regression or a small tree model. The real goal is to prove the whole pipeline works: data in, features, training, predictions out, evaluation.</li>
+  <li><strong>Optimize the simple model.</strong> Improve features, tune hyperparameters, add more data, try different objectives. This phase usually gives the biggest return for the effort.</li>
+  <li><strong>Complex models.</strong> Only once simple models stop improving do you move to larger architectures. Even then, you keep the simpler model around as a baseline and fallback.</li>
+</ol>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Six tips for choosing a model</h2>
+
+<p>There&rsquo;s a strong pull, especially for engineers newer to the field, toward the most sophisticated architecture available. In production, that instinct is usually wrong. Here&rsquo;s how experienced practitioners think about model selection.</p>
+
+<h3>Tip 1: Avoid the state-of-the-art trap</h3>
+
+<p>&ldquo;State of the art&rdquo; means a model achieved the best published result on a particular benchmark dataset. It doesn&rsquo;t mean the model is the best choice for your data, your latency budget, or your hardware. A benchmark winner was tuned for that benchmark&rsquo;s data, metric, and compute assumptions, and none of those need to match your production environment.</p>
+
+<p>For example, a large transformer might top a text classification leaderboard. But if your system must classify support tickets in under 20 milliseconds on ordinary CPUs, that model may be unusable no matter how accurate it is, and a small, &ldquo;boring&rdquo; model may be the only realistic option.</p>
+
+<p>Newer isn&rsquo;t always even more accurate. In one well-known study, researchers re-tuned older language-model architectures carefully, using large-scale automated hyperparameter search, and found that a standard LSTM, properly regularized, beat several newer and more complicated models.<details class="note"><summary>1</summary><span class="note-body">Melis, G., Dyer, C. and Blunsom, P. (2018). &ldquo;On the State of the Art of Evaluation in Neural Language Models.&rdquo; ICLR 2018 (arXiv:1707.05589). The authors found that &ldquo;standard LSTM architectures, when properly regularised, outperform more recent models&rdquo; on the benchmarks they tested.</span></details> Part of what looks like architecture progress is sometimes just better tuning.</p>
+
+<h3>Tip 2: Start with the simplest models</h3>
+
+<p>Always build the simplest reasonable model first: logistic regression before a deep network, a single tree or a small gradient-boosted model before a huge ensemble. This isn&rsquo;t about modesty. It serves three concrete purposes:</p>
+
+<ul>
+  <li><strong>It gives you a performance floor.</strong> If a simple model already gets you most of the way, you have a fast, explainable baseline and a real question about whether extra complexity is worth it.</li>
+  <li><strong>It tests your pipeline quickly.</strong> A simple model trains in minutes, so you find data bugs, leakage, and pipeline problems before you&rsquo;ve spent a week training something complex on a broken foundation.</li>
+  <li><strong>Simplicity is a production feature.</strong> Simple models are easier to debug, faster to serve, cheaper to run, and easier to explain to a customer or a regulator.</li>
+</ul>
+
+<p>Note that &ldquo;simplest&rdquo; means simplest to <em>build and deploy</em>, not fewest parameters. Using a pretrained model through a few lines of code from a library can be simpler, in that sense, than hand-building a small custom model.</p>
+
+<h3>Tip 3: Avoid human biases when comparing models</h3>
+
+<p>When comparing models, it&rsquo;s easy to favor the one you know better, find more exciting, or spent more time on. Imagine an engineer who spends two weeks carefully tuning a gradient-boosted model and one afternoon on a neural network. The boosted model will almost certainly &ldquo;win,&rdquo; not because it suits the problem better, but because it got ten times the attention.</p>
+
+<p>Fair comparisons give each candidate a similar tuning budget, the same data splits, and the same evaluation code. Because training involves randomness, compare models across several runs with different random seeds, not one lucky run each. And decide how you&rsquo;ll compare before you start, not after you already have a favorite.</p>
+
+<h3>Tip 4: Compare performance now and performance later</h3>
+
+<p>The model that&rsquo;s best today isn&rsquo;t always the best in three months, once you have more data. A <strong>learning curve</strong> shows this. It plots how a model&rsquo;s performance changes as you give it more training examples, on both the training data and held-out validation data.</p>
+
+<p>Here are learning curves for a logistic regression and a gradient-boosted model on the same dataset, using scikit-learn&rsquo;s <code>learning_curve</code> with 5-fold cross-validation:</p>
+
+<pre><code>from sklearn.datasets import make_classification
+from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.linear_model import LogisticRegression
+from sklearn.model_selection import learning_curve
+
+X, y = make_classification(n_samples=20_000, n_features=20, n_informative=8,
+                           n_redundant=4, flip_y=0.05, random_state=0)
+sizes = [100, 300, 1_000, 3_000, 10_000, 16_000]
+
+curves = {}
+for name, model in [("logreg", LogisticRegression(max_iter=1000)),
+                    ("boosting", HistGradientBoostingClassifier(random_state=0))]:
+    _, train, val = learning_curve(model, X, y, train_sizes=sizes, cv=5, shuffle=True, random_state=0)
+    curves[name] = (train.mean(axis=1), val.mean(axis=1))
+
+print("examples | logreg train  valid | boosting train  valid")
+for i, n in enumerate(sizes):
+    lt, lv = curves["logreg"][0][i], curves["logreg"][1][i]
+    bt, bv = curves["boosting"][0][i], curves["boosting"][1][i]
+    print(f"{n:&gt;8,} |        {lt:.3f}  {lv:.3f} |          {bt:.3f}  {bv:.3f}")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>examples | logreg train  valid | boosting train  valid
+     100 |        0.926  0.840 |          1.000  0.825
+     300 |        0.900  0.881 |          1.000  0.877
+   1,000 |        0.892  0.894 |          1.000  0.909
+   3,000 |        0.897  0.897 |          1.000  0.928
+  10,000 |        0.898  0.898 |          0.975  0.940
+  16,000 |        0.899  0.898 |          0.964  0.942</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 300" role="img" aria-label="Validation accuracy against number of training examples on a log scale. Logistic regression is ahead with 100 to 300 examples but flattens at about 0.898. Gradient boosting starts lower, overtakes it by 1,000 examples, and is still rising at 0.942 with 16,000 examples. Boosting's training accuracy stays near 1.0, showing a gap that narrows as data grows." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <g stroke="#E2E5F1"><line x1="90" y1="30" x2="790" y2="30"/><line x1="90" y1="85" x2="790" y2="85"/><line x1="90" y1="140" x2="790" y2="140"/><line x1="90" y1="195" x2="790" y2="195"/></g>
+    <line x1="90" y1="250" x2="790" y2="250" stroke="#5A6080"/><line x1="90" y1="30" x2="90" y2="250" stroke="#5A6080"/>
+    <g font-size="11" fill="#5A6080" text-anchor="end"><text x="82" y="254">0.80</text><text x="82" y="199">0.85</text><text x="82" y="144">0.90</text><text x="82" y="89">0.95</text><text x="82" y="34">1.00</text></g>
+    <g font-size="11" fill="#5A6080" text-anchor="middle"><text x="90" y="268">100</text><text x="241.5" y="268">300</text><text x="407.6" y="268">1k</text><text x="559.1" y="268">3k</text><text x="725.2" y="268">10k</text><text x="790" y="268">16k</text></g>
+    <text x="440" y="290" text-anchor="middle" font-size="12" fill="#5A6080">training examples (log scale)</text>
+    <polyline points="90.0,111.4 241.5,140.0 407.6,148.8 559.1,143.3 725.2,142.2 790.0,141.1" fill="none" stroke="#FFB4AA" stroke-width="2" stroke-dasharray="6 4"/>
+    <polyline points="90.0,30.0 241.5,30.0 407.6,30.0 559.1,30.0 725.2,57.5 790.0,69.6" fill="none" stroke="#A9BCFF" stroke-width="2" stroke-dasharray="6 4"/>
+    <polyline points="90.0,206.0 241.5,160.9 407.6,146.6 559.1,143.3 725.2,142.2 790.0,142.2" fill="none" stroke="#D63A2F" stroke-width="3"/>
+    <polyline points="90.0,222.5 241.5,165.3 407.6,130.1 559.1,109.2 725.2,96.0 790.0,93.8" fill="none" stroke="#2346D6" stroke-width="3"/>
+    <g fill="#D63A2F"><circle cx="90" cy="206" r="4"/><circle cx="241.5" cy="160.9" r="4"/><circle cx="407.6" cy="146.6" r="4"/><circle cx="559.1" cy="143.3" r="4"/><circle cx="725.2" cy="142.2" r="4"/><circle cx="790" cy="142.2" r="4"/></g>
+    <g fill="#2346D6"><circle cx="90" cy="222.5" r="4"/><circle cx="241.5" cy="165.3" r="4"/><circle cx="407.6" cy="130.1" r="4"/><circle cx="559.1" cy="109.2" r="4"/><circle cx="725.2" cy="96" r="4"/><circle cx="790" cy="93.8" r="4"/></g>
+    <text x="600" y="170" font-size="12" font-weight="700" fill="#D63A2F">logistic regression: flat at 0.898</text>
+    <text x="560" y="80" font-size="12" font-weight="700" fill="#2346D6">boosting: still climbing</text>
+    <text x="120" y="48" font-size="11" fill="#2346D6">boosting train (dashed)</text>
+    <text x="120" y="104" font-size="11" fill="#D63A2F">logreg train (dashed)</text>
+    <text x="150" y="232" font-size="11" font-weight="700" fill="#5A6080">logreg ahead here</text>
+  </svg>
+  <figcaption>Solid lines are validation accuracy; dashed lines are training accuracy. With little data the simple model wins. With more data, the flexible one pulls ahead and is still improving. Numbers from the code above.</figcaption>
+</figure>
+
+<p>Three things to read off this chart:</p>
+
+<ul>
+  <li><strong>With 100 to 300 examples, logistic regression wins.</strong> If that were all the data you had, it would be the right choice today.</li>
+  <li><strong>Logistic regression has plateaued.</strong> Its training and validation lines have met and gone flat. More data won&rsquo;t help it; only better features or a more flexible model will.</li>
+  <li><strong>Boosting is still climbing.</strong> Its validation accuracy keeps rising and its training accuracy stays higher, a gap that shrinks as data grows. More data is probably the highest-value next step for it.</li>
+</ul>
+
+<p>So before asking for budget for a big data collection effort, or reaching for a larger model, a learning curve can tell you which investment is likely to pay off. It can also justify running a simple model now while you collect the data a stronger model needs later.</p>
+
+<h3>Tip 5: Understand your trade-offs</h3>
+
+<p>Every model choice trades one good property for another. Naming these trade-offs out loud, ideally in writing and agreed with stakeholders before training starts, turns a vague preference into a decision you can defend.</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Trade-off</th><th>Example</th></tr></thead>
+  <tbody>
+    <tr><td>False positives vs. false negatives</td><td>A COVID screening test may accept more false alarms to miss fewer infections; a spam filter may accept missing some spam to avoid hiding real email.</td></tr>
+    <tr><td>Accuracy vs. interpretability</td><td>A large ensemble may beat a single tree by 2 points but be impossible to explain to a customer asking &ldquo;why was I denied?&rdquo;</td></tr>
+    <tr><td>Accuracy vs. latency and cost</td><td>A bigger model may add a point of accuracy but double serving cost or blow the latency budget.</td></tr>
+    <tr><td>Model size vs. where it runs</td><td>A model that fits on a server may not fit on a phone or a small edge device.</td></tr>
+    <tr><td>Bias vs. variance</td><td>Too simple underfits (high bias); too flexible overfits (high variance). This classic trade-off sits underneath all the others.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<h3>Tip 6: Know your model&rsquo;s assumptions</h3>
+
+<p>Every algorithm quietly assumes things about the data. When those assumptions are badly wrong, performance suffers in ways that are hard to trace. Some common ones:</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Assumption</th><th>What it means</th></tr></thead>
+  <tbody>
+    <tr><td>Prediction</td><td>The inputs actually contain enough information to predict the output. No model can predict what the data doesn&rsquo;t reflect.</td></tr>
+    <tr><td>IID</td><td>Examples are independent and drawn from the same distribution, including at serving time. Rarely fully true in production, where data drifts.</td></tr>
+    <tr><td>Smoothness</td><td>Inputs that are close together should have similar outputs.</td></tr>
+    <tr><td>Linearity</td><td>Linear models assume each feature affects the output in a straight-line way (unless you add transformed features).</td></tr>
+    <tr><td>Conditional independence</td><td>Naive Bayes assumes features are independent of each other once you know the class. Almost never literally true.</td></tr>
+    <tr><td>Normal distribution</td><td>Many statistical methods assume data or errors are normally (bell-curve) distributed.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Violating an assumption doesn&rsquo;t automatically ruin a model. Naive Bayes often ranks examples reasonably well even when its independence assumption is broken. But its predicted <em>probabilities</em> can be badly off, as the calibration section below shows on real code. A model doing poorly isn&rsquo;t always a sign you need a &ldquo;better&rdquo; model. Sometimes it means you picked one whose assumptions don&rsquo;t match your data.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Ensembles: combining models</h2>
+
+<p>An ensemble combines the predictions of several models (called <em>base learners</em>) into one final prediction. Ensembles win most data science competitions and are common in production for problems where small accuracy gains are worth real money, such as ad click prediction and fraud detection.</p>
+
+<h3>Why ensembles work</h3>
+
+<p>Imagine three models, each right 70% of the time, voting on every example. If their mistakes happen on <em>different</em> examples, the majority is right more often than any single model. If they all make the same mistakes, voting doesn&rsquo;t help at all. A quick simulation shows both cases:</p>
+
+<pre><code>import numpy as np
+
+rng = np.random.default_rng(0)
+n = 100_000
+
+def majority_vote_accuracy(overlap):
+    # Three classifiers, each right 70% of the time.
+    # With probability `overlap` each one copies a shared "opinion", otherwise it decides independently.
+    shared = rng.random(n) &lt; 0.7
+    votes = []
+    for _ in range(3):
+        independent = rng.random(n) &lt; 0.7
+        copy_shared = rng.random(n) &lt; overlap
+        votes.append(np.where(copy_shared, shared, independent))
+    each = [v.mean() for v in votes]
+    majority = (np.sum(votes, axis=0) &gt;= 2).mean()
+    return each, majority
+
+for overlap in [0.0, 0.5, 1.0]:
+    each, majority = majority_vote_accuracy(overlap)
+    print(f"overlap {overlap:.1f}: each model {np.mean(each):.1%}, majority vote {majority:.1%}")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>overlap 0.0: each model 70.0%, majority vote 78.4%
+overlap 0.5: each model 70.0%, majority vote 74.2%
+overlap 1.0: each model 70.0%, majority vote 70.0%</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 250" role="img" aria-label="Three models each get 7 of 10 examples right, but they make mistakes on different examples. Taking a majority vote gets 9 of 10 right. Only example 3, where two models are wrong at once, is lost." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <g font-size="11" fill="#5A6080" text-anchor="middle"><text x="222" y="22">ex 1</text><text x="274" y="22">ex 2</text><text x="326" y="22">ex 3</text><text x="378" y="22">ex 4</text><text x="430" y="22">ex 5</text><text x="482" y="22">ex 6</text><text x="534" y="22">ex 7</text><text x="586" y="22">ex 8</text><text x="638" y="22">ex 9</text><text x="690" y="22">ex 10</text></g>
+    <text x="20" y="56" font-size="13" font-weight="700" fill="#1B1F3B">model 1</text>
+    <text x="732" y="56" font-size="12" font-weight="700" fill="#5A6080">7 / 10</text>
+    <rect x="200" y="34" width="44" height="32" rx="6" fill="#FFE9E6" stroke="#FFB4AA"/><text x="222" y="55" text-anchor="middle" font-size="14" font-weight="700" fill="#D63A2F">&#10007;</text>
+    <rect x="252" y="34" width="44" height="32" rx="6" fill="#FFE9E6" stroke="#FFB4AA"/><text x="274" y="55" text-anchor="middle" font-size="14" font-weight="700" fill="#D63A2F">&#10007;</text>
+    <rect x="304" y="34" width="44" height="32" rx="6" fill="#FFE9E6" stroke="#FFB4AA"/><text x="326" y="55" text-anchor="middle" font-size="14" font-weight="700" fill="#D63A2F">&#10007;</text>
+    <rect x="356" y="34" width="44" height="32" rx="6" fill="#E3F8EF" stroke="#9FE3C7"/><text x="378" y="55" text-anchor="middle" font-size="14" font-weight="700" fill="#087A57">&#10003;</text>
+    <rect x="408" y="34" width="44" height="32" rx="6" fill="#E3F8EF" stroke="#9FE3C7"/><text x="430" y="55" text-anchor="middle" font-size="14" font-weight="700" fill="#087A57">&#10003;</text>
+    <rect x="460" y="34" width="44" height="32" rx="6" fill="#E3F8EF" stroke="#9FE3C7"/><text x="482" y="55" text-anchor="middle" font-size="14" font-weight="700" fill="#087A57">&#10003;</text>
+    <rect x="512" y="34" width="44" height="32" rx="6" fill="#E3F8EF" stroke="#9FE3C7"/><text x="534" y="55" text-anchor="middle" font-size="14" font-weight="700" fill="#087A57">&#10003;</text>
+    <rect x="564" y="34" width="44" height="32" rx="6" fill="#E3F8EF" stroke="#9FE3C7"/><text x="586" y="55" text-anchor="middle" font-size="14" font-weight="700" fill="#087A57">&#10003;</text>
+    <rect x="616" y="34" width="44" height="32" rx="6" fill="#E3F8EF" stroke="#9FE3C7"/><text x="638" y="55" text-anchor="middle" font-size="14" font-weight="700" fill="#087A57">&#10003;</text>
+    <rect x="668" y="34" width="44" height="32" rx="6" fill="#E3F8EF" stroke="#9FE3C7"/><text x="690" y="55" text-anchor="middle" font-size="14" font-weight="700" fill="#087A57">&#10003;</text>
+    <text x="20" y="96" font-size="13" font-weight="700" fill="#1B1F3B">model 2</text>
+    <text x="732" y="96" font-size="12" font-weight="700" fill="#5A6080">7 / 10</text>
+    <rect x="200" y="74" width="44" height="32" rx="6" fill="#E3F8EF" stroke="#9FE3C7"/><text x="222" y="95" text-anchor="middle" font-size="14" font-weight="700" fill="#087A57">&#10003;</text>
+    <rect x="252" y="74" width="44" height="32" rx="6" fill="#E3F8EF" stroke="#9FE3C7"/><text x="274" y="95" text-anchor="middle" font-size="14" font-weight="700" fill="#087A57">&#10003;</text>
+    <rect x="304" y="74" width="44" height="32" rx="6" fill="#FFE9E6" stroke="#FFB4AA"/><text x="326" y="95" text-anchor="middle" font-size="14" font-weight="700" fill="#D63A2F">&#10007;</text>
+    <rect x="356" y="74" width="44" height="32" rx="6" fill="#FFE9E6" stroke="#FFB4AA"/><text x="378" y="95" text-anchor="middle" font-size="14" font-weight="700" fill="#D63A2F">&#10007;</text>
+    <rect x="408" y="74" width="44" height="32" rx="6" fill="#FFE9E6" stroke="#FFB4AA"/><text x="430" y="95" text-anchor="middle" font-size="14" font-weight="700" fill="#D63A2F">&#10007;</text>
+    <rect x="460" y="74" width="44" height="32" rx="6" fill="#E3F8EF" stroke="#9FE3C7"/><text x="482" y="95" text-anchor="middle" font-size="14" font-weight="700" fill="#087A57">&#10003;</text>
+    <rect x="512" y="74" width="44" height="32" rx="6" fill="#E3F8EF" stroke="#9FE3C7"/><text x="534" y="95" text-anchor="middle" font-size="14" font-weight="700" fill="#087A57">&#10003;</text>
+    <rect x="564" y="74" width="44" height="32" rx="6" fill="#E3F8EF" stroke="#9FE3C7"/><text x="586" y="95" text-anchor="middle" font-size="14" font-weight="700" fill="#087A57">&#10003;</text>
+    <rect x="616" y="74" width="44" height="32" rx="6" fill="#E3F8EF" stroke="#9FE3C7"/><text x="638" y="95" text-anchor="middle" font-size="14" font-weight="700" fill="#087A57">&#10003;</text>
+    <rect x="668" y="74" width="44" height="32" rx="6" fill="#E3F8EF" stroke="#9FE3C7"/><text x="690" y="95" text-anchor="middle" font-size="14" font-weight="700" fill="#087A57">&#10003;</text>
+    <text x="20" y="136" font-size="13" font-weight="700" fill="#1B1F3B">model 3</text>
+    <text x="732" y="136" font-size="12" font-weight="700" fill="#5A6080">7 / 10</text>
+    <rect x="200" y="114" width="44" height="32" rx="6" fill="#E3F8EF" stroke="#9FE3C7"/><text x="222" y="135" text-anchor="middle" font-size="14" font-weight="700" fill="#087A57">&#10003;</text>
+    <rect x="252" y="114" width="44" height="32" rx="6" fill="#E3F8EF" stroke="#9FE3C7"/><text x="274" y="135" text-anchor="middle" font-size="14" font-weight="700" fill="#087A57">&#10003;</text>
+    <rect x="304" y="114" width="44" height="32" rx="6" fill="#E3F8EF" stroke="#9FE3C7"/><text x="326" y="135" text-anchor="middle" font-size="14" font-weight="700" fill="#087A57">&#10003;</text>
+    <rect x="356" y="114" width="44" height="32" rx="6" fill="#E3F8EF" stroke="#9FE3C7"/><text x="378" y="135" text-anchor="middle" font-size="14" font-weight="700" fill="#087A57">&#10003;</text>
+    <rect x="408" y="114" width="44" height="32" rx="6" fill="#E3F8EF" stroke="#9FE3C7"/><text x="430" y="135" text-anchor="middle" font-size="14" font-weight="700" fill="#087A57">&#10003;</text>
+    <rect x="460" y="114" width="44" height="32" rx="6" fill="#FFE9E6" stroke="#FFB4AA"/><text x="482" y="135" text-anchor="middle" font-size="14" font-weight="700" fill="#D63A2F">&#10007;</text>
+    <rect x="512" y="114" width="44" height="32" rx="6" fill="#FFE9E6" stroke="#FFB4AA"/><text x="534" y="135" text-anchor="middle" font-size="14" font-weight="700" fill="#D63A2F">&#10007;</text>
+    <rect x="564" y="114" width="44" height="32" rx="6" fill="#FFE9E6" stroke="#FFB4AA"/><text x="586" y="135" text-anchor="middle" font-size="14" font-weight="700" fill="#D63A2F">&#10007;</text>
+    <rect x="616" y="114" width="44" height="32" rx="6" fill="#E3F8EF" stroke="#9FE3C7"/><text x="638" y="135" text-anchor="middle" font-size="14" font-weight="700" fill="#087A57">&#10003;</text>
+    <rect x="668" y="114" width="44" height="32" rx="6" fill="#E3F8EF" stroke="#9FE3C7"/><text x="690" y="135" text-anchor="middle" font-size="14" font-weight="700" fill="#087A57">&#10003;</text>
+    <line x1="20" y1="162" x2="820" y2="162" stroke="#E2E5F1"/>
+    <text x="20" y="192" font-size="13" font-weight="700" fill="#2346D6">majority vote</text>
+    <rect x="200" y="170" width="44" height="32" rx="6" fill="#2346D6"/><text x="222" y="191" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">&#10003;</text>
+    <rect x="252" y="170" width="44" height="32" rx="6" fill="#2346D6"/><text x="274" y="191" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">&#10003;</text>
+    <rect x="304" y="170" width="44" height="32" rx="6" fill="#D63A2F"/><text x="326" y="191" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">&#10007;</text>
+    <rect x="356" y="170" width="44" height="32" rx="6" fill="#2346D6"/><text x="378" y="191" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">&#10003;</text>
+    <rect x="408" y="170" width="44" height="32" rx="6" fill="#2346D6"/><text x="430" y="191" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">&#10003;</text>
+    <rect x="460" y="170" width="44" height="32" rx="6" fill="#2346D6"/><text x="482" y="191" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">&#10003;</text>
+    <rect x="512" y="170" width="44" height="32" rx="6" fill="#2346D6"/><text x="534" y="191" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">&#10003;</text>
+    <rect x="564" y="170" width="44" height="32" rx="6" fill="#2346D6"/><text x="586" y="191" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">&#10003;</text>
+    <rect x="616" y="170" width="44" height="32" rx="6" fill="#2346D6"/><text x="638" y="191" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">&#10003;</text>
+    <rect x="668" y="170" width="44" height="32" rx="6" fill="#2346D6"/><text x="690" y="191" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">&#10003;</text>
+    <text x="732" y="192" font-size="13" font-weight="700" fill="#2346D6">9 / 10</text>
+    <text x="420" y="230" text-anchor="middle" font-size="12" fill="#5A6080">Mistakes in different places get outvoted. Shared mistakes (example 3) survive.</text>
+    </svg>
+  <figcaption>Three 70%-accurate models whose errors mostly don&rsquo;t overlap. The vote fixes every example where only one model is wrong. Illustrative grid; the simulation above gives the exact figure of 78.4% for fully independent errors.</figcaption>
+</figure>
+
+<p>The 78.4% figure has a simple source: the vote is right whenever at least two of three models are right, which is 0.7&times;0.7&times;0.7 + 3&times;(0.7&times;0.7&times;0.3) = 0.343 + 0.441 = 0.784. The lesson is that an ensemble is only as good as the <em>diversity</em> of its members. The three classic methods are different ways of creating that diversity.</p>
+
+<figure>
+  <svg viewBox="0 0 840 300" role="img" aria-label="Bagging: several copies of the same model, each trained on a different bootstrap sample, run in parallel and their outputs are averaged. Boosting: models are trained one after another, each focusing on the errors left by the previous ones, and their outputs are added up. Stacking: different kinds of models make predictions, and a meta-learner learns how to combine them." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs>
+      <marker id="m6b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker>
+    </defs>
+    <rect x="10" y="10" width="265" height="280" rx="14" fill="#E8EDFF" stroke="#B9C7FF"/>
+    <text x="142" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#2346D6">Bagging</text>
+    <text x="142" y="54" text-anchor="middle" font-size="11" fill="#2A2F4F">same model, different samples</text>
+    <g font-size="11" font-weight="700" text-anchor="middle" fill="#1B1F3B">
+      <rect x="30" y="72" width="66" height="30" rx="6" fill="#fff" stroke="#B9C7FF"/><text x="63" y="91">sample 1</text>
+      <rect x="110" y="72" width="66" height="30" rx="6" fill="#fff" stroke="#B9C7FF"/><text x="143" y="91">sample 2</text>
+      <rect x="190" y="72" width="66" height="30" rx="6" fill="#fff" stroke="#B9C7FF"/><text x="223" y="91">sample 3</text>
+    </g>
+    <g fill="#2346D6"><rect x="30" y="130" width="66" height="34" rx="6"/><rect x="110" y="130" width="66" height="34" rx="6"/><rect x="190" y="130" width="66" height="34" rx="6"/></g>
+    <g font-size="11" font-weight="700" text-anchor="middle" fill="#fff"><text x="63" y="151">tree</text><text x="143" y="151">tree</text><text x="223" y="151">tree</text></g>
+    <g stroke="#5A6080" stroke-width="1.4"><line x1="63" y1="102" x2="63" y2="128" marker-end="url(#m6b)"/><line x1="143" y1="102" x2="143" y2="128" marker-end="url(#m6b)"/><line x1="223" y1="102" x2="223" y2="128" marker-end="url(#m6b)"/>
+      <line x1="63" y1="164" x2="130" y2="196" marker-end="url(#m6b)"/><line x1="143" y1="164" x2="143" y2="196" marker-end="url(#m6b)"/><line x1="223" y1="164" x2="156" y2="196" marker-end="url(#m6b)"/></g>
+    <rect x="85" y="198" width="116" height="34" rx="17" fill="#1B1F3B"/><text x="143" y="220" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">average / vote</text>
+    <text x="142" y="258" text-anchor="middle" font-size="12" font-weight="700" fill="#2346D6">reduces variance</text>
+    <text x="142" y="276" text-anchor="middle" font-size="11" fill="#5A6080">e.g. random forest</text>
+
+    <rect x="287" y="10" width="265" height="280" rx="14" fill="#FFE9E6" stroke="#FFB4AA"/>
+    <text x="419" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#D63A2F">Boosting</text>
+    <text x="419" y="54" text-anchor="middle" font-size="11" fill="#2A2F4F">models in sequence, fixing errors</text>
+    <g font-size="11" font-weight="700" fill="#fff" text-anchor="middle">
+      <rect x="307" y="80" width="62" height="34" rx="6" fill="#D63A2F"/><text x="338" y="101">tree 1</text>
+      <rect x="388" y="80" width="62" height="34" rx="6" fill="#D63A2F"/><text x="419" y="101">tree 2</text>
+      <rect x="469" y="80" width="62" height="34" rx="6" fill="#D63A2F"/><text x="500" y="101">tree 3</text>
+    </g>
+    <g stroke="#5A6080" stroke-width="1.4"><line x1="369" y1="97" x2="386" y2="97" marker-end="url(#m6b)"/><line x1="450" y1="97" x2="467" y2="97" marker-end="url(#m6b)"/></g>
+    <g font-size="10" fill="#5A6080" text-anchor="middle"><text x="378" y="134">errors</text><text x="459" y="134">errors</text></g>
+    <g stroke="#5A6080" stroke-width="1.4"><line x1="338" y1="114" x2="405" y2="196" marker-end="url(#m6b)"/><line x1="419" y1="114" x2="419" y2="196" marker-end="url(#m6b)"/><line x1="500" y1="114" x2="433" y2="196" marker-end="url(#m6b)"/></g>
+    <rect x="361" y="198" width="116" height="34" rx="17" fill="#1B1F3B"/><text x="419" y="220" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">add them up</text>
+    <text x="419" y="258" text-anchor="middle" font-size="12" font-weight="700" fill="#D63A2F">reduces bias</text>
+    <text x="419" y="276" text-anchor="middle" font-size="11" fill="#5A6080">e.g. XGBoost, LightGBM</text>
+
+    <rect x="564" y="10" width="266" height="280" rx="14" fill="#E3F8EF" stroke="#9FE3C7"/>
+    <text x="697" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#087A57">Stacking</text>
+    <text x="697" y="54" text-anchor="middle" font-size="11" fill="#2A2F4F">different models, learned combination</text>
+    <g font-size="10" font-weight="700" fill="#fff" text-anchor="middle">
+      <rect x="580" y="80" width="74" height="34" rx="6" fill="#087A57"/><text x="617" y="101">logistic reg.</text>
+      <rect x="660" y="80" width="74" height="34" rx="6" fill="#087A57"/><text x="697" y="101">boosting</text>
+      <rect x="740" y="80" width="74" height="34" rx="6" fill="#087A57"/><text x="777" y="101">neural net</text>
+    </g>
+    <g stroke="#5A6080" stroke-width="1.4"><line x1="617" y1="114" x2="683" y2="196" marker-end="url(#m6b)"/><line x1="697" y1="114" x2="697" y2="196" marker-end="url(#m6b)"/><line x1="777" y1="114" x2="711" y2="196" marker-end="url(#m6b)"/></g>
+    <text x="760" y="160" font-size="10" fill="#5A6080">predictions</text>
+    <rect x="639" y="198" width="116" height="34" rx="17" fill="#1B1F3B"/><text x="697" y="220" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">meta-learner</text>
+    <text x="697" y="258" text-anchor="middle" font-size="12" font-weight="700" fill="#087A57">learns the best mix</text>
+    <text x="697" y="276" text-anchor="middle" font-size="11" fill="#5A6080">common in competitions</text>
+  </svg>
+  <figcaption>Bagging creates diversity through different data samples, boosting through focusing on remaining errors, and stacking through entirely different model types.</figcaption>
+</figure>
+
+<h3>Bagging (bootstrap aggregating)</h3>
+
+<p>Train several copies of the same kind of model, each on a different <em>bootstrap sample</em>: a random sample of the training data drawn with replacement, so some examples appear several times and others not at all. Then average their predictions (for regression) or take a majority vote (for classification). Each model sees slightly different data, so each makes slightly different mistakes, and averaging cancels much of that noise.</p>
+
+<p>Random forest is the classic example. It trains many decision trees on bootstrap samples, and adds one more source of diversity: at each split, every tree only considers a random subset of the features. That&rsquo;s why a random forest overfits far less than a single deep tree.</p>
+
+<h3>Boosting</h3>
+
+<p>Train models one after another, where each new model focuses on what the ensemble so far still gets wrong. Bagging mainly reduces <em>variance</em> (random errors); boosting mainly reduces <em>bias</em> (systematic errors) by repeatedly targeting what&rsquo;s left.</p>
+
+<p>In gradient boosting, used by XGBoost and LightGBM, each new tree is trained to predict the remaining error of the current ensemble, and its output is added on (scaled down by a learning rate) to nudge predictions closer to the truth.<details class="note"><summary>2</summary><span class="note-body">&ldquo;Remaining error&rdquo; is exactly right for squared-error loss, where the residuals equal the negative gradient of the loss. For other losses, such as log loss in classification, each tree is fit to <em>pseudo-residuals</em>: the negative gradient of the loss at the current predictions. The intuition is the same.</span></details> Gradient-boosted trees are among the most widely used algorithms in production for tabular data.</p>
+
+<h3>Stacking</h3>
+
+<p>Train several <em>different</em> types of model on the same data, then train a separate, usually simple, <em>meta-learner</em> that takes their predictions as its inputs and learns how best to combine them. The meta-learner must be trained on predictions the base models made for data they <em>didn&rsquo;t</em> train on (typically produced with cross-validation); otherwise it learns to trust whichever base model memorized the training set best.</p>
+
+<div class="callout">
+  <p>Ensembles cost real money in production. Every base model must run for every prediction, adding latency, compute, and things to maintain. Netflix famously paid $1 million for the winning Netflix Prize solution, a large blend of models, and later explained that the extra accuracy &ldquo;did not seem to justify the engineering effort needed to bring them into a production environment.&rdquo;<details class="note"><summary>3</summary><span class="note-body">Netflix Technology Blog (April 2012), &ldquo;Netflix Recommendations: Beyond the 5 stars,&rdquo; as reported by FlowingData and others. Netflix did adopt two of the algorithms developed during the competition.</span></details> Always ask whether an ensemble&rsquo;s gain is worth what it costs to serve.</p>
+</div>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Experiment tracking and versioning</h2>
+
+<p>Developing a model isn&rsquo;t one training run. It&rsquo;s dozens or hundreds, each with slightly different data, features, hyperparameters, or code. Without careful records, you quickly lose the ability to answer the most basic question: <em>which exact setup produced this result?</em></p>
+
+<h3>Experiment tracking</h3>
+
+<p>Tracking means recording, for every run, everything you&rsquo;d need to understand it later:</p>
+
+<ul>
+  <li><strong>Loss and metric curves</strong> over the course of training, not just the final number. A loss that suddenly jumps, or a validation curve that turns upward, tells you something the final score hides.</li>
+  <li><strong>Hyperparameters</strong>: learning rate, batch size, model size, regularization, random seed.</li>
+  <li><strong>Sample predictions</strong> alongside their true labels, so you can eyeball what the model actually does.</li>
+  <li><strong>System metrics</strong>: memory use, GPU and CPU utilization, training speed. A sudden memory spike or a run that&rsquo;s mysteriously slower is often the first sign of a pipeline problem.</li>
+  <li><strong>Which data and which code</strong> produced the run (covered under versioning below).</li>
+</ul>
+
+<p>Tools like MLflow and Weights &amp; Biases do this bookkeeping for you. Here is a minimal MLflow example that logs three runs, tags each one with a fingerprint of the exact data used, and then queries them:</p>
+
+<pre><code>import hashlib
+import mlflow
+import numpy as np
+from sklearn.datasets import make_classification
+from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.model_selection import train_test_split
+
+mlflow.set_tracking_uri("sqlite:///mlflow.db")  # local file; teams usually point this at a shared server
+mlflow.set_experiment("churn-model")
+
+X, y = make_classification(n_samples=5_000, n_features=20, random_state=0)
+X_tr, X_val, y_tr, y_val = train_test_split(X, y, test_size=0.25, random_state=0)
+data_version = hashlib.sha256(X.tobytes() + y.tobytes()).hexdigest()[:12]   # fingerprint of the exact data
+
+for lr in [0.03, 0.1, 0.3]:
+    with mlflow.start_run(run_name=f"lr={lr}"):
+        mlflow.log_params({"learning_rate": lr, "max_iter": 200, "seed": 0})
+        mlflow.set_tags({"data_version": data_version, "code_version": "git:4f2a9c1"})
+        model = HistGradientBoostingClassifier(learning_rate=lr, max_iter=200, random_state=0)
+        model.fit(X_tr, y_tr)
+        mlflow.log_metric("val_accuracy", model.score(X_val, y_val))
+
+runs = mlflow.search_runs(order_by=["metrics.val_accuracy DESC"])
+print(runs[["tags.mlflow.runName", "metrics.val_accuracy", "tags.data_version"]].to_string(index=False))</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>tags.mlflow.runName  metrics.val_accuracy tags.data_version
+             lr=0.3                0.9776      a7b58194b145
+             lr=0.1                0.9768      a7b58194b145
+            lr=0.03                0.9760      a7b58194b145</code></pre>
+
+<p>The <code>code_version</code> tag is a placeholder here; in a real project you&rsquo;d record the actual Git commit, which MLflow can capture automatically when a run is started from a Git repository. Notice too how small the differences between these runs are. Whether 0.9776 is really better than 0.9760 is exactly the kind of question that needs several seeds, not one run each.</p>
+
+<figure>
+  <svg viewBox="0 0 840 250" role="img" aria-label="A single experiment run record links five things: the code version as a git commit, the data version, the hyperparameters, the metrics over time, and the saved model file. With all five, the run can be reproduced exactly." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <rect x="320" y="90" width="200" height="70" rx="14" fill="#1B1F3B"/>
+    <text x="420" y="120" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">run #187</text>
+    <text x="420" y="140" text-anchor="middle" font-size="11" fill="#FFC53D">val_accuracy 0.9776</text>
+    <g font-size="12" font-weight="700" text-anchor="middle">
+      <rect x="20" y="20" width="220" height="56" rx="12" fill="#E8EDFF" stroke="#B9C7FF"/><text x="130" y="44" fill="#2346D6">code version</text><text x="130" y="62" font-size="11" font-weight="400" fill="#2A2F4F">git commit 4f2a9c1</text>
+      <rect x="20" y="174" width="220" height="56" rx="12" fill="#E3F8EF" stroke="#9FE3C7"/><text x="130" y="198" fill="#087A57">data version</text><text x="130" y="216" font-size="11" font-weight="400" fill="#2A2F4F">a7b58194b145 (DVC, hash)</text>
+      <rect x="600" y="20" width="220" height="56" rx="12" fill="#FFF4D6" stroke="#FFD978"/><text x="710" y="44" fill="#B57800">hyperparameters</text><text x="710" y="62" font-size="11" font-weight="400" fill="#2A2F4F">lr 0.3, max_iter 200, seed 0</text>
+      <rect x="600" y="174" width="220" height="56" rx="12" fill="#FFE9E6" stroke="#FFB4AA"/><text x="710" y="198" fill="#D63A2F">metrics over time</text><text x="710" y="216" font-size="11" font-weight="400" fill="#2A2F4F">loss curves, system stats</text>
+      <rect x="320" y="194" width="200" height="46" rx="12" fill="#F0EAFF" stroke="#CDB8F5"/><text x="420" y="222" fill="#7A4BD8">saved model file</text>
+    </g>
+    <g stroke="#5A6080" stroke-width="1.5"><line x1="240" y1="48" x2="320" y2="104"/><line x1="240" y1="202" x2="320" y2="146"/><line x1="600" y1="48" x2="520" y2="104"/><line x1="600" y1="202" x2="520" y2="146"/><line x1="420" y1="160" x2="420" y2="194"/></g>
+  </svg>
+  <figcaption>A run is only reproducible if all five pieces are recorded together. Code alone, or metrics alone, isn&rsquo;t enough.</figcaption>
+</figure>
+
+<h3>Versioning code and data together</h3>
+
+<p>A model is the product of its code <em>and</em> its data. Versioning code with Git is standard practice. Versioning data is harder, for four reasons:</p>
+
+<ul>
+  <li><strong>Size.</strong> Datasets can be far too large to copy for every version, so data versioning tools store data once and track versions with fingerprints (hashes) and pointers.</li>
+  <li><strong>Defining a change.</strong> If a single row changes in a billion-row table, is that a new version? Teams have to agree on what counts.</li>
+  <li><strong>Merges.</strong> Git can merge two edits to a text file line by line; merging two edits to a dataset is much less well defined.</li>
+  <li><strong>Privacy law.</strong> Under rules like GDPR, a user can ask for their data to be deleted, which means it must also disappear from old dataset versions, breaking perfect reproducibility of anything trained on them.</li>
+</ul>
+
+<p>Tools like DVC (Data Version Control) version datasets alongside the Git commit that uses them, so you can say &ldquo;this model was trained on data version 1.4 with commit 4f2a9c1&rdquo; and retrieve both months later. This is the modeling-stage version of the data lineage idea from Article 4: if you can&rsquo;t say what changed between two runs, you can&rsquo;t explain why their results differ.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Debugging ML models</h2>
+
+<p>Debugging ordinary software usually starts from a clear signal: a crash, a stack trace, an error code. ML models rarely give you that. A buggy model often trains without complaint, produces a loss that goes down, and makes predictions that are quietly wrong. Worse, it can be hard to tell whether a poor result comes from a bug or from the problem simply being hard.</p>
+
+<p>Models fail for a handful of broad reasons:</p>
+
+<div class="card-grid">
+  <div class="card"><h4>Theoretical limits</h4><p>The model&rsquo;s assumptions don&rsquo;t fit the data, such as a linear model on a problem whose decision boundary is strongly curved.</p></div>
+  <div class="card"><h4>Implementation bugs</h4><p>Wrong tensor shapes, a loss computed on the wrong values, forgetting to switch off dropout at evaluation time, or updating weights with stale gradients.</p></div>
+  <div class="card"><h4>Poor hyperparameters</h4><p>The same model can be excellent or useless depending on its learning rate, regularization, or size.</p></div>
+  <div class="card"><h4>Data problems</h4><p>Labels misaligned with inputs, wrong or noisy labels, inconsistent preprocessing between training and serving, or leakage.</p></div>
+</div>
+
+<p>Poor feature choices belong on this list too: too few features to predict the target, or so many that the model overfits or picks up leaked information. Three habits catch a large share of these problems early.</p>
+
+<h3>Start simple and add one thing at a time</h3>
+
+<p>Don&rsquo;t build the full architecture, full feature set, and full pipeline at once and then try to debug everything together. Build the simplest working version, confirm it behaves sensibly, then add complexity one piece at a time. When something breaks, you know which change caused it.</p>
+
+<h3>Overfit a single batch</h3>
+
+<p>Take one small batch of data and train on it alone. A working model should be able to memorize it, driving training loss to nearly zero. If it can&rsquo;t, something in the implementation is broken, and you&rsquo;ve found out in seconds instead of after a day-long training run.</p>
+
+<p>Here&rsquo;s a real and common bug that this test catches. A regression network outputs predictions with shape (32, 1), but the targets have shape (32,). PyTorch quietly <em>broadcasts</em> the two into a 32&times;32 grid, so the loss compares every prediction with every target. Nothing crashes:</p>
+
+<pre><code>import warnings
+import torch
+from torch import nn
+
+warnings.filterwarnings("ignore")             # PyTorch does warn about the bug below; logs often bury it
+torch.manual_seed(0)
+X = torch.randn(32, 10)                       # one batch: 32 examples, 10 features
+y = torch.randn(32)                           # 32 target values, shape (32,)
+
+def overfit_one_batch(fix_shape):
+    model = nn.Sequential(nn.Linear(10, 64), nn.ReLU(), nn.Linear(64, 1))
+    optimizer = torch.optim.Adam(model.parameters(), lr=0.01)
+    for step in range(1, 501):
+        pred = model(X)                       # shape (32, 1)
+        if fix_shape:
+            pred = pred.squeeze(1)            # shape (32,), matches y
+        loss = nn.functional.mse_loss(pred, y)  # with the bug, (32,1) vs (32,) broadcasts to (32,32)
+        optimizer.zero_grad()
+        loss.backward()
+        optimizer.step()
+        if step in (1, 100, 500):
+            print(f"  step {step:&gt;3}: loss {loss.item():.4f}")
+
+print("correct shapes:")
+overfit_one_batch(fix_shape=True)
+print("shape bug:")
+overfit_one_batch(fix_shape=False)</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>correct shapes:
+  step   1: loss 1.9334
+  step 100: loss 0.0000
+  step 500: loss 0.0000
+shape bug:
+  step   1: loss 1.9980
+  step 100: loss 1.8537
+  step 500: loss 1.8537</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 290" role="img" aria-label="Training loss on a single batch of 32 examples over 200 steps. With correct shapes the loss falls from 1.93 to essentially zero within about 40 steps. With the shape bug the loss drops slightly and then stays flat at about 1.85 forever." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <g stroke="#E2E5F1"><line x1="80" y1="30" x2="780" y2="30"/><line x1="80" y1="90" x2="780" y2="90"/><line x1="80" y1="150" x2="780" y2="150"/><line x1="80" y1="210" x2="780" y2="210"/></g>
+    <line x1="80" y1="250" x2="780" y2="250" stroke="#5A6080"/><line x1="80" y1="30" x2="80" y2="250" stroke="#5A6080"/>
+    <g font-size="11" fill="#5A6080" text-anchor="end"><text x="72" y="254">0</text><text x="72" y="154">1.0</text><text x="72" y="54">2.0</text></g>
+    <g font-size="11" fill="#5A6080" text-anchor="middle"><text x="80" y="268">0</text><text x="255" y="268">50</text><text x="430" y="268">100</text><text x="605" y="268">150</text><text x="780" y="268">200</text></g>
+    <text x="430" y="286" text-anchor="middle" font-size="12" fill="#5A6080">training step</text>
+    <text x="34" y="140" text-anchor="middle" font-size="12" fill="#5A6080" transform="rotate(-90 34 140)">loss</text>
+    <polyline points="83.5,56.7 97.5,105.8 115.0,146.1 132.5,180.4 150.0,209.2 167.5,230.7 185.0,242.6 220.0,248.5 255.0,249.6 290.0,249.8 360.0,250.0 430.0,250.0 517.5,250.0 605.0,250.0 692.5,250.0 780.0,250.0" fill="none" stroke="#087A57" stroke-width="3"/>
+    <polyline points="83.5,50.2 97.5,62.7 115.0,62.9 132.5,64.0 150.0,64.3 167.5,64.4 185.0,64.5 220.0,64.6 255.0,64.6 290.0,64.6 360.0,64.6 430.0,64.6 517.5,64.6 605.0,64.6 692.5,64.6 780.0,64.6" fill="none" stroke="#D63A2F" stroke-width="3"/>
+    <text x="500" y="56" font-size="13" font-weight="700" fill="#D63A2F">shape bug: stuck at 1.85</text>
+    <text x="500" y="236" font-size="13" font-weight="700" fill="#087A57">correct: memorizes the batch</text>
+    <text x="270" y="150" font-size="12" fill="#2A2F4F">a healthy model should be able to</text>
+    <text x="270" y="168" font-size="12" fill="#2A2F4F">memorize 32 examples easily</text>
+  </svg>
+  <figcaption>The buggy model can only learn to predict roughly the average target, so its loss stalls. Loss values recorded from the code above.</figcaption>
+</figure>
+
+<p>One honest caveat about this test: it catches problems in the <em>machinery</em> (shapes, loss, optimizer, learning rate), not every data problem. A large enough neural network can memorize a small batch even when its labels are completely random.<details class="note"><summary>4</summary><span class="note-body">Zhang, C., Bengio, S., Hardt, M., Recht, B. and Vinyals, O. (2017). &ldquo;Understanding deep learning requires rethinking generalization.&rdquo; ICLR 2017. The authors showed standard image networks can reach zero training error on CIFAR-10 and ImageNet with randomly assigned labels.</span></details> So if labels got scrambled during a join, the model may still pass. Catch that kind of bug by checking that a simple model clearly beats the baselines on <em>validation</em> data, and by spot-checking a handful of rows by hand.</p>
+
+<h3>Set a random seed, then check several</h3>
+
+<p>Training involves randomness in weight initialization, data shuffling, dropout, and augmentation. Without a fixed seed, two runs of identical code give different results, and you can&rsquo;t tell whether your change helped or you just got lucky. Fix seeds while debugging so that one change is the only difference between runs. Then, before trusting an improvement, rerun with a few different seeds. If the gain disappears on other seeds, it was noise.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Distributed training</h2>
+
+<p>As data and models grow, one machine eventually becomes too slow, or the model no longer fits in one GPU&rsquo;s memory. Distributed training spreads the work across several devices. There are three main strategies, and they&rsquo;re often combined.</p>
+
+<h3>Data parallelism</h3>
+
+<p>Copy the whole model onto every device, give each device a different slice of the batch, and have each compute gradients on its slice. The gradients are then averaged across devices (a step called <em>all-reduce</em>), and every copy applies the same update, so all copies stay identical.</p>
+
+<p>Why does averaging work? For the usual loss, which is an average over examples, the average of the slice gradients equals the gradient on the whole batch when the slices are the same size. You can check it directly:</p>
+
+<pre><code>import numpy as np
+
+rng = np.random.default_rng(0)
+X = rng.normal(size=(1_024, 5))                 # one batch of 1,024 examples
+y = X @ np.array([2.0, -1.0, 0.5, 3.0, 0.0]) + rng.normal(0, 0.1, 1_024)
+w = np.zeros(5)                                  # current model weights
+
+def gradient(X, y, w):                           # gradient of mean squared error
+    return 2 * X.T @ (X @ w - y) / len(y)
+
+full = gradient(X, y, w)                         # one machine, whole batch
+
+# Data parallelism: 4 workers each get 256 examples and the same weights
+shard_grads = [gradient(Xs, ys, w) for Xs, ys in zip(np.split(X, 4), np.split(y, 4))]
+averaged = np.mean(shard_grads, axis=0)          # the "all-reduce" step
+
+print("single machine:", np.round(full, 4))
+print("4 workers avg: ", np.round(averaged, 4))
+print("identical:", np.allclose(full, averaged))</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>single machine: [-3.7589  2.2337 -0.5464 -5.8739  0.14  ]
+4 workers avg:  [-3.7589  2.2337 -0.5464 -5.8739  0.14  ]
+identical: True</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 270" role="img" aria-label="Left, data parallelism: the full model is copied to four GPUs, each processes a quarter of the batch, and their gradients are averaged. Right, model parallelism: the model's layers are split across four GPUs, and data flows through GPU 1, then 2, then 3, then 4." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs>
+      <marker id="m6c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker>
+    </defs>
+    <text x="205" y="22" text-anchor="middle" font-size="14" font-weight="700" fill="#2346D6">Data parallelism</text>
+    <text x="205" y="40" text-anchor="middle" font-size="11" fill="#5A6080">split the data, copy the model</text>
+    <g font-size="11" font-weight="700" text-anchor="middle">
+      <rect x="20" y="56" width="80" height="26" rx="6" fill="#FFF4D6" stroke="#FFD978"/><text x="60" y="73" fill="#8A5A00">data 1/4</text>
+      <rect x="112" y="56" width="80" height="26" rx="6" fill="#FFF4D6" stroke="#FFD978"/><text x="152" y="73" fill="#8A5A00">data 2/4</text>
+      <rect x="204" y="56" width="80" height="26" rx="6" fill="#FFF4D6" stroke="#FFD978"/><text x="244" y="73" fill="#8A5A00">data 3/4</text>
+      <rect x="296" y="56" width="80" height="26" rx="6" fill="#FFF4D6" stroke="#FFD978"/><text x="336" y="73" fill="#8A5A00">data 4/4</text>
+    </g>
+    <g fill="#2346D6"><rect x="20" y="102" width="80" height="60" rx="8"/><rect x="112" y="102" width="80" height="60" rx="8"/><rect x="204" y="102" width="80" height="60" rx="8"/><rect x="296" y="102" width="80" height="60" rx="8"/></g>
+    <g font-size="11" font-weight="700" text-anchor="middle" fill="#fff"><text x="60" y="128">GPU 1</text><text x="152" y="128">GPU 2</text><text x="244" y="128">GPU 3</text><text x="336" y="128">GPU 4</text></g>
+    <g font-size="10" text-anchor="middle" fill="#C9D3FF"><text x="60" y="146">full model</text><text x="152" y="146">full model</text><text x="244" y="146">full model</text><text x="336" y="146">full model</text></g>
+    <g stroke="#5A6080" stroke-width="1.4"><line x1="60" y1="82" x2="60" y2="100" marker-end="url(#m6c)"/><line x1="152" y1="82" x2="152" y2="100" marker-end="url(#m6c)"/><line x1="244" y1="82" x2="244" y2="100" marker-end="url(#m6c)"/><line x1="336" y1="82" x2="336" y2="100" marker-end="url(#m6c)"/>
+      <line x1="60" y1="162" x2="180" y2="196" marker-end="url(#m6c)"/><line x1="152" y1="162" x2="190" y2="196" marker-end="url(#m6c)"/><line x1="244" y1="162" x2="220" y2="196" marker-end="url(#m6c)"/><line x1="336" y1="162" x2="230" y2="196" marker-end="url(#m6c)"/></g>
+    <rect x="125" y="198" width="160" height="34" rx="17" fill="#1B1F3B"/><text x="205" y="220" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">average gradients</text>
+    <text x="205" y="256" text-anchor="middle" font-size="11" fill="#5A6080">same update applied to every copy</text>
+
+    <line x1="420" y1="15" x2="420" y2="255" stroke="#E2E5F1"/>
+
+    <text x="630" y="22" text-anchor="middle" font-size="14" font-weight="700" fill="#7A4BD8">Model parallelism</text>
+    <text x="630" y="40" text-anchor="middle" font-size="11" fill="#5A6080">split the model across devices</text>
+    <rect x="450" y="56" width="360" height="26" rx="6" fill="#FFF4D6" stroke="#FFD978"/><text x="630" y="73" text-anchor="middle" font-size="11" font-weight="700" fill="#8A5A00">whole batch</text>
+    <g fill="#7A4BD8"><rect x="450" y="102" width="78" height="60" rx="8"/><rect x="544" y="102" width="78" height="60" rx="8"/><rect x="638" y="102" width="78" height="60" rx="8"/><rect x="732" y="102" width="78" height="60" rx="8"/></g>
+    <g font-size="11" font-weight="700" text-anchor="middle" fill="#fff"><text x="489" y="128">GPU 1</text><text x="583" y="128">GPU 2</text><text x="677" y="128">GPU 3</text><text x="771" y="128">GPU 4</text></g>
+    <g font-size="10" text-anchor="middle" fill="#E6DDFB"><text x="489" y="146">layers 1&#8211;6</text><text x="583" y="146">layers 7&#8211;12</text><text x="677" y="146">layers 13&#8211;18</text><text x="771" y="146">layers 19&#8211;24</text></g>
+    <g stroke="#5A6080" stroke-width="1.6"><line x1="489" y1="82" x2="489" y2="100" marker-end="url(#m6c)"/><line x1="528" y1="132" x2="542" y2="132" marker-end="url(#m6c)"/><line x1="622" y1="132" x2="636" y2="132" marker-end="url(#m6c)"/><line x1="716" y1="132" x2="730" y2="132" marker-end="url(#m6c)"/></g>
+    <text x="630" y="200" text-anchor="middle" font-size="12" font-weight="700" fill="#7A4BD8">needed when one copy won&rsquo;t fit</text>
+    <text x="630" y="218" text-anchor="middle" font-size="11" fill="#5A6080">but GPU 2 waits for GPU 1, GPU 3 waits for GPU 2&#8230;</text>
+  </svg>
+  <figcaption>Data parallelism is the everyday choice. Model parallelism is for models too large for a single device, and naive versions leave most devices idle.</figcaption>
+</figure>
+
+<p>Data parallelism comes in two styles. In <strong>synchronous</strong> training, every worker waits until all gradients are in before updating, which is simple and exact, but the whole group moves at the speed of the slowest machine. In <strong>asynchronous</strong> training, each worker updates shared weights as soon as it finishes, which avoids waiting but means some updates are computed from slightly out-of-date weights. Synchronous training is the more common default today.</p>
+
+<p>More devices means a larger effective batch size, and very large batches don&rsquo;t automatically train well. Teams usually need to adjust the learning rate (often scaling it up and warming it up gradually) to keep training stable, and beyond some point extra devices stop speeding things up.</p>
+
+<h3>Model parallelism</h3>
+
+<p>When a single copy of the model doesn&rsquo;t fit in one device&rsquo;s memory, split the model itself: for example, the first quarter of the layers on GPU 1, the next quarter on GPU 2, and so on. The catch, shown on the right of the figure, is that in the simplest form only one device works at a time. GPU 2 can&rsquo;t start until GPU 1 finishes.</p>
+
+<h3>Pipeline parallelism</h3>
+
+<p>Pipeline parallelism fixes that idle time by splitting each batch into smaller <em>micro-batches</em> and passing them through the stages like an assembly line. While GPU 2 works on micro-batch 1, GPU 1 is already working on micro-batch 2.<details class="note"><summary>5</summary><span class="note-body">Huang, Y. et al. (2019). &ldquo;GPipe: Efficient Training of Giant Neural Networks using Pipeline Parallelism.&rdquo; NeurIPS 2019. GPipe splits each mini-batch into micro-batches and pipelines them across devices, accumulating gradients before a single synchronous update.</span></details></p>
+
+<figure>
+  <svg viewBox="0 0 840 330" role="img" aria-label="Four GPUs each hold one quarter of a model. Without pipelining, only one GPU works at a time and a full forward and backward pass takes 32 time slots. With the batch split into 4 micro-batches, GPUs work on different micro-batches at the same time and the same work finishes in 14 time slots." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <rect x="560" y="8" width="14" height="14" rx="3" fill="#2346D6"/><text x="580" y="20" font-size="12" fill="#2A2F4F">forward</text>
+    <rect x="650" y="8" width="14" height="14" rx="3" fill="#7A4BD8"/><text x="670" y="20" font-size="12" fill="#2A2F4F">backward</text>
+    <text x="20" y="20" font-size="13" font-weight="700" fill="#1B1F3B">Naive model parallelism (whole batch)</text>
+    <text x="20" y="49" font-size="12" font-weight="700" fill="#5A6080">GPU 1</text>
+    <rect x="150" y="34" width="608" height="22" rx="3" fill="#F4F5FB"/>
+    <rect x="150" y="34" width="75" height="22" rx="3" fill="#2346D6"/><text x="188" y="49" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">F</text>
+    <rect x="682" y="34" width="75" height="22" rx="3" fill="#7A4BD8"/><text x="720" y="49" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">B</text>
+    <text x="20" y="75" font-size="12" font-weight="700" fill="#5A6080">GPU 2</text>
+    <rect x="150" y="60" width="608" height="22" rx="3" fill="#F4F5FB"/>
+    <rect x="226" y="60" width="75" height="22" rx="3" fill="#2346D6"/><text x="264" y="75" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">F</text>
+    <rect x="606" y="60" width="75" height="22" rx="3" fill="#7A4BD8"/><text x="644" y="75" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">B</text>
+    <text x="20" y="101" font-size="12" font-weight="700" fill="#5A6080">GPU 3</text>
+    <rect x="150" y="86" width="608" height="22" rx="3" fill="#F4F5FB"/>
+    <rect x="302" y="86" width="75" height="22" rx="3" fill="#2346D6"/><text x="340" y="101" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">F</text>
+    <rect x="530" y="86" width="75" height="22" rx="3" fill="#7A4BD8"/><text x="568" y="101" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">B</text>
+    <text x="20" y="127" font-size="12" font-weight="700" fill="#5A6080">GPU 4</text>
+    <rect x="150" y="112" width="608" height="22" rx="3" fill="#F4F5FB"/>
+    <rect x="378" y="112" width="75" height="22" rx="3" fill="#2346D6"/><text x="416" y="127" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">F</text>
+    <rect x="454" y="112" width="75" height="22" rx="3" fill="#7A4BD8"/><text x="492" y="127" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">B</text>
+    <text x="766" y="90" font-size="12" font-weight="700" fill="#D63A2F">32 slots</text>
+    <text x="150" y="154" font-size="11" fill="#D63A2F">each GPU sits idle 75% of the time</text>
+    <text x="20" y="182" font-size="13" font-weight="700" fill="#1B1F3B">Pipeline parallelism (4 micro-batches)</text>
+    <text x="20" y="211" font-size="12" font-weight="700" fill="#5A6080">GPU 1</text>
+    <rect x="150" y="196" width="608" height="22" rx="3" fill="#F4F5FB"/>
+    <rect x="150" y="196" width="18" height="22" rx="3" fill="#2346D6"/><text x="159.0" y="211" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">1</text>
+    <rect x="340" y="196" width="18" height="22" rx="3" fill="#7A4BD8"/><text x="349.0" y="211" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">1</text>
+    <rect x="169" y="196" width="18" height="22" rx="3" fill="#2346D6"/><text x="178.0" y="211" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">2</text>
+    <rect x="359" y="196" width="18" height="22" rx="3" fill="#7A4BD8"/><text x="368.0" y="211" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">2</text>
+    <rect x="188" y="196" width="18" height="22" rx="3" fill="#2346D6"/><text x="197.0" y="211" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">3</text>
+    <rect x="378" y="196" width="18" height="22" rx="3" fill="#7A4BD8"/><text x="387.0" y="211" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">3</text>
+    <rect x="207" y="196" width="18" height="22" rx="3" fill="#2346D6"/><text x="216.0" y="211" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">4</text>
+    <rect x="397" y="196" width="18" height="22" rx="3" fill="#7A4BD8"/><text x="406.0" y="211" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">4</text>
+    <text x="20" y="237" font-size="12" font-weight="700" fill="#5A6080">GPU 2</text>
+    <rect x="150" y="222" width="608" height="22" rx="3" fill="#F4F5FB"/>
+    <rect x="169" y="222" width="18" height="22" rx="3" fill="#2346D6"/><text x="178.0" y="237" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">1</text>
+    <rect x="321" y="222" width="18" height="22" rx="3" fill="#7A4BD8"/><text x="330.0" y="237" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">1</text>
+    <rect x="188" y="222" width="18" height="22" rx="3" fill="#2346D6"/><text x="197.0" y="237" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">2</text>
+    <rect x="340" y="222" width="18" height="22" rx="3" fill="#7A4BD8"/><text x="349.0" y="237" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">2</text>
+    <rect x="207" y="222" width="18" height="22" rx="3" fill="#2346D6"/><text x="216.0" y="237" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">3</text>
+    <rect x="359" y="222" width="18" height="22" rx="3" fill="#7A4BD8"/><text x="368.0" y="237" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">3</text>
+    <rect x="226" y="222" width="18" height="22" rx="3" fill="#2346D6"/><text x="235.0" y="237" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">4</text>
+    <rect x="378" y="222" width="18" height="22" rx="3" fill="#7A4BD8"/><text x="387.0" y="237" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">4</text>
+    <text x="20" y="263" font-size="12" font-weight="700" fill="#5A6080">GPU 3</text>
+    <rect x="150" y="248" width="608" height="22" rx="3" fill="#F4F5FB"/>
+    <rect x="188" y="248" width="18" height="22" rx="3" fill="#2346D6"/><text x="197.0" y="263" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">1</text>
+    <rect x="302" y="248" width="18" height="22" rx="3" fill="#7A4BD8"/><text x="311.0" y="263" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">1</text>
+    <rect x="207" y="248" width="18" height="22" rx="3" fill="#2346D6"/><text x="216.0" y="263" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">2</text>
+    <rect x="321" y="248" width="18" height="22" rx="3" fill="#7A4BD8"/><text x="330.0" y="263" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">2</text>
+    <rect x="226" y="248" width="18" height="22" rx="3" fill="#2346D6"/><text x="235.0" y="263" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">3</text>
+    <rect x="340" y="248" width="18" height="22" rx="3" fill="#7A4BD8"/><text x="349.0" y="263" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">3</text>
+    <rect x="245" y="248" width="18" height="22" rx="3" fill="#2346D6"/><text x="254.0" y="263" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">4</text>
+    <rect x="359" y="248" width="18" height="22" rx="3" fill="#7A4BD8"/><text x="368.0" y="263" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">4</text>
+    <text x="20" y="289" font-size="12" font-weight="700" fill="#5A6080">GPU 4</text>
+    <rect x="150" y="274" width="608" height="22" rx="3" fill="#F4F5FB"/>
+    <rect x="207" y="274" width="18" height="22" rx="3" fill="#2346D6"/><text x="216.0" y="289" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">1</text>
+    <rect x="283" y="274" width="18" height="22" rx="3" fill="#7A4BD8"/><text x="292.0" y="289" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">1</text>
+    <rect x="226" y="274" width="18" height="22" rx="3" fill="#2346D6"/><text x="235.0" y="289" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">2</text>
+    <rect x="302" y="274" width="18" height="22" rx="3" fill="#7A4BD8"/><text x="311.0" y="289" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">2</text>
+    <rect x="245" y="274" width="18" height="22" rx="3" fill="#2346D6"/><text x="254.0" y="289" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">3</text>
+    <rect x="321" y="274" width="18" height="22" rx="3" fill="#7A4BD8"/><text x="330.0" y="289" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">3</text>
+    <rect x="264" y="274" width="18" height="22" rx="3" fill="#2346D6"/><text x="273.0" y="289" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">4</text>
+    <rect x="340" y="274" width="18" height="22" rx="3" fill="#7A4BD8"/><text x="349.0" y="289" text-anchor="middle" font-size="10" font-weight="700" fill="#fff">4</text>
+    <line x1="416" y1="190" x2="416" y2="300" stroke="#087A57" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="424" y="252" font-size="12" font-weight="700" fill="#087A57">done after 14 slots</text>
+    <text x="150" y="318" font-size="11" fill="#5A6080">numbers are micro-batches; empty grey cells are idle time (the &#8220;bubble&#8221;)</text>
+    </svg>
+  <figcaption>Splitting the batch into micro-batches lets devices overlap their work. The leftover idle slots at the start and end are called the pipeline &ldquo;bubble.&rdquo; Slot counts are illustrative.</figcaption>
+</figure>
+
+<p>In practice, most ML engineers use data parallelism far more often than the other two, because most production models fit comfortably on one modern device. Model and pipeline parallelism matter mainly for very large models such as large language models, where they&rsquo;re combined with data parallelism and with memory-saving tricks like <em>gradient checkpointing</em> (saving fewer intermediate results during the forward pass and recomputing them during the backward pass, trading extra compute for less memory).</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>AutoML: automating parts of model development</h2>
+
+<p>AutoML covers techniques that automate pieces of model development a person would otherwise do by trial and error.</p>
+
+<h3>Soft AutoML: hyperparameter tuning</h3>
+
+<p>Hyperparameters are the settings you choose before training: learning rate, tree depth, regularization strength, number of layers. Hyperparameter tuning searches over combinations of them automatically. Simple approaches are <em>grid search</em> (try every combination from a list) and <em>random search</em> (try random combinations, which often finds good settings faster when only a few hyperparameters really matter). Smarter approaches like <em>Bayesian optimization</em> use earlier results to decide which combination to try next. Tools include scikit-learn&rsquo;s search classes, Optuna, and Ray Tune.</p>
+
+<p>Tuning matters more than many people expect. The same model can go from mediocre to excellent with better settings, which is why the Melis et al. result in Tip 1 happened, and why fair model comparisons need comparable tuning budgets.</p>
+
+<div class="callout">
+  <p>Tune hyperparameters on the <strong>validation</strong> set, never the test set. Every time you choose a setting because it scored better on the test set, a little information about the test set leaks into your model, and the final test score stops being an honest estimate. This is the same leakage idea from Article 5, applied to tuning.</p>
+</div>
+
+<h3>Hard AutoML: architecture search and learned optimizers</h3>
+
+<p>Hard AutoML goes further. <strong>Neural architecture search (NAS)</strong> searches over the design of the network itself: how many layers, which types, how they connect. <strong>Learned optimizers</strong> go a step further still and train a neural network to do the job of an optimizer like Adam or SGD.</p>
+
+<p>The cost can be enormous. In the paper that popularized NAS, the search on a small image dataset trained 12,800 candidate architectures, running 800 networks at a time on 800 GPUs.<details class="note"><summary>6</summary><span class="note-body">Zoph, B. and Le, Q.V. (2017). &ldquo;Neural Architecture Search with Reinforcement Learning.&rdquo; ICLR 2017 (arXiv:1611.01578). The controller trained 12,800 architectures for the CIFAR-10 search, with 800 networks being trained on 800 GPUs concurrently.</span></details> Later methods made search far cheaper, and some well-known architectures, such as the EfficientNet family, came out of architecture search. For most teams, though, the practical win is the result rather than the process: use an architecture someone else already searched for, and spend your own compute on tuning and data.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Offline evaluation: is the model actually good?</h2>
+
+<p>A good score on the test set is necessary but nowhere near enough. Before deployment, a model should pass a set of checks designed to catch what a single number hides. Ideally, the team agrees on this evaluation plan before training starts, so the bar can&rsquo;t quietly move to fit the results.</p>
+
+<h3>Baselines: good compared to what?</h3>
+
+<p>A score means little without something to compare it to. Practitioners compare against several baselines at once:</p>
+
+<ul>
+  <li><strong>Random baseline:</strong> predict at random, ideally following the real label distribution. This is the absolute floor.</li>
+  <li><strong>Zero rule baseline:</strong> always predict the most common class. On imbalanced data, this alone can score very high accuracy while being useless.</li>
+  <li><strong>Simple heuristic:</strong> a hand-written rule, like &ldquo;flag customers who haven&rsquo;t logged in for three weeks.&rdquo;</li>
+  <li><strong>Human baseline:</strong> how well do people do? This shows how much room is left and how much human oversight the system still needs.</li>
+  <li><strong>Existing solution:</strong> whatever is in place today, ML or not. The new model must beat <em>this</em> to justify the cost of switching.</li>
+</ul>
+
+<p>Here&rsquo;s a churn model compared with these baselines. The model&rsquo;s decision threshold is tuned on a validation set, never on the test set:</p>
+
+<pre><code>import numpy as np
+from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.metrics import accuracy_score, f1_score, recall_score
+from sklearn.model_selection import train_test_split
+
+rng = np.random.default_rng(0)
+n = 20_000
+days_since_login = rng.exponential(10, n)
+tenure_months    = rng.integers(1, 60, n)
+support_tickets  = rng.poisson(1, n)
+risk = 0.12 * days_since_login - 0.04 * tenure_months + 0.5 * support_tickets - 3
+churned = rng.random(n) &lt; 1 / (1 + np.exp(-risk))
+
+X = np.column_stack([days_since_login, tenure_months, support_tickets])
+X_tr, X_te, y_tr, y_te = train_test_split(X, churned, test_size=0.3, random_state=0, stratify=churned)
+X_fit, X_val, y_fit, y_val = train_test_split(X_tr, y_tr, test_size=0.25, random_state=0, stratify=y_tr)
+
+model = HistGradientBoostingClassifier(random_state=0).fit(X_fit, y_fit)
+# choose the decision threshold on the validation set, never on the test set
+val_scores = model.predict_proba(X_val)[:, 1]
+threshold = max(np.arange(0.05, 0.95, 0.05), key=lambda t: f1_score(y_val, val_scores &gt;= t))
+test_scores = model.predict_proba(X_te)[:, 1]
+
+predictions = {
+    "random (at churn rate)":       rng.random(len(y_te)) &lt; y_tr.mean(),
+    "zero rule (never churns)":     np.zeros(len(y_te), dtype=bool),
+    "heuristic (no login 21+ d)":   X_te[:, 0] &gt; 21,
+    "model, default 0.5 threshold": test_scores &gt;= 0.5,
+    f"model, tuned {threshold:.2f} threshold": test_scores &gt;= threshold,
+}
+print(f"churn rate in test set: {y_te.mean():.1%}\n")
+print(f"{'':&lt;30}{'accuracy':&gt;9}{'recall':&gt;8}{'F1':&gt;7}")
+for name, pred in predictions.items():
+    print(f"{name:&lt;30}{accuracy_score(y_te, pred):&gt;9.1%}{recall_score(y_te, pred):&gt;8.1%}"
+          f"{f1_score(y_te, pred, zero_division=0):&gt;7.2f}")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>churn rate in test set: 13.2%
+
+                               accuracy  recall     F1
+random (at churn rate)            75.9%   12.8%   0.12
+zero rule (never churns)          86.8%    0.0%   0.00
+heuristic (no login 21+ d)        86.3%   43.9%   0.46
+model, default 0.5 threshold      89.1%   33.0%   0.44
+model, tuned 0.20 threshold       84.0%   57.3%   0.49</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 290" role="img" aria-label="F1 score for churn: random 0.12, zero rule 0.00, a one-line heuristic 0.46, the model at its default threshold 0.44, the model with a tuned threshold 0.49. The zero rule has 86.8 percent accuracy despite catching no churners." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <text x="250" y="22" font-size="12" font-weight="700" fill="#5A6080">F1 SCORE FOR THE CHURN CLASS</text>
+    <text x="820" y="22" text-anchor="end" font-size="12" font-weight="700" fill="#5A6080">ACCURACY</text>
+    <text x="235" y="61" text-anchor="end" font-size="13" font-weight="700" fill="#1B1F3B">random (at churn rate)</text>
+    <rect x="250" y="40" width="108.0" height="30" rx="5" fill="#CDD2E6"/>
+    <text x="366.0" y="61" font-size="13" font-weight="700" fill="#1B1F3B">0.12</text>
+    <text x="820" y="61" text-anchor="end" font-size="13" font-weight="700" fill="#5A6080">75.9%</text>
+    <text x="235" y="107" text-anchor="end" font-size="13" font-weight="700" fill="#1B1F3B">zero rule (never churns)</text>
+    <rect x="250" y="86" width="2.0" height="30" rx="5" fill="#CDD2E6"/>
+    <text x="260.0" y="107" font-size="13" font-weight="700" fill="#1B1F3B">0.00</text>
+    <text x="820" y="107" text-anchor="end" font-size="13" font-weight="700" fill="#D63A2F">86.8%</text>
+    <text x="235" y="153" text-anchor="end" font-size="13" font-weight="700" fill="#1B1F3B">heuristic: no login 21+ days</text>
+    <rect x="250" y="132" width="414.0" height="30" rx="5" fill="#FFC53D"/>
+    <text x="672.0" y="153" font-size="13" font-weight="700" fill="#1B1F3B">0.46</text>
+    <text x="820" y="153" text-anchor="end" font-size="13" font-weight="700" fill="#5A6080">86.3%</text>
+    <text x="235" y="199" text-anchor="end" font-size="13" font-weight="700" fill="#1B1F3B">model, default threshold</text>
+    <rect x="250" y="178" width="396.0" height="30" rx="5" fill="#A9BCFF"/>
+    <text x="654.0" y="199" font-size="13" font-weight="700" fill="#1B1F3B">0.44</text>
+    <text x="820" y="199" text-anchor="end" font-size="13" font-weight="700" fill="#5A6080">89.1%</text>
+    <text x="235" y="245" text-anchor="end" font-size="13" font-weight="700" fill="#1B1F3B">model, tuned threshold</text>
+    <rect x="250" y="224" width="441.0" height="30" rx="5" fill="#2346D6"/>
+    <text x="699.0" y="245" font-size="13" font-weight="700" fill="#1B1F3B">0.49</text>
+    <text x="820" y="245" text-anchor="end" font-size="13" font-weight="700" fill="#5A6080">84.0%</text>
+    <text x="420" y="282" text-anchor="middle" font-size="12" fill="#5A6080">The useless zero rule beats the tuned model on accuracy. F1 tells the real story.</text>
+    </svg>
+  <figcaption>The model only clearly earns its place once its threshold is tuned, and even then it beats a one-line rule by a modest margin. Numbers from the code above.</figcaption>
+</figure>
+
+<p>This table carries several lessons. The zero rule scores 86.8% accuracy while catching no churners at all. At its default threshold, the model actually loses to a one-line heuristic on F1. And after tuning, it beats that heuristic by a real but modest margin, which is a business question: is a 0.03 F1 gain worth a model to train, serve, and monitor? Sometimes the answer is yes, sometimes it&rsquo;s &ldquo;ship the rule for now.&rdquo; A report that just says &ldquo;our model is 89% accurate&rdquo; would hide all of this.</p>
+
+<h3>Behavioral tests: perturbation, invariance, and direction</h3>
+
+<p>Aggregate scores tell you how often a model is right. Behavioral tests ask whether it&rsquo;s right <em>for the right reasons</em>, by changing inputs in controlled ways and checking how predictions respond, much like unit tests in ordinary software.<details class="note"><summary>7</summary><span class="note-body">Ribeiro, M.T., Wu, T., Guestrin, C. and Singh, S. (2020). &ldquo;Beyond Accuracy: Behavioral Testing of NLP Models with CheckList.&rdquo; ACL 2020 (Best Paper Award). CheckList organizes tests into minimum functionality tests, invariance tests, and directional expectation tests.</span></details></p>
+
+<figure>
+  <svg viewBox="0 0 840 250" role="img" aria-label="Three behavioral tests. Perturbation: add small realistic noise such as a typo, and the prediction should stay about the same. Invariance: change only a sensitive attribute such as a name, and the prediction should not change at all. Directional expectation: increase house size with everything else fixed, and the predicted price should go up." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs>
+      <marker id="m6d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker>
+    </defs>
+    <rect x="10" y="10" width="265" height="230" rx="14" fill="#FFF4D6" stroke="#FFD978"/>
+    <text x="142" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#B57800">Perturbation</text>
+    <text x="142" y="54" text-anchor="middle" font-size="11" fill="#2A2F4F">small realistic noise</text>
+    <rect x="28" y="70" width="228" height="34" rx="8" fill="#fff" stroke="#FFD978"/><text x="142" y="92" text-anchor="middle" font-size="12" fill="#1B1F3B">&ldquo;great phone, love it&rdquo;</text>
+    <line x1="142" y1="106" x2="142" y2="122" stroke="#5A6080" stroke-width="1.4" marker-end="url(#m6d)"/>
+    <rect x="28" y="124" width="228" height="34" rx="8" fill="#fff" stroke="#FFD978"/><text x="142" y="146" text-anchor="middle" font-size="12" fill="#1B1F3B">&ldquo;graet phone, love it&rdquo;</text>
+    <text x="142" y="190" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">expect: about the same</text>
+    <text x="142" y="212" text-anchor="middle" font-size="11" fill="#5A6080">big swings = brittle model</text>
+
+    <rect x="287" y="10" width="265" height="230" rx="14" fill="#F0EAFF" stroke="#CDB8F5"/>
+    <text x="419" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#7A4BD8">Invariance</text>
+    <text x="419" y="54" text-anchor="middle" font-size="11" fill="#2A2F4F">change only a sensitive attribute</text>
+    <rect x="305" y="70" width="228" height="34" rx="8" fill="#fff" stroke="#CDB8F5"/><text x="419" y="92" text-anchor="middle" font-size="12" fill="#1B1F3B">resume, name: James</text>
+    <line x1="419" y1="106" x2="419" y2="122" stroke="#5A6080" stroke-width="1.4" marker-end="url(#m6d)"/>
+    <rect x="305" y="124" width="228" height="34" rx="8" fill="#fff" stroke="#CDB8F5"/><text x="419" y="146" text-anchor="middle" font-size="12" fill="#1B1F3B">same resume, name: Emily</text>
+    <text x="419" y="190" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">expect: no change at all</text>
+    <text x="419" y="212" text-anchor="middle" font-size="11" fill="#5A6080">any change = learned bias</text>
+
+    <rect x="564" y="10" width="266" height="230" rx="14" fill="#E3F8EF" stroke="#9FE3C7"/>
+    <text x="697" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#087A57">Directional expectation</text>
+    <text x="697" y="54" text-anchor="middle" font-size="11" fill="#2A2F4F">change with a known effect</text>
+    <rect x="582" y="70" width="230" height="34" rx="8" fill="#fff" stroke="#9FE3C7"/><text x="697" y="92" text-anchor="middle" font-size="12" fill="#1B1F3B">house, 1,500 sq ft</text>
+    <line x1="697" y1="106" x2="697" y2="122" stroke="#5A6080" stroke-width="1.4" marker-end="url(#m6d)"/>
+    <rect x="582" y="124" width="230" height="34" rx="8" fill="#fff" stroke="#9FE3C7"/><text x="697" y="146" text-anchor="middle" font-size="12" fill="#1B1F3B">same house, 1,700 sq ft</text>
+    <text x="697" y="190" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">expect: price goes up</text>
+    <text x="697" y="212" text-anchor="middle" font-size="11" fill="#5A6080">a drop = nonsense pattern</text>
+  </svg>
+  <figcaption>Each test fixes everything except one thing, then checks the model reacts the way it logically should.</figcaption>
+</figure>
+
+<p><strong>Perturbation tests</strong> add small, realistic noise to inputs, such as typos in text, slight blur in images, or a little jitter in sensor readings, and check that predictions stay roughly stable. Real production data is messier than clean test sets. If tiny changes cause big swings, the model has learned a brittle boundary that real-world noise will break.</p>
+
+<p><strong>Invariance tests</strong> change something that <em>shouldn&rsquo;t</em> matter and check the prediction doesn&rsquo;t move. For a resume-screening model, take a resume, change only the name from a typically male one to a typically female one, and compare the scores. Any change means the model has tied gender to suitability. The same idea applies to zip code, which can act as a stand-in for race or income. Removing a sensitive column isn&rsquo;t always enough, because other features can carry the same information, so test the behavior directly.</p>
+
+<p><strong>Directional expectation tests</strong> change something with an obvious expected effect and check the prediction moves that way. A bigger house, everything else equal, should never get a lower price. Here&rsquo;s that test run on 500 houses against a gradient-boosted price model, and then against the same model trained with a <em>monotonic constraint</em>, a setting that forces predictions to only go up as a chosen feature goes up:</p>
+
+<pre><code>import numpy as np
+from sklearn.ensemble import HistGradientBoostingRegressor
+
+rng = np.random.default_rng(0)
+n = 3_000
+sqft = rng.uniform(500, 3_500, n)
+age  = rng.uniform(0, 60, n)
+price = 150 * sqft - 1_500 * age + rng.normal(0, 60_000, n)     # noisy real-world prices
+X = np.column_stack([sqft, age])
+
+def directional_test(model, n_houses=500):
+    # Directional expectation: adding 200 sq ft should never lower the predicted price
+    houses = np.column_stack([rng.uniform(600, 3_200, n_houses), rng.uniform(0, 60, n_houses)])
+    bigger = houses.copy()
+    bigger[:, 0] += 200
+    drops = model.predict(bigger) &lt; model.predict(houses)
+    return drops.mean()
+
+plain = HistGradientBoostingRegressor(random_state=0).fit(X, price)
+constrained = HistGradientBoostingRegressor(random_state=0, monotonic_cst=[1, -1]).fit(X, price)
+
+print(f"plain model:       price dropped for {directional_test(plain):.1%} of houses")
+print(f"monotonic model:   price dropped for {directional_test(constrained):.1%} of houses")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>plain model:       price dropped for 9.4% of houses
+monotonic model:   price dropped for 0.0% of houses</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 280" role="img" aria-label="Predicted price against house size for one 20-year-old house. The plain model's line zigzags, with several drops, including a fall of about 35,000 dollars between 750 and 775 square feet. The monotonic model's line only steps upward." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <text x="230" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#D63A2F">Plain model</text>
+    <text x="650" y="20" text-anchor="middle" font-size="13" font-weight="700" fill="#087A57">With monotonic constraint</text>
+    <g stroke="#E2E5F1"><line x1="70" y1="207.4" x2="390" y2="207.4"/><line x1="70" y1="162.1" x2="390" y2="162.1"/><line x1="70" y1="116.9" x2="390" y2="116.9"/><line x1="70" y1="71.7" x2="390" y2="71.7"/>
+      <line x1="490" y1="207.4" x2="810" y2="207.4"/><line x1="490" y1="162.1" x2="810" y2="162.1"/><line x1="490" y1="116.9" x2="810" y2="116.9"/><line x1="490" y1="71.7" x2="810" y2="71.7"/></g>
+    <line x1="70" y1="232" x2="390" y2="232" stroke="#5A6080"/><line x1="490" y1="232" x2="810" y2="232" stroke="#5A6080"/>
+    <g font-size="11" fill="#5A6080" text-anchor="end"><text x="62" y="211">$100k</text><text x="62" y="166">$200k</text><text x="62" y="121">$300k</text><text x="62" y="76">$400k</text>
+      <text x="482" y="211">$100k</text><text x="482" y="166">$200k</text><text x="482" y="121">$300k</text><text x="482" y="76">$400k</text></g>
+    <g font-size="11" fill="#5A6080" text-anchor="middle"><text x="70" y="248">600</text><text x="230" y="248">1,900</text><text x="390" y="248">3,200</text><text x="490" y="248">600</text><text x="650" y="248">1,900</text><text x="810" y="248">3,200</text></g>
+    <text x="440" y="272" text-anchor="middle" font-size="12" fill="#5A6080">house size (sq ft), age fixed at 20 years</text>
+    <polyline fill="none" stroke="#D63A2F" stroke-width="2.2" points="70.0,219.1 73.1,220.0 76.2,213.2 79.2,213.3 82.3,213.4 85.4,211.6 88.5,206.7 91.5,222.7 94.6,222.7 97.7,223.2 100.8,206.1 103.8,197.9 106.9,195.5 110.0,203.6 113.1,188.3 116.2,187.4 119.2,187.1 122.3,187.1 125.4,184.6 128.5,187.3 131.5,180.5 134.6,180.5 137.7,176.2 140.8,176.2 143.8,177.1 146.9,177.3 150.0,173.1 153.1,173.1 156.2,174.4 159.2,175.1 162.3,175.8 165.4,177.4 168.5,175.1 171.5,172.2 174.6,172.0 177.7,158.3 180.8,157.3 183.8,158.8 186.9,154.3 190.0,143.5 193.1,143.4 196.2,155.3 199.2,158.8 202.3,146.7 205.4,146.7 208.5,147.8 211.5,141.1 214.6,141.1 217.7,138.2 220.8,133.2 223.8,133.2 226.9,134.2 230.0,135.1 233.1,137.1 236.2,126.6 239.2,124.7 242.3,125.4 245.4,122.6 248.5,122.8 251.5,124.6 254.6,123.0 257.7,126.3 260.8,128.0 263.8,124.5 266.9,124.8 270.0,126.8 273.1,132.2 276.2,119.7 279.2,114.2 282.3,113.4 285.4,111.5 288.5,111.5 291.5,114.3 294.6,110.9 297.7,98.0 300.8,91.7 303.8,92.9 306.9,96.4 310.0,97.0 313.1,93.7 316.2,93.7 319.2,97.2 322.3,86.5 325.4,79.7 328.5,77.6 331.5,80.4 334.6,77.3 337.7,80.6 340.8,80.3 343.8,83.0 346.9,83.1 350.0,83.3 353.1,82.4 356.2,76.2 359.2,67.6 362.3,64.5 365.4,64.5 368.5,67.7 371.5,60.3 374.6,61.3 377.7,57.8 380.8,60.6 383.8,57.6 386.9,59.4 390.0,52.8"/>
+    <polyline fill="none" stroke="#087A57" stroke-width="2.2" points="490.0,222.4 493.1,221.7 496.2,219.8 499.2,219.8 502.3,219.8 505.4,218.9 508.5,216.2 511.5,216.2 514.6,216.2 517.7,216.2 520.8,211.8 523.8,210.5 526.9,210.5 530.0,210.5 533.1,194.8 536.2,193.6 539.2,193.4 542.3,193.4 545.4,191.4 548.5,191.4 551.5,188.2 554.6,188.1 557.7,184.9 560.8,184.9 563.8,182.9 566.9,182.9 570.0,178.6 573.1,178.5 576.2,178.5 579.2,178.5 582.3,178.0 585.4,178.0 588.5,177.9 591.5,174.3 594.6,171.8 597.7,155.6 600.8,154.0 603.8,154.0 606.9,153.9 610.0,152.4 613.1,152.1 616.2,152.1 619.2,151.9 622.3,144.4 625.4,144.4 628.5,144.4 631.5,139.4 634.6,136.2 637.7,136.0 640.8,134.5 643.8,134.5 646.9,134.5 650.0,134.5 653.1,134.5 656.2,125.1 659.2,124.7 662.3,124.6 665.4,124.3 668.5,124.3 671.5,124.3 674.6,123.8 677.7,121.8 680.8,121.8 683.8,121.5 686.9,121.2 690.0,121.2 693.1,121.2 696.2,117.4 699.2,113.6 702.3,113.6 705.4,111.3 708.5,111.3 711.5,111.3 714.6,108.1 717.7,97.4 720.8,95.9 723.8,94.9 726.9,94.9 730.0,94.2 733.1,94.2 736.2,94.2 739.2,94.1 742.3,85.2 745.4,82.9 748.5,82.1 751.5,82.1 754.6,76.9 757.7,73.5 760.8,73.5 763.8,72.7 766.9,72.7 770.0,72.7 773.1,71.8 776.2,66.4 779.2,65.1 782.3,61.3 785.4,61.3 788.5,61.3 791.5,60.1 794.6,60.1 797.7,56.2 800.8,52.8 803.8,52.8 806.9,52.8 810.0,48.6"/>
+    <circle cx="91.5" cy="222.7" r="6" fill="none" stroke="#D63A2F" stroke-width="2"/>
+    <line x1="97" y1="226" x2="130" y2="226" stroke="#D63A2F" stroke-width="1.2"/>
+    <text x="134" y="230" font-size="11" font-weight="700" fill="#D63A2F">+25 sq ft, &#8722;$35k</text>
+  </svg>
+  <figcaption>The plain model&rsquo;s tree splits create small dips that no buyer would accept as logical. The constrained model can only stay flat or rise. Curves computed from the models in the code above.</figcaption>
+</figure>
+
+<p>The plain model has a perfectly respectable overall error, yet for almost one house in ten, adding space <em>lowers</em> the price. An aggregate metric would never show this. Monotonic constraints are a simple fix that most gradient-boosting libraries support, and they&rsquo;re a good example of using domain knowledge directly inside the model.</p>
+
+<h3>Model calibration</h3>
+
+<p>A model is <strong>well calibrated</strong> if its probabilities mean what they say. If a weather model says &ldquo;70% chance of rain&rdquo; on many days, it should rain on about 70% of them. Calibration is separate from accuracy: two models can have the same accuracy and very different calibration.</p>
+
+<p>It matters whenever the probability itself is used, not just the yes/no decision. Recall from Article 2 the fraud system that automatically blocks transactions scored above 0.95, sends those between 0.7 and 0.95 to human review, and lets the rest through. Those thresholds only make sense if 0.95 really means &ldquo;about 95% likely.&rdquo; Recommendation systems, ad bidding, and risk pricing all rely on calibrated probabilities too.</p>
+
+<p>Here&rsquo;s Naive Bayes, whose independence assumption is badly violated by this data (it has many correlated features), before and after calibration with isotonic regression:</p>
+
+<pre><code>import numpy as np
+from sklearn.calibration import CalibratedClassifierCV, calibration_curve
+from sklearn.datasets import make_classification
+from sklearn.metrics import accuracy_score, brier_score_loss
+from sklearn.model_selection import train_test_split
+from sklearn.naive_bayes import GaussianNB
+
+# Many redundant (correlated) features: this breaks Naive Bayes' independence assumption
+X, y = make_classification(n_samples=40_000, n_features=20, n_informative=4,
+                           n_redundant=12, random_state=0)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.5, random_state=0)
+
+raw = GaussianNB().fit(X_tr, y_tr)
+calibrated = CalibratedClassifierCV(GaussianNB(), method="isotonic", cv=5).fit(X_tr, y_tr)
+
+for name, model in [("raw Naive Bayes", raw), ("after isotonic calibration", calibrated)]:
+    p = model.predict_proba(X_te)[:, 1]
+    frac_pos, mean_pred = calibration_curve(y_te, p, n_bins=10)
+    print(f"{name}: accuracy {accuracy_score(y_te, p &gt;= 0.5):.1%}, Brier score {brier_score_loss(y_te, p):.3f}")
+    sure = p &gt;= 0.95
+    print(f"  scored 0.95 or higher: {sure.mean():.0%} of cases, actually positive {y_te[sure].mean():.0%} of the time")
+    print("  predicted:", " ".join(f"{v:.2f}" for v in mean_pred))
+    print("  actual:   ", " ".join(f"{v:.2f}" for v in frac_pos))</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>raw Naive Bayes: accuracy 72.0%, Brier score 0.241
+  scored 0.95 or higher: 30% of cases, actually positive 89% of the time
+  predicted: 0.02 0.14 0.25 0.35 0.45 0.55 0.65 0.75 0.85 0.99
+  actual:    0.32 0.33 0.31 0.33 0.36 0.31 0.42 0.44 0.47 0.87
+after isotonic calibration: accuracy 73.1%, Brier score 0.167
+  scored 0.95 or higher: 14% of cases, actually positive 98% of the time
+  predicted: 0.02 0.16 0.23 0.39 0.45 0.55 0.65 0.76 0.87 0.97
+  actual:    0.02 0.23 0.25 0.40 0.47 0.53 0.66 0.77 0.87 0.97</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 320" role="img" aria-label="Reliability diagram. A perfectly calibrated model follows the diagonal. Raw Naive Bayes is far off: when it predicts 0.02 the true rate is 0.32, and when it predicts 0.85 the true rate is 0.47. After isotonic calibration, the points sit almost exactly on the diagonal." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <rect x="80" y="20" width="260" height="260" fill="#F9FAFE" stroke="#E2E5F1"/>
+    <line x1="80" y1="280" x2="340" y2="20" stroke="#CDD2E6" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <g font-size="11" fill="#5A6080" text-anchor="end"><text x="72" y="284">0</text><text x="72" y="154">0.5</text><text x="72" y="24">1</text></g>
+    <g font-size="11" fill="#5A6080" text-anchor="middle"><text x="80" y="296">0</text><text x="210" y="296">0.5</text><text x="340" y="296">1</text></g>
+    <text x="210" y="314" text-anchor="middle" font-size="12" fill="#5A6080">predicted probability</text>
+    <text x="34" y="150" text-anchor="middle" font-size="12" fill="#5A6080" transform="rotate(-90 34 150)">actual share positive</text>
+    <polyline points="85.2,196.8 116.4,194.2 145.0,199.4 171.0,194.2 197.0,186.4 223.0,199.4 249.0,170.8 275.0,165.6 301.0,157.8 337.4,53.8" fill="none" stroke="#D63A2F" stroke-width="2.5"/>
+    <g fill="#D63A2F"><circle cx="85.2" cy="196.8" r="4"/><circle cx="116.4" cy="194.2" r="4"/><circle cx="145" cy="199.4" r="4"/><circle cx="171" cy="194.2" r="4"/><circle cx="197" cy="186.4" r="4"/><circle cx="223" cy="199.4" r="4"/><circle cx="249" cy="170.8" r="4"/><circle cx="275" cy="165.6" r="4"/><circle cx="301" cy="157.8" r="4"/><circle cx="337.4" cy="53.8" r="4"/></g>
+    <polyline points="85.2,274.8 121.6,220.2 139.8,215.0 181.4,176.0 197.0,157.8 223.0,142.2 249.0,108.4 277.6,79.8 306.2,53.8 332.2,27.8" fill="none" stroke="#087A57" stroke-width="2.5"/>
+    <g fill="#087A57"><circle cx="85.2" cy="274.8" r="4"/><circle cx="121.6" cy="220.2" r="4"/><circle cx="139.8" cy="215" r="4"/><circle cx="181.4" cy="176" r="4"/><circle cx="197" cy="157.8" r="4"/><circle cx="223" cy="142.2" r="4"/><circle cx="249" cy="108.4" r="4"/><circle cx="277.6" cy="79.8" r="4"/><circle cx="306.2" cy="53.8" r="4"/><circle cx="332.2" cy="27.8" r="4"/></g>
+    <text x="94" y="40" font-size="11" fill="#5A6080">perfect calibration (dashed)</text>
+
+    <rect x="390" y="20" width="430" height="120" rx="14" fill="#FFE9E6" stroke="#FFB4AA"/>
+    <text x="410" y="48" font-size="14" font-weight="700" fill="#D63A2F">Raw Naive Bayes</text>
+    <text x="410" y="74" font-size="12" fill="#2A2F4F">says &ldquo;2% likely&rdquo; &#8594; actually 32%</text>
+    <text x="410" y="96" font-size="12" fill="#2A2F4F">says &ldquo;85% likely&rdquo; &#8594; actually 47%</text>
+    <text x="410" y="120" font-size="12" font-weight="700" fill="#D63A2F">Brier score 0.241</text>
+    <rect x="390" y="160" width="430" height="120" rx="14" fill="#E3F8EF" stroke="#9FE3C7"/>
+    <text x="410" y="188" font-size="14" font-weight="700" fill="#087A57">After isotonic calibration</text>
+    <text x="410" y="214" font-size="12" fill="#2A2F4F">says &ldquo;2% likely&rdquo; &#8594; actually 2%</text>
+    <text x="410" y="236" font-size="12" fill="#2A2F4F">says &ldquo;87% likely&rdquo; &#8594; actually 87%</text>
+    <text x="410" y="260" font-size="12" font-weight="700" fill="#087A57">Brier score 0.167 (lower is better)</text>
+  </svg>
+  <figcaption>A reliability diagram groups predictions into bins and plots what each bin predicted against what actually happened. Points from the code above.</figcaption>
+</figure>
+
+<p>Accuracy barely moved (72.0% to 73.1%), but the probabilities went from misleading to trustworthy. The raw model put 30% of all cases above 0.95, and only 89% of those were actually positive. Any &ldquo;auto-block above 0.95&rdquo; rule built on it would be wrong far more often than its designers assumed.</p>
+
+<p>The two standard fixes, both available in scikit-learn&rsquo;s <code>CalibratedClassifierCV</code>, are <strong>Platt scaling</strong> (fit a small logistic regression on the model&rsquo;s scores, which works well with less data) and <strong>isotonic regression</strong> (fit a flexible, always-increasing curve, which works well with more data). Fit the calibrator on data the model wasn&rsquo;t trained on, and check calibration again in production, since it drifts as the data changes.</p>
+
+<h3>Confidence measurement</h3>
+
+<p>Calibration asks whether probabilities are accurate on average. <strong>Confidence measurement</strong> asks a per-prediction question: is the model sure enough about <em>this one</em> to act on it? Not every prediction needs to be shown or acted on. A system can set a confidence threshold and handle uncertain cases differently, for example:</p>
+
+<ul>
+  <li>a support-ticket router sends tickets automatically only when it&rsquo;s confident, and leaves the rest for a person to triage</li>
+  <li>a recommendation slot stays empty, or falls back to popular items, rather than showing a low-confidence guess</li>
+  <li>a medical screening tool flags uncertain scans for a second opinion</li>
+</ul>
+
+<p>The threshold becomes a product decision: higher thresholds mean fewer automatic decisions but fewer mistakes among them. Measure accuracy at each threshold alongside the share of cases the model still handles, so the trade-off is explicit.</p>
+
+<h3>Slice-based evaluation</h3>
+
+<p>A single overall score can hide very different performance for different groups. A model that&rsquo;s 92% accurate overall might be 98% accurate for your largest customer segment and 60% accurate for a smaller one. Slice-based evaluation means breaking results down by meaningful groups (region, device, customer type, language, new versus returning users) and checking each one.</p>
+
+<p>Slicing matters for three reasons. Fairness: a model that fails a particular group of people can cause real harm, even if the average looks fine. Business: a small slice can be disproportionately valuable, like paying enterprise customers. And honest comparison: the overall average can even point in the <em>wrong direction</em>, a trap called Simpson&rsquo;s paradox.</p>
+
+<p><strong>Simpson&rsquo;s paradox</strong> happens when a trend that holds in every subgroup reverses once the groups are combined. A famous real example comes from a 1986 study comparing two kidney stone treatments:<details class="note"><summary>8</summary><span class="note-body">Charig, C.R., Webb, D.R., Payne, S.R. and Wickham, J.E. (1986). &ldquo;Comparison of treatment of renal calculi by open surgery, percutaneous nephrolithotomy, and extracorporeal shockwave lithotripsy.&rdquo; British Medical Journal 292(6524), 879&ndash;882. Treatment A was open surgery and treatment B was percutaneous nephrolithotomy.</span></details></p>
+
+<pre><code>import pandas as pd
+
+# Charig et al. (1986), BMJ: success rates of two kidney stone treatments
+df = pd.DataFrame({
+    "treatment":  ["A", "A", "B", "B"],
+    "stone_size": ["small", "large", "small", "large"],
+    "successes":  [81, 192, 234, 55],
+    "patients":   [87, 263, 270, 80],
+})
+
+by_slice = df.assign(rate=df.successes / df.patients)
+print(by_slice.pivot(index="stone_size", columns="treatment", values="rate").round(3))
+
+overall = df.groupby("treatment")[["successes", "patients"]].sum()
+print("\noverall:", (overall.successes / overall.patients).round(3).to_dict())</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>treatment       A      B
+stone_size
+large       0.730  0.688
+small       0.931  0.867
+
+overall: {'A': 0.78, 'B': 0.826}</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 290" role="img" aria-label="Success rates. Small stones: A 93 percent, B 87 percent. Large stones: A 73 percent, B 69 percent. Overall: A 78 percent, B 83 percent. A wins in both slices but loses overall, because A was given mostly large, harder stones: 263 of its 350 patients, compared with 80 of B's 350." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <rect x="560" y="12" width="14" height="14" rx="3" fill="#2346D6"/><text x="580" y="24" font-size="12" fill="#2A2F4F">treatment A</text>
+    <rect x="680" y="12" width="14" height="14" rx="3" fill="#FF5A4E"/><text x="700" y="24" font-size="12" fill="#2A2F4F">treatment B</text>
+    <line x1="60" y1="220" x2="800" y2="220" stroke="#5A6080"/>
+    <rect x="110" y="56.1" width="70" height="163.9" rx="4" fill="#2346D6"/><text x="145" y="50" text-anchor="middle" font-size="12" font-weight="700" fill="#2346D6">93%</text>
+    <rect x="190" y="67.4" width="70" height="152.6" rx="4" fill="#FF5A4E"/><text x="225" y="61" text-anchor="middle" font-size="12" font-weight="700" fill="#D63A2F">87%</text>
+    <rect x="350" y="91.5" width="70" height="128.5" rx="4" fill="#2346D6"/><text x="385" y="85" text-anchor="middle" font-size="12" font-weight="700" fill="#2346D6">73%</text>
+    <rect x="430" y="98.9" width="70" height="121.1" rx="4" fill="#FF5A4E"/><text x="465" y="93" text-anchor="middle" font-size="12" font-weight="700" fill="#D63A2F">69%</text>
+    <rect x="590" y="82.7" width="70" height="137.3" rx="4" fill="#2346D6"/><text x="625" y="77" text-anchor="middle" font-size="12" font-weight="700" fill="#2346D6">78%</text>
+    <rect x="670" y="74.6" width="70" height="145.4" rx="4" fill="#FF5A4E"/><text x="705" y="69" text-anchor="middle" font-size="12" font-weight="700" fill="#D63A2F">83%</text>
+    <g font-size="13" font-weight="700" text-anchor="middle" fill="#1B1F3B"><text x="185" y="242">small stones</text><text x="425" y="242">large stones</text><text x="665" y="242">overall</text></g>
+    <g font-size="11" text-anchor="middle" fill="#5A6080"><text x="185" y="260">A: 87 patients, B: 270</text><text x="425" y="260">A: 263 patients, B: 80</text><text x="665" y="260">350 patients each</text></g>
+    <text x="305" y="282" text-anchor="middle" font-size="12" font-weight="700" fill="#087A57">A wins in every slice&#8230;</text>
+    <text x="665" y="282" text-anchor="middle" font-size="12" font-weight="700" fill="#D63A2F">&#8230;but B wins overall</text>
+    <line x1="545" y1="40" x2="545" y2="225" stroke="#E2E5F1" stroke-width="2"/>
+  </svg>
+  <figcaption>Treatment A was mostly used on large, harder stones, which drags its overall average down. The mix of cases, not the treatment, drives the overall comparison.</figcaption>
+</figure>
+
+<p>Treatment A did better for small stones <em>and</em> for large stones, yet worse overall. The reason is that A was mostly given to patients with large stones, which are harder to treat. The same thing happens with models. Model A might be evaluated on a month with more difficult cases than model B, or two models might serve different mixes of users. If you only look at the overall number, you can pick the worse model.</p>
+
+<p>How do you find the slices that matter? Three common approaches:</p>
+
+<ul>
+  <li><strong>Domain knowledge:</strong> slices people already care about, such as device type, country, customer tier, or new versus returning users.</li>
+  <li><strong>Error analysis:</strong> manually read through a sample of wrong predictions and look for patterns, such as &ldquo;most errors are on very short reviews.&rdquo;</li>
+  <li><strong>Automated slice finding:</strong> tools that search through combinations of features for groups where the model does unusually badly.</li>
+</ul>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Putting it together: a customer churn model</h2>
+
+<p>Here&rsquo;s how the ideas in this article come together in one project:</p>
+
+<div class="stage-sequence">
+  <div class="stage-item"><div class="stage-node">1</div><div class="stage-content"><div class="stage-label">Phases and baselines</div><p>The team starts with the existing rule (&ldquo;flag customers who haven&rsquo;t logged in for 21 days&rdquo;) as the baseline to beat, then trains logistic regression and a gradient-boosted model with similar tuning budgets and several seeds each.</p></div></div>
+  <div class="stage-item"><div class="stage-node">2</div><div class="stage-content"><div class="stage-label">Learning curves</div><p>The boosted model&rsquo;s validation score is still rising as data grows, while logistic regression has plateaued. The team invests in collecting another year of history before trying bigger architectures.</p></div></div>
+  <div class="stage-item"><div class="stage-node">3</div><div class="stage-content"><div class="stage-label">Debugging</div><p>The first logistic regression scores no better than the zero rule on validation data. Spot-checking rows reveals a join that misaligned customer IDs and churn labels. Separately, the overfit-one-batch test on a small neural network catches a tensor shape bug before any long training run.</p></div></div>
+  <div class="stage-item"><div class="stage-node">4</div><div class="stage-content"><div class="stage-label">Tracking and versioning</div><p>Every run is logged to MLflow with its parameters, metrics, Git commit, and the DVC version of the training data, so any result can be reproduced months later.</p></div></div>
+  <div class="stage-item"><div class="stage-node">5</div><div class="stage-content"><div class="stage-label">Ensemble decision</div><p>Stacking the boosted model with a second model built on support-ticket text adds a little accuracy, but doubles serving cost. The team ships the single boosted model and keeps the ensemble as a future option.</p></div></div>
+  <div class="stage-item"><div class="stage-node">6</div><div class="stage-content"><div class="stage-label">Behavioral tests</div><p>An invariance test shows churn scores shift when only zip code changes. Since zip code acts as a stand-in for income, the team removes it and reruns the test until scores no longer move.</p></div></div>
+  <div class="stage-item"><div class="stage-node">7</div><div class="stage-content"><div class="stage-label">Calibration and confidence</div><p>Retention agents will call customers in order of churn risk, so probabilities must be meaningful. A reliability diagram shows overconfidence at the top end; isotonic calibration fixes it. Low-confidence scores go into a &ldquo;monitor only&rdquo; group instead of the call list.</p></div></div>
+  <div class="stage-item"><div class="stage-node">8</div><div class="stage-content"><div class="stage-label">Slices</div><p>Performance broken down by tenure shows the model is weak for customers in their first three months, who have little history. The team keeps the simple rule for that slice until a dedicated model is ready.</p></div></div>
+</div>
+
+<p>Very little of this effort is the training call itself. The rigor lives in baselines, bookkeeping, debugging habits, and the evaluation that happens before anyone outside the team sees a prediction.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Key takeaways</h2>
+
+<ul>
+  <li>Move through the phases in order: rule, simple model, optimized simple model, and only then complex models. Many products never need the last step.</li>
+  <li>Choose models strategically: avoid the state-of-the-art trap, start simple, give competing models equal tuning effort and several seeds, use learning curves to compare performance now and later, and write down your trade-offs and assumptions.</li>
+  <li>Ensembles work when their members make different mistakes. Bagging reduces variance, boosting reduces bias, stacking learns a combination. All of them add serving cost.</li>
+  <li>Track every run and version code and data together. Without both, you can&rsquo;t answer &ldquo;what changed?&rdquo;</li>
+  <li>Models fail silently. Add complexity one step at a time, overfit one batch to catch implementation bugs, check simple models against baselines to catch data bugs, and confirm improvements across several seeds.</li>
+  <li>Data parallelism is the everyday way to scale training; model and pipeline parallelism are for models too large for one device. Tune hyperparameters on validation data, never the test set.</li>
+  <li>Evaluate beyond one number: compare against baselines, run perturbation, invariance, and directional tests, check calibration when probabilities drive decisions, decide how to handle low-confidence predictions, and evaluate by slice to avoid hidden failures and Simpson&rsquo;s paradox.</li>
+</ul>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<p><strong>Next:</strong> Article 7 moves from offline evaluation to deployment: the myths that trip up newcomers, choosing between batch and online prediction, compressing models that are too slow or large to ship as they are, and the cloud-versus-edge decision that shapes a model from the start.</p>
+
+<div class="end-mark" aria-hidden="true"><span></span></div>
+
+<div class="sources">
+  <div class="sources-label">Sources</div>
+  <ol>
+    <li>Melis, G., Dyer, C. and Blunsom, P. (2018). &ldquo;On the State of the Art of Evaluation in Neural Language Models.&rdquo; ICLR 2018.</li>
+    <li>Friedman, J.H. (2001). &ldquo;Greedy Function Approximation: A Gradient Boosting Machine.&rdquo; Annals of Statistics 29(5).</li>
+    <li>Netflix Technology Blog (2012). &ldquo;Netflix Recommendations: Beyond the 5 stars.&rdquo;</li>
+    <li>Zhang, C. et al. (2017). &ldquo;Understanding deep learning requires rethinking generalization.&rdquo; ICLR 2017.</li>
+    <li>Huang, Y. et al. (2019). &ldquo;GPipe: Efficient Training of Giant Neural Networks using Pipeline Parallelism.&rdquo; NeurIPS 2019.</li>
+    <li>Zoph, B. and Le, Q.V. (2017). &ldquo;Neural Architecture Search with Reinforcement Learning.&rdquo; ICLR 2017.</li>
+    <li>Ribeiro, M.T. et al. (2020). &ldquo;Beyond Accuracy: Behavioral Testing of NLP Models with CheckList.&rdquo; ACL 2020.</li>
+    <li>Charig, C.R. et al. (1986). &ldquo;Comparison of treatment of renal calculi by open surgery, percutaneous nephrolithotomy, and extracorporeal shockwave lithotripsy.&rdquo; BMJ 292.</li>
+    <li>Huyen, C. (2022). <em>Designing Machine Learning Systems</em>, Chapter 6. O&rsquo;Reilly Media.</li>
+  </ol>
+</div>
+
+<div class="post-footer">
+  <p>Machine Learning Systems, Article 6 of 11. Based on <em>Designing Machine Learning Systems</em> by Chip Huyen (O&rsquo;Reilly, 2022). Code outputs shown in this article were produced by running the code.</p>
+</div>
+
+</article>
+</body>
+</html>

@@ -1,0 +1,1346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Deployment | Machine Learning Systems</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page: #F6F7FC;
+    --card: #FFFFFF;
+    --ink: #1B1F3B;
+    --ink-soft: #2A2F4F;
+    --ink-muted: #5A6080;
+    --blue: #2346D6;
+    --blue-tint: #E8EDFF;
+    --coral: #FF5A4E;
+    --coral-dark: #D63A2F;
+    --coral-tint: #FFE9E6;
+    --sun: #FFC53D;
+    --sun-tint: #FFF4D6;
+    --mint: #12B886;
+    --mint-dark: #087A57;
+    --mint-tint: #E3F8EF;
+    --violet: #7A4BD8;
+    --violet-tint: #F0EAFF;
+    --line: #E2E5F1;
+    --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', 'Menlo', 'Courier New', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--serif);
+    font-size: 20px;
+    line-height: 1.8;
+    color: var(--ink);
+    background: var(--page);
+    padding: 2.5rem 1rem 4rem;
+  }
+
+  .post { max-width: 884px; margin: 0 auto; counter-reset: section; }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--blue);
+    color: #fff;
+    border-radius: 22px;
+    padding: 2.6rem 2.6rem 2.4rem;
+    margin-bottom: 2.8rem;
+  }
+  .hero::before, .hero::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .hero::before { width: 260px; height: 260px; right: -70px; top: -90px; background: var(--coral); }
+  .hero::after { width: 150px; height: 150px; right: 120px; bottom: -80px; background: var(--sun); }
+  .hero > * { position: relative; z-index: 1; }
+  .hero .dot-mint {
+    position: absolute; z-index: 0;
+    width: 64px; height: 64px; border-radius: 50%;
+    right: 40px; bottom: 34px;
+    background: var(--mint);
+  }
+
+  .series-label {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--sun);
+    border-radius: 999px;
+    padding: 0.32rem 0.9rem;
+    margin-bottom: 1.2rem;
+  }
+
+  h1 {
+    font-family: var(--display);
+    font-size: 2.9rem;
+    line-height: 1.1;
+    font-weight: 800;
+    margin-bottom: 0.8rem;
+    letter-spacing: -0.02em;
+    max-width: 18ch;
+  }
+
+  .subtitle {
+    font-size: 1.15rem;
+    color: #E3E8FF;
+    line-height: 1.6;
+    max-width: 52ch;
+  }
+
+  /* Section break: three coloured dots */
+  .brk { display: flex; justify-content: center; gap: 10px; margin: 3rem 0; }
+  .brk span { width: 9px; height: 9px; border-radius: 50%; background: var(--blue); }
+  .brk::before, .brk::after { content: ''; width: 9px; height: 9px; border-radius: 50%; }
+  .brk::before { background: var(--coral); }
+  .brk::after { background: var(--sun); }
+  .brk { flex-direction: row; }
+  .brk span { order: 1; }
+  .brk::after { order: 2; }
+
+  /* Section headings with numbered colour chips */
+  h2 {
+    font-family: var(--display);
+    font-size: 1.8rem;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    margin: 0 0 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    counter-increment: section;
+  }
+  h2::before {
+    content: counter(section, decimal-leading-zero);
+    flex: 0 0 auto;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--blue);
+    border-radius: 10px;
+    padding: 0.3rem 0.55rem;
+    letter-spacing: 0;
+  }
+  h2:nth-of-type(4n+2)::before { background: var(--coral-dark); }
+  h2:nth-of-type(4n+3)::before { background: var(--mint-dark); }
+  h2:nth-of-type(4n+4)::before { background: var(--violet); }
+
+  h3 {
+    font-family: var(--display);
+    font-size: 1.28rem;
+    font-weight: 700;
+    margin: 2rem 0 0.7rem;
+    color: var(--ink);
+  }
+
+  p { margin-bottom: 1.3rem; }
+
+  .lede::first-letter {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 3.7em;
+    line-height: 0.8;
+    float: left;
+    padding-right: 0.1em;
+    padding-top: 0.05em;
+    color: var(--coral-dark);
+  }
+
+  ul, ol { margin: 0.6rem 0 1.3rem 1.5rem; }
+  li { margin-bottom: 0.55rem; }
+  li::marker { color: var(--blue); font-weight: 700; }
+
+  strong { font-weight: 700; color: var(--ink); }
+  a { color: var(--blue); }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.82em;
+    background: var(--violet-tint);
+    color: #4B2A9E;
+    padding: 0.12em 0.42em;
+    border-radius: 5px;
+  }
+
+  pre {
+    background: #1B1F3B;
+    border-radius: 14px;
+    padding: 1.15rem 1.3rem;
+    overflow-x: auto;
+    margin: 1.2rem 0 1.5rem;
+    font-size: 0.8rem;
+    line-height: 1.65;
+    border-top: 4px solid var(--violet);
+  }
+  pre code { background: none; padding: 0; font-size: inherit; color: #E6E9FA; }
+  .out-label {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--mint-dark);
+    margin: -0.6rem 0 0.4rem;
+  }
+  pre.output { background: var(--mint-tint); border-top: 4px solid var(--mint); }
+  pre.output code { color: #0B3D2E; }
+
+  .callout {
+    background: var(--sun-tint);
+    border: 2px solid var(--sun);
+    border-radius: 16px;
+    padding: 1.1rem 1.3rem 1.1rem 3.2rem;
+    margin: 1.8rem 0;
+    font-size: 0.97rem;
+    position: relative;
+  }
+  .callout::before {
+    content: '!';
+    position: absolute;
+    left: 1rem; top: 1.05rem;
+    width: 1.5rem; height: 1.5rem;
+    border-radius: 50%;
+    background: var(--sun);
+    color: var(--ink);
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 0.95rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .callout p:last-child { margin-bottom: 0; }
+
+  .terms {
+    background: var(--violet-tint);
+    border-radius: 16px;
+    padding: 1.1rem 1.3rem 0.5rem;
+    margin: 1.7rem 0;
+    font-size: 0.96rem;
+  }
+  .terms .terms-label { font-family: var(--mono); font-size: 0.78rem; font-weight: 600; color: var(--violet); margin-bottom: 0.5rem; }
+  .terms dt { font-family: var(--display); font-weight: 700; }
+  .terms dd { margin: 0 0 0.8rem 0; color: var(--ink-soft); }
+
+  .table-wrap { overflow-x: auto; margin: 1.3rem 0 1.8rem; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; line-height: 1.55; }
+  th {
+    background: var(--blue);
+    color: #fff;
+    font-family: var(--display);
+    padding: 0.7rem 0.9rem;
+    text-align: left;
+    font-weight: 700;
+  }
+  td { padding: 0.65rem 0.9rem; border-top: 1px solid var(--line); vertical-align: top; }
+  tr:nth-child(even) td { background: #F8F9FE; }
+
+  figure {
+    margin: 2.3rem 0;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 1.4rem 1.4rem 1.1rem;
+    box-shadow: 0 6px 20px rgba(35, 70, 214, 0.06);
+  }
+  figure svg { display: block; width: 100%; height: auto; }
+  figcaption {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    margin-top: 0.9rem;
+    padding-top: 0.8rem;
+    border-top: 1px dashed var(--line);
+    line-height: 1.6;
+  }
+
+  /* Timeline */
+  .stage-sequence { position: relative; margin: 1.3rem 0 0.6rem; }
+  .stage-sequence::before {
+    content: '';
+    position: absolute;
+    left: 20px; top: 10px; bottom: 10px;
+    width: 3px;
+    border-radius: 2px;
+    background: linear-gradient(var(--blue), var(--coral), var(--sun), var(--mint));
+  }
+  .stage-item { position: relative; display: flex; align-items: flex-start; gap: 1.1rem; margin-bottom: 1rem; }
+  .stage-node {
+    position: relative; z-index: 1;
+    flex: 0 0 42px; width: 42px; height: 42px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #fff;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 0.85rem;
+    display: flex; align-items: center; justify-content: center;
+    border: 3px solid var(--page);
+  }
+  .stage-item:nth-child(4n+2) .stage-node { background: var(--coral-dark); }
+  .stage-item:nth-child(4n+3) .stage-node { background: var(--mint-dark); }
+  .stage-item:nth-child(4n+4) .stage-node { background: var(--violet); }
+  .stage-content {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    margin-top: 0.1rem;
+  }
+  .stage-content .stage-label { font-family: var(--display); font-size: 0.98rem; font-weight: 700; color: var(--ink); margin-bottom: 0.35rem; }
+  .stage-content p { margin-bottom: 0; font-size: 0.97rem; }
+
+  /* Inline expandable footnotes */
+  .note { display: inline; }
+  .note summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 0.66em;
+    font-weight: 600;
+    color: #fff;
+    background: var(--blue);
+    border-radius: 999px;
+    min-width: 1.45em;
+    height: 1.45em;
+    padding: 0 0.3em;
+    margin-left: 0.15em;
+    vertical-align: 0.35em;
+    list-style: none;
+  }
+  .note summary::-webkit-details-marker { display: none; }
+  .note summary::marker { content: ""; }
+  .note[open] summary { background: var(--ink-muted); }
+  .note summary:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+  .note .note-body {
+    display: block;
+    margin: 0.7rem 0 1rem;
+    padding: 0.9rem 1.1rem;
+    background: var(--blue-tint);
+    border-radius: 12px;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+
+  .sources { margin-top: 3.2rem; padding: 1.4rem 1.5rem; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+  .sources .sources-label { font-family: var(--display); font-size: 1rem; font-weight: 700; color: var(--blue); margin-bottom: 0.7rem; }
+  .sources ol { margin: 0 0 0 1.2rem; padding: 0; }
+  .sources li { font-family: var(--mono); font-size: 0.76rem; color: var(--ink-muted); line-height: 1.6; margin-bottom: 0.45rem; }
+
+  .post-footer {
+    margin-top: 2rem; padding-top: 1.3rem; border-top: 1px solid var(--line);
+    font-family: var(--mono); font-size: 0.78rem; color: var(--ink-muted);
+  }
+
+  .end-mark { display: flex; justify-content: center; gap: 8px; margin-top: 2.6rem; }
+  .end-mark span { width: 12px; height: 12px; background: var(--blue); border-radius: 3px; transform: rotate(45deg); }
+
+  @media (max-width: 600px) {
+    body { font-size: 17px; padding: 1.5rem 0.9rem 3rem; }
+    .hero { padding: 1.8rem 1.4rem 1.7rem; border-radius: 16px; }
+    .hero::before { width: 160px; height: 160px; right: -60px; top: -60px; }
+    .hero::after, .hero .dot-mint { display: none; }
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.4rem; }
+    figure { padding: 1rem 0.8rem 0.9rem; border-radius: 14px; }
+    .lede::first-letter { font-size: 3em; }
+    pre { font-size: 0.72rem; }
+  }
+  /* Requirement / concept cards */
+  .card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem 0 1.8rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-top: 5px solid var(--blue); border-radius: 16px; padding: 1.05rem 1.2rem 1.1rem; }
+  .card:nth-child(4n+2) { border-top-color: var(--coral); }
+  .card:nth-child(4n+3) { border-top-color: var(--mint); }
+  .card:nth-child(4n+4) { border-top-color: var(--violet); }
+  .card h4 { font-family: var(--display); font-size: 1.08rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .card .q { font-family: var(--mono); font-size: 0.74rem; color: var(--ink-muted); margin-bottom: 0.45rem; }
+  .card p { font-size: 0.93rem; line-height: 1.65; margin: 0; color: var(--ink-soft); }
+  @media (max-width: 600px) { .card-grid { grid-template-columns: 1fr; } }
+
+</style>
+</head>
+<body>
+<article class="post">
+<div class="hero">
+  <span class="dot-mint" aria-hidden="true"></span>
+  <p class="series-label">Machine Learning Systems, Article 7 of 11</p>
+  <h1>Deployment: where the model meets reality</h1>
+  <p class="subtitle">The myths that trip up newcomers, the choice between batch and online prediction, how to shrink models that are too slow or too big, and what changes when a model runs on a phone instead of a server.</p>
+</div>
+
+<p class="lede">Every ML engineer who has shipped something real knows this moment. The model performs beautifully offline, the team is excited, and then someone asks: &ldquo;Great. How do we serve this to ten million users with a 50-millisecond response time?&rdquo; Many promising models quietly stall right here. Not because they weren&rsquo;t accurate, but because nobody had worked out how they would actually run.</p>
+
+<p>Article 6 covered developing and evaluating a model offline. This article covers getting it in front of users. In this article you will learn:</p>
+
+<ul>
+  <li>why putting a model behind an API is easy, and why running it reliably isn&rsquo;t</li>
+  <li>four common myths about ML deployment, and what&rsquo;s actually true</li>
+  <li>the difference between batch and online prediction, and how real systems mix them</li>
+  <li>why batch and streaming feature pipelines should share code</li>
+  <li>four ways to make a model smaller and faster: low-rank factorization, distillation, pruning, and quantization, each tried in working code</li>
+  <li>cloud versus edge deployment, model compilers, and running models in the browser</li>
+</ul>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Deploying is easy. Deploying reliably is hard.</h2>
+
+<p>&ldquo;Deploying&rdquo; a model, in the narrowest sense, means making it callable by other software. That part can take a dozen lines of code. Here&rsquo;s a churn model wrapped in a web API with FastAPI, a popular Python web framework, and called the way another service would call it:</p>
+
+<pre><code>import numpy as np
+from fastapi import FastAPI
+from fastapi.testclient import TestClient
+from pydantic import BaseModel
+from sklearn.linear_model import LogisticRegression
+
+# Train a toy churn model (in real life you'd load a saved, versioned model file)
+rng = np.random.default_rng(0)
+X = np.column_stack([rng.exponential(10, 5_000), rng.poisson(1, 5_000), rng.integers(1, 60, 5_000)])
+y = rng.random(5_000) &lt; 1 / (1 + np.exp(-(0.12 * X[:, 0] + 0.5 * X[:, 1] - 0.04 * X[:, 2] - 3)))
+model = LogisticRegression(max_iter=1000).fit(X, y)
+
+app = FastAPI()
+
+class Customer(BaseModel):
+    days_since_login: float
+    support_tickets: int
+    tenure_months: int
+
+@app.post("/predict")
+def predict(c: Customer):
+    features = np.array([[c.days_since_login, c.support_tickets, c.tenure_months]])
+    return {"churn_probability": round(float(model.predict_proba(features)[0, 1]), 3)}
+
+# Call the endpoint the way another service would (TestClient runs it in-process)
+client = TestClient(app)
+for customer in [{"days_since_login": 2, "support_tickets": 0, "tenure_months": 36},
+                 {"days_since_login": 30, "support_tickets": 3, "tenure_months": 4}]:
+    response = client.post("/predict", json=customer)
+    print(response.status_code, response.json())</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>200 {'churn_probability': 0.012}
+200 {'churn_probability': 0.889}</code></pre>
+
+<p>That&rsquo;s a working prediction service. The hard part is everything around it once real users depend on it.</p>
+
+<figure>
+  <svg viewBox="0 0 840 280" role="img" aria-label="An iceberg. Above the water line: a model behind an API endpoint, a dozen lines of code. Below the water line: handling thousands of requests per second, meeting a latency target, rolling out new versions safely and rolling back, keeping features consistent between training and serving, monitoring for drift and errors, and keeping costs under control." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <path d="M330,90 L420,22 L510,90 Z" fill="#E8EDFF" stroke="#2346D6" stroke-width="2"/>
+    <text x="420" y="74" text-anchor="middle" font-size="12" font-weight="700" fill="#2346D6">model + API</text>
+    <rect x="0" y="90" width="840" height="190" fill="#E8EDFF" opacity="0.55"/>
+    <line x1="0" y1="90" x2="840" y2="90" stroke="#2346D6" stroke-width="2" stroke-dasharray="8 5"/>
+    <path d="M330,90 L510,90 L640,268 L200,268 Z" fill="#fff" stroke="#B9C7FF" stroke-width="2"/>
+    <text x="560" y="40" font-size="12" fill="#5A6080">what demos show</text>
+    <text x="560" y="58" font-size="12" font-weight="700" fill="#2346D6">a dozen lines of code</text>
+    <g font-size="12" font-weight="700" fill="#1B1F3B" text-anchor="middle">
+      <text x="420" y="120">serve thousands of requests per second</text>
+      <text x="420" y="145">meet a latency target (say, p99 under 100 ms)</text>
+      <text x="420" y="170">roll out new versions safely, roll back fast</text>
+      <text x="420" y="195">same features in training and serving</text>
+      <text x="420" y="220">monitor errors, drift, and data quality</text>
+      <text x="420" y="245">keep compute costs under control</text>
+    </g>
+    <text x="20" y="114" font-size="12" fill="#5A6080">what production needs</text>
+  </svg>
+  <figcaption>The model endpoint is the visible tip. Most deployment work lives below the waterline, and the rest of this article and the next three cover it.</figcaption>
+</figure>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Four deployment myths</h2>
+
+<p>Almost everyone holds these assumptions before their first real deployment. Each one is wrong in a way that has engineering consequences.</p>
+
+<h3>Myth 1: &ldquo;You only deploy one or two models at a time&rdquo;</h3>
+
+<p>People picture one model serving one prediction. In reality, even one screen of an app usually depends on several models working together.</p>
+
+<figure>
+  <svg viewBox="0 0 840 270" role="img" aria-label="One ride-hailing app screen depends on at least five separate models: demand forecasting, driver supply, arrival time estimation, dynamic pricing, and payment fraud detection. Each is trained, versioned and monitored on its own." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <rect x="330" y="20" width="180" height="230" rx="26" fill="#1B1F3B"/>
+    <rect x="344" y="44" width="152" height="182" rx="10" fill="#F6F7FC"/>
+    <text x="420" y="70" text-anchor="middle" font-size="12" font-weight="700" fill="#1B1F3B">Book a ride</text>
+    <rect x="356" y="84" width="128" height="56" rx="8" fill="#E3F8EF"/>
+    <text x="420" y="116" text-anchor="middle" font-size="11" fill="#087A57">map</text>
+    <text x="360" y="162" font-size="11" fill="#2A2F4F">Pickup in 4 min</text>
+    <text x="360" y="182" font-size="11" fill="#2A2F4F">Fare: $14.20</text>
+    <rect x="356" y="194" width="128" height="22" rx="11" fill="#2346D6"/><text x="420" y="209" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">Confirm</text>
+    <g font-size="12" font-weight="700">
+      <rect x="20" y="30" width="250" height="40" rx="10" fill="#E8EDFF" stroke="#B9C7FF"/><text x="36" y="55" fill="#2346D6">demand forecast (next 10 min)</text>
+      <rect x="20" y="115" width="250" height="40" rx="10" fill="#FFF4D6" stroke="#FFD978"/><text x="36" y="140" fill="#B57800">driver supply prediction</text>
+      <rect x="20" y="200" width="250" height="40" rx="10" fill="#F0EAFF" stroke="#CDB8F5"/><text x="36" y="225" fill="#7A4BD8">dynamic pricing</text>
+      <rect x="570" y="70" width="250" height="40" rx="10" fill="#E3F8EF" stroke="#9FE3C7"/><text x="586" y="95" fill="#087A57">arrival time (ETA) model</text>
+      <rect x="570" y="165" width="250" height="40" rx="10" fill="#FFE9E6" stroke="#FFB4AA"/><text x="586" y="190" fill="#D63A2F">payment fraud detection</text>
+    </g>
+    <g stroke="#5A6080" stroke-width="1.4" stroke-dasharray="4 3">
+      <line x1="270" y1="50" x2="356" y2="110"/><line x1="270" y1="135" x2="356" y2="158"/><line x1="270" y1="220" x2="356" y2="178"/>
+      <line x1="570" y1="90" x2="484" y2="158"/><line x1="570" y1="185" x2="484" y2="205"/>
+    </g>
+  </svg>
+  <figcaption>What feels like one screen is several independently trained, versioned, and monitored models. The model list is illustrative.</figcaption>
+</figure>
+
+<p>Across a whole company, the count gets large quickly. Booking.com described around 150 models in production in a 2019 paper,<details class="note"><summary>1</summary><span class="note-body">Bernardi, L., Mavridis, T. and Estevez, P. (2019). &ldquo;150 Successful Machine Learning Models: 6 Lessons Learned at Booking.com.&rdquo; KDD 2019.</span></details> and Uber has written that &ldquo;hundreds of use cases representing thousands of models&rdquo; run on its ML platform at any given time.<details class="note"><summary>2</summary><span class="note-body">Uber Engineering blog, &ldquo;Scaling Machine Learning at Uber with Michelangelo.&rdquo;</span></details> So deployment infrastructure can&rsquo;t be built for &ldquo;the model.&rdquo; It has to handle many models, each with its own update schedule, monitoring, and rollback plan. This is the &ldquo;growth in model count&rdquo; scalability requirement from Article 2, showing up in practice.</p>
+
+<h3>Myth 2: &ldquo;Model performance stays the same if you do nothing&rdquo;</h3>
+
+<p>Ordinary software, once working, usually keeps working until someone changes it. ML models degrade on their own, for two reasons:</p>
+
+<ul>
+  <li><strong>Software rot.</strong> Everything around the model keeps changing: an upstream service changes its data format, a library gets upgraded, a feature pipeline breaks quietly. This hits all software, but ML systems have more dependencies to break.</li>
+  <li><strong>Data distribution shift.</strong> The real world drifts away from the training data. User tastes change, fraudsters invent new tricks, a pandemic changes buying habits overnight. The model hasn&rsquo;t changed, but the world it was trained on has.</li>
+</ul>
+
+<p>A model that isn&rsquo;t monitored isn&rsquo;t stable. It&rsquo;s decaying at a rate you don&rsquo;t know. Article 8 covers how to detect this.</p>
+
+<h3>Myth 3: &ldquo;You won&rsquo;t need to update models often&rdquo;</h3>
+
+<p>Newcomers often picture training once and revisiting the model next year. In fast-moving domains, teams update far more often. Weibo, the Chinese social media platform, reported cutting the cycle time for some of its ML models from weekly to about 10 minutes by moving to real-time training with Apache Flink.<details class="note"><summary>3</summary><span class="note-body">Ververica (the company founded by the original creators of Apache Flink), case study summary for Weibo: &ldquo;ML cycles cut from weekly to 10 minutes.&rdquo;</span></details></p>
+
+<figure>
+  <svg viewBox="0 0 840 180" role="img" aria-label="A spectrum of how often models are updated, from yearly to every few minutes. Slow-changing problems like product categorization may be updated monthly or yearly. Recommendations and demand forecasts may be updated daily or weekly. Ads, fraud and trending content may need updates every few minutes to hours." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs><linearGradient id="g7a" x1="0" x2="1"><stop offset="0" stop-color="#E8EDFF"/><stop offset="1" stop-color="#FFE9E6"/></linearGradient></defs>
+    <rect x="40" y="60" width="760" height="34" rx="17" fill="url(#g7a)" stroke="#CDD2E6"/>
+    <g font-size="12" font-weight="700" text-anchor="middle" fill="#1B1F3B">
+      <text x="90" y="82">yearly</text><text x="270" y="82">monthly</text><text x="450" y="82">daily</text><text x="610" y="82">hourly</text><text x="745" y="82">minutes</text>
+    </g>
+    <text x="180" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#2346D6">slow-changing</text>
+    <text x="180" y="124" text-anchor="middle" font-size="11" fill="#2A2F4F">document classification,</text>
+    <text x="180" y="140" text-anchor="middle" font-size="11" fill="#2A2F4F">product categorization</text>
+    <text x="450" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#7A4BD8">medium</text>
+    <text x="450" y="124" text-anchor="middle" font-size="11" fill="#2A2F4F">recommendations,</text>
+    <text x="450" y="140" text-anchor="middle" font-size="11" fill="#2A2F4F">demand forecasting</text>
+    <text x="700" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#D63A2F">fast-changing</text>
+    <text x="700" y="124" text-anchor="middle" font-size="11" fill="#2A2F4F">ads, fraud,</text>
+    <text x="700" y="140" text-anchor="middle" font-size="11" fill="#2A2F4F">trending content</text>
+    <text x="420" y="172" text-anchor="middle" font-size="11" fill="#5A6080">placements are typical, not rules: measure how fast your own data shifts</text>
+  </svg>
+  <figcaption>The right update frequency depends on how quickly the patterns in your data change, and on how much a stale model costs you.</figcaption>
+</figure>
+
+<p>A better question than &ldquo;how often should we retrain?&rdquo; is &ldquo;how much does performance drop as the model gets older, and how fast can we safely update it?&rdquo; Article 9, on continual learning, returns to this.</p>
+
+<h3>Myth 4: &ldquo;Scale isn&rsquo;t an ML engineer&rsquo;s concern&rdquo;</h3>
+
+<p>Some newcomers assume scaling is the infrastructure team&rsquo;s job, and the ML work ends when the notebook looks good. But most engineers work at companies big enough for scale to matter: in Stack Overflow&rsquo;s 2019 developer survey, about 53% of respondents worked at companies with 100 or more employees.<details class="note"><summary>4</summary><span class="note-body">Stack Overflow Developer Survey 2019, company size question (71,791 responses): 100&ndash;499 employees 17.9%, 500&ndash;999 6.4%, 1,000&ndash;4,999 10.5%, 5,000&ndash;9,999 4.2%, 10,000+ 14.1%, totaling 53.1%. The survey covered developers in general, not only ML engineers.</span></details> A model that takes three seconds per prediction is fine in an evaluation script and unusable in an app expecting answers in under 100 milliseconds at thousands of requests per second. Scale shapes model choices from the start, which is why Article 6&rsquo;s trade-offs include latency and cost.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Batch prediction vs. online prediction</h2>
+
+<p>One of the biggest deployment decisions is <em>when</em> predictions are computed: as each request arrives, or ahead of time in bulk.</p>
+
+<ul>
+  <li><strong>Online prediction</strong> computes a prediction when a request arrives and returns it right away. Also called on-demand or real-time prediction.</li>
+  <li><strong>Batch prediction</strong> computes predictions ahead of time, on a schedule, for a known set of inputs, and stores them (in a database or cache) for fast lookup later.</li>
+</ul>
+
+<p>You&rsquo;ll also see these called &ldquo;synchronous&rdquo; and &ldquo;asynchronous&rdquo; prediction. Those terms can confuse, because an online service can process requests in small batches internally, and a batch job can be triggered by an event. What matters is the question: <em>is the prediction computed after the request arrives, or before?</em></p>
+
+<figure>
+  <svg viewBox="0 0 840 340" role="img" aria-label="Three serving patterns. Batch prediction: a scheduled job uses batch features to compute predictions into a store, and the app looks them up. Online prediction with batch features: the request triggers the model, which uses precomputed features such as embeddings from a feature store. Online prediction with batch and streaming features: the model also uses fresh features computed from recent events, such as clicks in the last few minutes." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs><marker id="m7a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker></defs>
+    <g font-size="12" font-weight="700">
+      <text x="20" y="24" fill="#B57800">1. Batch prediction</text>
+      <text x="20" y="134" fill="#2346D6">2. Online prediction, batch features only</text>
+      <text x="20" y="244" fill="#D63A2F">3. Online prediction, batch + streaming features</text>
+    </g>
+    <g font-size="11" font-weight="700" text-anchor="middle">
+      <rect x="20" y="36" width="140" height="44" rx="10" fill="#FFF4D6" stroke="#FFD978"/><text x="90" y="56" fill="#1B1F3B">nightly job</text><text x="90" y="71" font-weight="400" fill="#5A6080">batch features</text>
+      <rect x="210" y="36" width="120" height="44" rx="10" fill="#B57800"/><text x="270" y="63" fill="#fff">model</text>
+      <rect x="380" y="36" width="160" height="44" rx="10" fill="#F4F5FB" stroke="#CDD2E6"/><text x="460" y="56" fill="#1B1F3B">prediction store</text><text x="460" y="71" font-weight="400" fill="#5A6080">all users, precomputed</text>
+      <rect x="640" y="36" width="180" height="44" rx="10" fill="#1B1F3B"/><text x="730" y="63" fill="#fff">app request: lookup</text>
+
+      <rect x="20" y="146" width="140" height="44" rx="10" fill="#F4F5FB" stroke="#CDD2E6"/><text x="90" y="166" fill="#1B1F3B">feature store</text><text x="90" y="181" font-weight="400" fill="#5A6080">e.g. user embeddings</text>
+      <rect x="380" y="146" width="160" height="44" rx="10" fill="#2346D6"/><text x="460" y="173" fill="#fff">model</text>
+      <rect x="640" y="146" width="180" height="44" rx="10" fill="#1B1F3B"/><text x="730" y="173" fill="#fff">app request</text>
+
+      <rect x="20" y="256" width="140" height="44" rx="10" fill="#F4F5FB" stroke="#CDD2E6"/><text x="90" y="276" fill="#1B1F3B">feature store</text><text x="90" y="291" font-weight="400" fill="#5A6080">batch features</text>
+      <rect x="200" y="256" width="150" height="44" rx="10" fill="#FFE9E6" stroke="#FFB4AA"/><text x="275" y="276" fill="#1B1F3B">stream processor</text><text x="275" y="291" font-weight="400" fill="#5A6080">clicks in last 5 min</text>
+      <rect x="380" y="256" width="160" height="44" rx="10" fill="#D63A2F"/><text x="460" y="283" fill="#fff">model</text>
+      <rect x="640" y="256" width="180" height="44" rx="10" fill="#1B1F3B"/><text x="730" y="283" fill="#fff">app request</text>
+    </g>
+    <g stroke="#5A6080" stroke-width="1.5">
+      <line x1="160" y1="58" x2="208" y2="58" marker-end="url(#m7a)"/><line x1="330" y1="58" x2="378" y2="58" marker-end="url(#m7a)"/><line x1="638" y1="58" x2="542" y2="58" marker-end="url(#m7a)"/>
+      <line x1="160" y1="168" x2="378" y2="168" marker-end="url(#m7a)"/><line x1="638" y1="160" x2="542" y2="160" marker-end="url(#m7a)"/><line x1="542" y1="176" x2="638" y2="176" marker-end="url(#m7a)"/>
+      <path d="M160,292 C250,326 320,326 378,294" fill="none" marker-end="url(#m7a)"/><line x1="350" y1="282" x2="378" y2="282" marker-end="url(#m7a)"/>
+      <line x1="638" y1="270" x2="542" y2="270" marker-end="url(#m7a)"/><line x1="542" y1="286" x2="638" y2="286" marker-end="url(#m7a)"/>
+    </g>
+    <text x="590" y="102" text-anchor="middle" font-size="11" fill="#5A6080">no model runs at request time</text>
+    <text x="590" y="212" text-anchor="middle" font-size="11" fill="#5A6080">model runs per request</text>
+    <text x="590" y="326" text-anchor="middle" font-size="11" fill="#5A6080">freshest, and hardest to build</text>
+  </svg>
+  <figcaption>Three common patterns, from simplest to freshest. Many companies move down this list over time as their needs grow.</figcaption>
+</figure>
+
+<h3>Batch prediction: cheap at scale, but stale and wasteful</h3>
+
+<p>Batch prediction shines when the set of inputs is known ahead of time and a little staleness is fine. A movie platform can compute recommendations for every user overnight; when someone opens the app, the system just looks up their list. No model runs at request time, so there&rsquo;s no inference latency to worry about, and the heavy work runs on batch infrastructure like Spark (Article 3).</p>
+
+<p>Batch is also efficient per prediction, because models process big arrays far faster than single rows. But it has two costs: predictions go stale, and many are never used. Here&rsquo;s a quick comparison on one machine:</p>
+
+<pre><code>import time
+import numpy as np
+from sklearn.ensemble import HistGradientBoostingClassifier
+
+rng = np.random.default_rng(0)
+X_train = rng.normal(size=(20_000, 20))
+y_train = (X_train[:, :3].sum(axis=1) + rng.normal(0, 1, 20_000)) &gt; 0
+model = HistGradientBoostingClassifier(random_state=0).fit(X_train, y_train)
+
+# Batch prediction: score all 200,000 users overnight, store results in a lookup table
+users = rng.normal(size=(200_000, 20))
+start = time.perf_counter()
+batch_scores = model.predict_proba(users)[:, 1]
+batch_seconds = time.perf_counter() - start
+lookup = dict(enumerate(batch_scores))
+
+# Online prediction: score one user at a time, as requests arrive
+def timed(fn, n=2_000):
+    times = []
+    for i in range(n):
+        t = time.perf_counter()
+        fn(i)
+        times.append((time.perf_counter() - t) * 1000)
+    return np.percentile(times, [50, 99])
+
+online = timed(lambda i: model.predict_proba(users[i:i + 1]))
+cached = timed(lambda i: lookup[i])
+
+print(f"batch job: 200,000 users scored in {batch_seconds:.2f} s "
+      f"({batch_seconds / 200_000 * 1000:.4f} ms per user)")
+print(f"online inference per request: p50 {online[0]:.3f} ms, p99 {online[1]:.3f} ms")
+print(f"lookup of precomputed score:  p50 {cached[0]:.4f} ms, p99 {cached[1]:.4f} ms")
+
+daily_active = 0.02
+print(f"if {daily_active:.0%} of users open the app each day, "
+      f"{(1 - daily_active) * 200_000:,.0f} of last night's predictions are never used")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>batch job: 200,000 users scored in 0.40 s (0.0020 ms per user)
+online inference per request: p50 0.499 ms, p99 0.894 ms
+lookup of precomputed score:  p50 0.0001 ms, p99 0.0002 ms
+if 2% of users open the app each day, 196,000 of last night's predictions are never used</code></pre>
+
+<p>Scoring in bulk cost about 0.002 ms per user, against roughly 0.5 ms for a single online request (your numbers will vary by machine, but the gap is typical). The lookup is almost free. But if only 2% of users open the app on a given day, 98% of last night&rsquo;s work was thrown away. And any user whose interests changed this afternoon still sees recommendations based on yesterday.</p>
+
+<figure>
+  <svg viewBox="0 0 840 200" role="img" aria-label="Timeline of one day. At 2 AM a batch job computes a user's recommendations. At noon the user searches for camping gear for the first time. At 6 PM they open the app and still see recommendations computed at 2 AM, with no camping gear. The next batch run at 2 AM the following day finally reflects the change." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <line x1="40" y1="100" x2="800" y2="100" stroke="#5A6080" stroke-width="2"/>
+    <g font-size="11" fill="#5A6080" text-anchor="middle"><text x="40" y="122">midnight</text><text x="98" y="122">2 AM</text><text x="391" y="122">noon</text><text x="566" y="122">6 PM</text><text x="800" y="122" text-anchor="end">2 AM next day</text></g>
+    <circle cx="98" cy="100" r="9" fill="#B57800"/>
+    <text x="98" y="62" text-anchor="middle" font-size="12" font-weight="700" fill="#B57800">batch job runs</text>
+    <text x="98" y="78" text-anchor="middle" font-size="11" fill="#2A2F4F">recommendations saved</text>
+    <circle cx="391" cy="100" r="9" fill="#7A4BD8"/>
+    <text x="391" y="62" text-anchor="middle" font-size="12" font-weight="700" fill="#7A4BD8">user searches camping gear</text>
+    <text x="391" y="78" text-anchor="middle" font-size="11" fill="#2A2F4F">for the first time</text>
+    <circle cx="566" cy="100" r="9" fill="#D63A2F"/>
+    <text x="566" y="150" text-anchor="middle" font-size="12" font-weight="700" fill="#D63A2F">opens app: still sees</text>
+    <text x="566" y="166" text-anchor="middle" font-size="12" font-weight="700" fill="#D63A2F">2 AM recommendations</text>
+    <circle cx="800" cy="100" r="9" fill="#087A57"/>
+    <text x="808" y="62" text-anchor="end" font-size="12" font-weight="700" fill="#087A57">next run catches up</text>
+    <rect x="98" y="92" width="702" height="16" fill="#FFC53D" opacity="0.18"/>
+    <text x="420" y="190" text-anchor="middle" font-size="11" fill="#5A6080">shaded: the window during which every prediction reflects 2 AM&rsquo;s view of the user</text>
+  </svg>
+  <figcaption>Batch predictions are only as fresh as the last run. That&rsquo;s fine for slow-changing tastes and a problem for anything that reacts to what a user just did.</figcaption>
+</figure>
+
+<p>Batch also can&rsquo;t help when the input doesn&rsquo;t exist in advance. You can&rsquo;t precompute whether a card payment is fraudulent before it happens, or translate a sentence before someone types it. Precomputing every possible search query isn&rsquo;t feasible either. A useful way to think about it: <strong>batch prediction is often a workaround for when online prediction isn&rsquo;t fast or cheap enough.</strong> As hardware and serving tools improve, more systems move toward online prediction.</p>
+
+<h3>Online prediction: fresh, but demanding</h3>
+
+<p>Online prediction uses the latest information and works for inputs nobody could predict. A fraud model scores each card payment as it happens, usually within a tight latency budget, because the checkout is waiting on the answer. The cost is engineering: the service needs consistently low latency, must stay up (if it goes down, the product breaks), and must handle sudden traffic spikes.</p>
+
+<p>To get the full benefit, online prediction usually needs two things beyond a fast model. First, <strong>streaming features</strong> computed from recent events, like &ldquo;transactions on this card in the last 10 minutes,&rdquo; because predicting in real time on day-old features wastes much of the advantage. Second, <strong>a fast enough model</strong>, which is where compression (later in this article) comes in.</p>
+
+<p>Many real systems mix both. An online store might precompute a broad &ldquo;you might also like&rdquo; list in a nightly batch job, then re-rank it online using what the shopper clicked in the last few minutes. Batch handles the bulk cheaply; online handles freshness where it matters.</p>
+
+<h3>Unifying batch and streaming pipelines</h3>
+
+<p>A serious and common problem appears when a company computes features in two separate places: a <em>batch</em> pipeline (often in Spark) that builds training data from historical records, and a <em>streaming</em> pipeline (often a different tool, sometimes a different language) that computes the same features live for serving. If the two implement the &ldquo;same&rdquo; feature even slightly differently, the model trains on one version of reality and serves on another. This is the training-serving skew from Article 3.</p>
+
+<p>Here&rsquo;s how easily it happens. Both teams were asked to build &ldquo;the card&rsquo;s recent transaction count.&rdquo; One team counted transactions on the current calendar day; the other used a rolling 24-hour window:</p>
+
+<pre><code>import pandas as pd
+
+# One card's transactions
+tx = pd.DataFrame({"time": pd.to_datetime([
+    "2026-03-09 18:10", "2026-03-09 21:45", "2026-03-09 23:30",
+    "2026-03-10 00:20", "2026-03-10 01:05"])})
+now = pd.Timestamp("2026-03-10 01:10")         # a new transaction arrives; the model needs a feature value
+
+# Batch pipeline (used to build training data): "transactions per day", grouped by calendar date
+batch_value = (tx.time.dt.date == now.date()).sum()
+
+# Streaming pipeline (used at serving time): "transactions in the last 24 hours", a rolling window
+stream_value = (tx.time &gt; now - pd.Timedelta(hours=24)).sum()
+
+print("feature 'recent transaction count' for the same card at the same moment:")
+print(f"  batch pipeline (calendar day):     {batch_value}")
+print(f"  streaming pipeline (rolling 24 h): {stream_value}")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>feature 'recent transaction count' for the same card at the same moment:
+  batch pipeline (calendar day):     2
+  streaming pipeline (rolling 24 h): 5</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 230" role="img" aria-label="Five transactions on one card between 6:10 PM on March 9 and 1:05 AM on March 10. At 1:10 AM the batch pipeline counts only transactions since midnight, giving 2. The streaming pipeline counts the last 24 hours, giving 5. The model was trained on one definition and served with the other." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <line x1="60" y1="120" x2="800" y2="120" stroke="#5A6080" stroke-width="2"/>
+    <g font-size="11" fill="#5A6080" text-anchor="middle"><text x="60" y="140">Mar 9, noon</text><text x="356" y="140">6 PM</text><text x="652" y="140">midnight</text><text x="800" y="140">3 AM</text></g>
+    <line x1="652" y1="58" x2="652" y2="128" stroke="#5A6080" stroke-dasharray="4 3"/>
+    <rect x="60" y="62" width="649.4" height="22" rx="4" fill="#E3F8EF" stroke="#9FE3C7"/>
+    <text x="70" y="78" font-size="11" font-weight="700" fill="#087A57">&#8592; streaming: rolling 24 h (starts 1:10 AM Mar 9) = 5</text>
+    <rect x="652" y="88" width="57.4" height="22" rx="4" fill="#FFE9E6" stroke="#FFB4AA"/>
+    <text x="645" y="104" text-anchor="end" font-size="11" font-weight="700" fill="#D63A2F">batch: calendar day = 2</text>
+    <g fill="#2346D6"><circle cx="364.2" cy="120" r="7"/><circle cx="541" cy="120" r="7"/><circle cx="627.3" cy="120" r="7"/><circle cx="668.4" cy="120" r="7"/><circle cx="705.3" cy="120" r="7"/></g>
+    <line x1="709.4" y1="36" x2="709.4" y2="128" stroke="#7A4BD8" stroke-width="2"/>
+    <text x="703" y="40" text-anchor="end" font-size="12" font-weight="700" fill="#7A4BD8">1:10 AM: new payment</text>
+    <text x="364" y="170" text-anchor="middle" font-size="11" fill="#2A2F4F">6:10 PM</text><text x="541" y="170" text-anchor="middle" font-size="11" fill="#2A2F4F">9:45 PM</text><text x="627" y="170" text-anchor="middle" font-size="11" fill="#2A2F4F">11:30 PM</text><text x="668" y="186" text-anchor="middle" font-size="11" fill="#2A2F4F">12:20 AM</text><text x="712" y="170" text-anchor="middle" font-size="11" fill="#2A2F4F">1:05 AM</text>
+    <text x="420" y="218" text-anchor="middle" font-size="12" fill="#5A6080">Same card, same moment, same feature name: two different numbers.</text>
+  </svg>
+  <figcaption>Just after midnight, the two definitions diverge sharply. A model trained on one and served with the other sees inputs it never learned from. Values from the code above.</figcaption>
+</figure>
+
+<p>Writing a precise specification helps, but the stronger fix is to compute features with the <em>same code</em> for both. Stream processing engines like Apache Flink can do this, because they treat a historical dataset as a stream that happens to have an end (a &ldquo;bounded stream&rdquo;). The same feature logic then runs over last year&rsquo;s data to build training sets and over live events to serve predictions. Feature stores (Article 3) are often built on this idea.</p>
+
+<figure>
+  <svg viewBox="0 0 840 240" role="img" aria-label="Left: two separate pipelines, a batch pipeline in Spark for training and a streaming pipeline in another tool for serving, with two copies of feature code that can drift apart. Right: one feature definition run by one engine over both historical data for training and live events for serving." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs><marker id="m7b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker></defs>
+    <text x="205" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#D63A2F">&#10007; Two pipelines</text>
+    <g font-size="11" font-weight="700" text-anchor="middle">
+      <rect x="20" y="40" width="110" height="40" rx="8" fill="#F4F5FB" stroke="#CDD2E6"/><text x="75" y="64" fill="#1B1F3B">historical data</text>
+      <rect x="150" y="40" width="120" height="40" rx="8" fill="#FFE9E6" stroke="#FFB4AA"/><text x="210" y="58" fill="#D63A2F">feature code A</text><text x="210" y="72" font-weight="400" fill="#5A6080">(Spark, Python)</text>
+      <rect x="290" y="40" width="100" height="40" rx="8" fill="#E8EDFF" stroke="#B9C7FF"/><text x="340" y="64" fill="#2346D6">training</text>
+      <rect x="20" y="140" width="110" height="40" rx="8" fill="#F4F5FB" stroke="#CDD2E6"/><text x="75" y="164" fill="#1B1F3B">live events</text>
+      <rect x="150" y="140" width="120" height="40" rx="8" fill="#FFE9E6" stroke="#FFB4AA"/><text x="210" y="158" fill="#D63A2F">feature code B</text><text x="210" y="172" font-weight="400" fill="#5A6080">(stream tool, Java)</text>
+      <rect x="290" y="140" width="100" height="40" rx="8" fill="#E8EDFF" stroke="#B9C7FF"/><text x="340" y="164" fill="#2346D6">serving</text>
+    </g>
+    <g stroke="#5A6080" stroke-width="1.4"><line x1="130" y1="60" x2="148" y2="60" marker-end="url(#m7b)"/><line x1="270" y1="60" x2="288" y2="60" marker-end="url(#m7b)"/><line x1="130" y1="160" x2="148" y2="160" marker-end="url(#m7b)"/><line x1="270" y1="160" x2="288" y2="160" marker-end="url(#m7b)"/></g>
+    <text x="210" y="112" text-anchor="middle" font-size="12" font-weight="700" fill="#D63A2F">A &#8800; B ?</text>
+    <text x="205" y="212" text-anchor="middle" font-size="11" fill="#5A6080">two teams, two codebases, skew waiting to happen</text>
+
+    <line x1="420" y1="15" x2="420" y2="225" stroke="#E2E5F1"/>
+
+    <text x="630" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#087A57">&#10003; One definition</text>
+    <g font-size="11" font-weight="700" text-anchor="middle">
+      <rect x="440" y="40" width="110" height="40" rx="8" fill="#F4F5FB" stroke="#CDD2E6"/><text x="495" y="64" fill="#1B1F3B">historical data</text>
+      <rect x="440" y="140" width="110" height="40" rx="8" fill="#F4F5FB" stroke="#CDD2E6"/><text x="495" y="164" fill="#1B1F3B">live events</text>
+      <rect x="580" y="80" width="120" height="60" rx="10" fill="#087A57"/><text x="640" y="106" fill="#fff">one feature</text><text x="640" y="122" fill="#fff">definition</text>
+      <rect x="725" y="40" width="100" height="40" rx="8" fill="#E8EDFF" stroke="#B9C7FF"/><text x="775" y="64" fill="#2346D6">training</text>
+      <rect x="725" y="140" width="100" height="40" rx="8" fill="#E8EDFF" stroke="#B9C7FF"/><text x="775" y="164" fill="#2346D6">serving</text>
+    </g>
+    <g stroke="#5A6080" stroke-width="1.4"><line x1="550" y1="60" x2="578" y2="96" marker-end="url(#m7b)"/><line x1="550" y1="160" x2="578" y2="124" marker-end="url(#m7b)"/><line x1="700" y1="96" x2="723" y2="62" marker-end="url(#m7b)"/><line x1="700" y1="124" x2="723" y2="158" marker-end="url(#m7b)"/></g>
+    <text x="630" y="212" text-anchor="middle" font-size="11" fill="#5A6080">e.g. Apache Flink, or a feature store</text>
+  </svg>
+  <figcaption>When training and serving share one feature definition, skew from mismatched implementations is ruled out by construction.</figcaption>
+</figure>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Model compression: making models small and fast enough</h2>
+
+<p>Sometimes a model that performs well offline is simply too slow or too large to ship, especially for online prediction with a strict latency budget, or for phones and small devices. Model compression shrinks a model and usually speeds it up, often at a small cost in accuracy. There are four main approaches.</p>
+
+<p>To try each one for real, we&rsquo;ll use one small neural network trained on scikit-learn&rsquo;s handwritten digits dataset (8&times;8 pixel images). It&rsquo;s a toy: real models and datasets are much bigger, and results will differ in magnitude. But the mechanics are the same. This setup code runs first; each later snippet reuses its <code>model</code>, <code>train</code>, <code>accuracy</code>, and <code>size_kb</code>:</p>
+
+<pre><code>import io
+import numpy as np
+import torch
+from torch import nn
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+
+torch.manual_seed(0)
+X, y = load_digits(return_X_y=True)                      # 8x8 images of handwritten digits
+X = torch.tensor(X / 16.0, dtype=torch.float32)
+y = torch.tensor(y)
+X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)
+
+def train(model, epochs=300):
+    optimizer = torch.optim.Adam(model.parameters(), lr=1e-3)
+    for _ in range(epochs):
+        optimizer.zero_grad()
+        nn.functional.cross_entropy(model(X_train), y_train).backward()
+        optimizer.step()
+    return model
+
+def accuracy(model):
+    with torch.no_grad():
+        return (model(X_test).argmax(dim=1) == y_test).float().mean().item()
+
+def size_kb(model):
+    buffer = io.BytesIO()
+    torch.save(model.state_dict(), buffer)                # size of the saved model file
+    return buffer.getbuffer().nbytes / 1024
+
+model = train(nn.Sequential(nn.Linear(64, 512), nn.ReLU(),
+                            nn.Linear(512, 512), nn.ReLU(),
+                            nn.Linear(512, 10)))
+n_params = sum(p.numel() for p in model.parameters())
+print(f"original model: {n_params:,} parameters, {size_kb(model):.0f} KB, accuracy {accuracy(model):.1%}")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>original model: 301,066 parameters, 1179 KB, accuracy 97.2%</code></pre>
+
+<h3>1. Low-rank factorization</h3>
+
+<p>A layer in a neural network is mostly one big table of numbers (a weight matrix). Our middle layer is a 512&times;512 matrix: 262,144 weights plus 512 biases. Low-rank factorization replaces it with two thin matrices, 512&times;<em>k</em> and <em>k</em>&times;512, whose product approximates the original. If <em>k</em> is small, that&rsquo;s far fewer numbers.</p>
+
+<p>It works because learned weight matrices usually contain much less independent information than their size suggests. A standard tool called <em>singular value decomposition</em> (SVD) finds the best approximation for any chosen <em>k</em>:</p>
+
+<pre><code># Low-rank factorization of the big 512x512 middle layer (262,656 parameters)
+W = model[2].weight.data                         # shape (512, 512)
+b = model[2].bias.data
+U, S, Vt = torch.linalg.svd(W)
+
+for rank in [8, 16, 32, 64]:
+    first = nn.Linear(512, rank, bias=False)
+    second = nn.Linear(rank, 512)
+    first.weight.data = Vt[:rank] * S[:rank, None]   # (rank, 512)
+    second.weight.data = U[:, :rank]                 # (512, rank)
+    second.bias.data = b
+    compact = nn.Sequential(model[0], model[1], first, second, model[3], model[4])
+    layer_params = 512 * rank + rank * 512 + 512
+    print(f"rank {rank:&gt;2}: middle layer {layer_params:&gt;7,} params ({layer_params / 262_656:.0%}), "
+          f"accuracy {accuracy(compact):.1%}")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>rank  8: middle layer   8,704 params (3%), accuracy 95.4%
+rank 16: middle layer  16,896 params (6%), accuracy 97.4%
+rank 32: middle layer  33,280 params (13%), accuracy 97.4%
+rank 64: middle layer  66,048 params (25%), accuracy 97.0%</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 300" role="img" aria-label="Left: a 512 by 512 matrix is replaced by a tall 512 by k matrix times a wide k by 512 matrix. Right: parameters in the middle layer and accuracy for each rank. Rank 8 keeps 3 percent of parameters at 95.4 percent accuracy. Rank 16 keeps 6 percent at 97.4 percent. Rank 32 keeps 13 percent at 97.4 percent. Rank 64 keeps 25 percent at 97.0 percent. The original is 100 percent at 97.2 percent." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <rect x="20" y="50" width="120" height="120" fill="#2346D6" opacity="0.85"/>
+    <text x="80" y="115" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">512 &#215; 512</text>
+    <text x="155" y="116" font-size="20" fill="#5A6080">&#8776;</text>
+    <rect x="180" y="50" width="22" height="120" fill="#7A4BD8"/>
+    <text x="191" y="190" text-anchor="middle" font-size="11" fill="#7A4BD8">512&#215;k</text>
+    <text x="214" y="116" font-size="16" fill="#5A6080">&#215;</text>
+    <rect x="232" y="99" width="120" height="22" fill="#12B886"/>
+    <text x="292" y="140" text-anchor="middle" font-size="11" fill="#087A57">k&#215;512</text>
+    <text x="180" y="228" text-anchor="middle" font-size="12" fill="#2A2F4F">262,144 weights become</text>
+    <text x="180" y="246" text-anchor="middle" font-size="12" fill="#2A2F4F">1,024 &#215; k weights</text>
+
+    <text x="420" y="26" font-size="12" font-weight="700" fill="#5A6080">MIDDLE-LAYER PARAMETERS</text>
+    <text x="820" y="26" text-anchor="end" font-size="12" font-weight="700" fill="#5A6080">ACCURACY</text>
+    <g font-size="12" font-weight="700" fill="#1B1F3B" text-anchor="end">
+      <text x="410" y="58">rank 8</text><text x="410" y="102">rank 16</text><text x="410" y="146">rank 32</text><text x="410" y="190">rank 64</text><text x="410" y="234">original</text>
+    </g>
+    <rect x="420" y="40" width="9.9" height="26" rx="3" fill="#7A4BD8"/><text x="436" y="58" font-size="12" fill="#2A2F4F">3%</text>
+    <rect x="420" y="84" width="19.3" height="26" rx="3" fill="#7A4BD8"/><text x="446" y="102" font-size="12" fill="#2A2F4F">6%</text>
+    <rect x="420" y="128" width="38" height="26" rx="3" fill="#7A4BD8"/><text x="465" y="146" font-size="12" fill="#2A2F4F">13%</text>
+    <rect x="420" y="172" width="75.4" height="26" rx="3" fill="#7A4BD8"/><text x="502" y="190" font-size="12" fill="#2A2F4F">25%</text>
+    <rect x="420" y="216" width="300" height="26" rx="3" fill="#2346D6"/><text x="728" y="234" font-size="12" fill="#2A2F4F">100%</text>
+    <g font-size="13" font-weight="700" text-anchor="end"><text x="820" y="58" fill="#B57800">95.4%</text><text x="820" y="102" fill="#087A57">97.4%</text><text x="820" y="146" fill="#087A57">97.4%</text><text x="820" y="190" fill="#087A57">97.0%</text><text x="820" y="234" fill="#1B1F3B">97.2%</text></g>
+    <text x="620" y="282" text-anchor="middle" font-size="11" fill="#5A6080">no retraining: the factorized layer is computed directly from the trained weights</text>
+  </svg>
+  <figcaption>With rank 16, the layer keeps 6% of its parameters and loses no accuracy on this task. Below that, accuracy starts to slip. Numbers from the code above.</figcaption>
+</figure>
+
+<p>The same idea can be built into an architecture from the start. MobileNets, a family of image models designed for phones, replace standard convolutions with a cheaper two-step version called a <em>depthwise separable convolution</em>. For a 3&times;3 convolution with 256 input and 256 output channels, a standard layer has 3&times;3&times;256&times;256 = 589,824 weights; the separable version has 3&times;3&times;256 + 256&times;256 = 67,840, about 8.7 times fewer. The MobileNets paper reports 8 to 9 times less computation for this change, with only a small loss in accuracy.<details class="note"><summary>5</summary><span class="note-body">Howard, A.G. et al. (2017). &ldquo;MobileNets: Efficient Convolutional Neural Networks for Mobile Vision Applications.&rdquo; arXiv:1704.04861. The paper states that 3&times;3 depthwise separable convolutions use between 8 and 9 times less computation than standard convolutions.</span></details></p>
+
+<h3>2. Knowledge distillation</h3>
+
+<p>Train a small <strong>student</strong> model to imitate a large <strong>teacher</strong> model (or an ensemble from Article 6). The key is what the student learns from. A plain label says &ldquo;this is a 3.&rdquo; The teacher&rsquo;s probabilities say something richer, like &ldquo;90% a 3, 7% an 8, 2% a 5&rdquo;: it tells the student which wrong answers are <em>nearly</em> right. Raising a &ldquo;temperature&rdquo; setting softens those probabilities further so the small differences are easier to learn from.<details class="note"><summary>6</summary><span class="note-body">Hinton, G., Vinyals, O. and Dean, J. (2015). &ldquo;Distilling the Knowledge in a Neural Network.&rdquo; arXiv:1503.02531. The paper introduced the temperature-softened &ldquo;soft targets&rdquo; used here.</span></details></p>
+
+<figure>
+  <svg viewBox="0 0 840 250" role="img" aria-label="A large teacher model looks at an image of a handwritten 3 and outputs soft probabilities: 3 is 0.90, 8 is 0.07, 5 is 0.02, others 0.01. A small student model learns from both the hard label 3 and these soft probabilities, which show that 8 and 5 look somewhat like a 3." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs><marker id="m7c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker></defs>
+    <rect x="20" y="70" width="80" height="80" rx="8" fill="#F4F5FB" stroke="#CDD2E6"/>
+    <text x="60" y="126" text-anchor="middle" font-size="54" font-weight="700" fill="#1B1F3B">3</text>
+    <rect x="140" y="40" width="160" height="70" rx="12" fill="#2346D6"/>
+    <text x="220" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">teacher</text>
+    <text x="220" y="90" text-anchor="middle" font-size="11" fill="#C9D3FF">301,066 parameters</text>
+    <line x1="100" y1="95" x2="138" y2="80" stroke="#5A6080" stroke-width="1.5" marker-end="url(#m7c)"/>
+    <line x1="300" y1="62" x2="342" y2="54" stroke="#5A6080" stroke-width="1.5" marker-end="url(#m7c)"/>
+    <text x="350" y="30" font-size="12" font-weight="700" fill="#5A6080">soft labels</text>
+    <g font-size="12" fill="#1B1F3B">
+      <text x="350" y="56">3</text><rect x="368" y="45" width="180" height="14" rx="3" fill="#2346D6"/><text x="556" y="56">0.90</text>
+      <text x="350" y="78">8</text><rect x="368" y="67" width="14" height="14" rx="3" fill="#2346D6"/><text x="390" y="78">0.07</text>
+      <text x="350" y="100">5</text><rect x="368" y="89" width="4" height="14" rx="2" fill="#2346D6"/><text x="380" y="100">0.02</text>
+      <text x="350" y="122">others</text><rect x="398" y="111" width="2" height="14" fill="#2346D6"/><text x="406" y="122">0.01</text>
+    </g>
+    <text x="350" y="148" font-size="11" fill="#5A6080">&#8220;it&rsquo;s a 3, but it looks a bit like an 8&#8221;</text>
+    <rect x="620" y="140" width="190" height="70" rx="12" fill="#12B886"/>
+    <text x="715" y="170" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">student</text>
+    <text x="715" y="190" text-anchor="middle" font-size="11" fill="#E3F8EF">610 parameters</text>
+    <path d="M590,80 C640,80 700,100 710,138" fill="none" stroke="#5A6080" stroke-width="1.5" marker-end="url(#m7c)"/>
+    <rect x="160" y="170" width="120" height="40" rx="8" fill="#FFF4D6" stroke="#FFD978"/>
+    <text x="220" y="195" text-anchor="middle" font-size="12" font-weight="700" fill="#8A5A00">hard label: 3</text>
+    <line x1="280" y1="190" x2="618" y2="178" stroke="#5A6080" stroke-width="1.5" marker-end="url(#m7c)"/>
+    <text x="450" y="230" text-anchor="middle" font-size="11" fill="#5A6080">the student learns from both signals</text>
+  </svg>
+  <figcaption>Soft labels carry information a hard label throws away: which classes the teacher finds similar. Probabilities shown are illustrative.</figcaption>
+</figure>
+
+<p>Here&rsquo;s a student with just 610 parameters (about 500 times smaller than our teacher), trained once on labels alone and once with distillation, each over five random seeds:</p>
+
+<pre><code># Knowledge distillation: a tiny student learns from the big model's soft probabilities
+def make_student():
+    return nn.Sequential(nn.Linear(64, 8), nn.ReLU(), nn.Linear(8, 10))   # 610 parameters
+
+T = 4.0                                                    # temperature softens the teacher's outputs
+with torch.no_grad():
+    soft_targets = torch.softmax(model(X_train) / T, dim=1)
+
+def train_student(student, distill, epochs=1_000):
+    optimizer = torch.optim.Adam(student.parameters(), lr=1e-2)
+    for _ in range(epochs):
+        optimizer.zero_grad()
+        logits = student(X_train)
+        loss = nn.functional.cross_entropy(logits, y_train)
+        if distill:
+            soft_loss = nn.functional.kl_div(torch.log_softmax(logits / T, dim=1), soft_targets,
+                                             reduction="batchmean") * T * T
+            loss = 0.5 * loss + 0.5 * soft_loss
+        loss.backward()
+        optimizer.step()
+    return student
+
+for distill in [False, True]:
+    scores = []
+    for seed in range(5):
+        torch.manual_seed(seed)
+        scores.append(accuracy(train_student(make_student(), distill)))
+    label = "with distillation" if distill else "labels only      "
+    print(f"student {label}: " + " ".join(f"{s:.1%}" for s in scores) + f"   mean {np.mean(scores):.1%}")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>student labels only      : 93.3% 95.7% 93.0% 94.3% 95.4%   mean 94.3%
+student with distillation: 94.8% 96.9% 93.9% 95.4% 96.7%   mean 95.5%</code></pre>
+
+<p>With distillation, the student did better on every one of the five seeds, by 1.2 points on average. It doesn&rsquo;t reach the teacher&rsquo;s 97.2%, because a model that small has limits, but it gets more out of its size. The best-known real example is DistilBERT, a distilled version of the BERT language model that is 40% smaller and 60% faster while keeping about 97% of BERT&rsquo;s language-understanding performance on the GLUE benchmark.<details class="note"><summary>7</summary><span class="note-body">Sanh, V., Debut, L., Chaumond, J. and Wolf, T. (2019). &ldquo;DistilBERT, a distilled version of BERT: smaller, faster, cheaper and lighter.&rdquo; arXiv:1910.01108.</span></details> The catch with distillation is that you need a good teacher first, so it adds a training step rather than replacing one.</p>
+
+<h3>3. Pruning</h3>
+
+<p>Trained networks have many weights that contribute very little. Pruning removes them. The simplest form, <em>magnitude pruning</em>, sets the weights closest to zero to exactly zero, then usually fine-tunes briefly so the remaining weights can compensate. (A more aggressive form removes whole neurons, channels, or layers, which changes the architecture itself.)</p>
+
+<pre><code>import copy
+from torch.nn.utils import prune
+
+# Magnitude pruning: zero out the smallest weights across all three layers,
+# then fine-tune briefly (the zeroed weights stay at zero thanks to the pruning masks)
+for amount in [0.5, 0.8, 0.9, 0.95]:
+    pruned = copy.deepcopy(model)
+    layers = [(pruned[i], "weight") for i in (0, 2, 4)]
+    prune.global_unstructured(layers, pruning_method=prune.L1Unstructured, amount=amount)
+    before = accuracy(pruned)
+    train(pruned, epochs=100)
+    for layer, name in layers:
+        prune.remove(layer, name)                  # make the zeros permanent
+    print(f"{amount:.0%} zeroed: accuracy {before:.1%} right after pruning, "
+          f"{accuracy(pruned):.1%} after fine-tuning, file size {size_kb(pruned):.0f} KB")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>50% zeroed: accuracy 97.4% right after pruning, 97.0% after fine-tuning, file size 1179 KB
+80% zeroed: accuracy 91.3% right after pruning, 97.4% after fine-tuning, file size 1179 KB
+90% zeroed: accuracy 43.3% right after pruning, 97.0% after fine-tuning, file size 1179 KB
+95% zeroed: accuracy 10.7% right after pruning, 52.0% after fine-tuning, file size 1179 KB</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 290" role="img" aria-label="Grouped bars of accuracy after pruning. At 50 percent zeroed: 97.4 percent right after pruning, 97.0 after fine-tuning. At 80 percent: 91.3 then 97.4. At 90 percent: 43.3 then 97.0. At 95 percent: 10.7 then 52.0." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <rect x="650" y="52" width="14" height="14" rx="3" fill="#FF5A4E"/><text x="670" y="64" font-size="12" fill="#2A2F4F">right after pruning</text>
+    <rect x="650" y="74" width="14" height="14" rx="3" fill="#12B886"/><text x="670" y="86" font-size="12" fill="#2A2F4F">after fine-tuning</text>
+    <g stroke="#E2E5F1"><line x1="80" y1="30" x2="800" y2="30"/><line x1="80" y1="130" x2="800" y2="130"/></g>
+    <line x1="80" y1="230" x2="800" y2="230" stroke="#5A6080"/>
+    <g font-size="11" fill="#5A6080" text-anchor="end"><text x="72" y="234">0%</text><text x="72" y="134">50%</text><text x="72" y="34">100%</text></g>
+    <rect x="120" y="35.2" width="60" height="194.8" rx="4" fill="#FF5A4E"/><rect x="186" y="36" width="60" height="194" rx="4" fill="#12B886"/>
+    <rect x="300" y="47.4" width="60" height="182.6" rx="4" fill="#FF5A4E"/><rect x="366" y="35.2" width="60" height="194.8" rx="4" fill="#12B886"/>
+    <rect x="480" y="143.4" width="60" height="86.6" rx="4" fill="#FF5A4E"/><rect x="546" y="36" width="60" height="194" rx="4" fill="#12B886"/>
+    <rect x="660" y="208.6" width="60" height="21.4" rx="4" fill="#FF5A4E"/><rect x="726" y="126" width="60" height="104" rx="4" fill="#12B886"/>
+    <g font-size="11" font-weight="700" text-anchor="middle">
+      <text x="150" y="30" fill="#D63A2F">97.4</text><text x="216" y="30" fill="#087A57">97.0</text>
+      <text x="330" y="42" fill="#D63A2F">91.3</text><text x="396" y="30" fill="#087A57">97.4</text>
+      <text x="510" y="138" fill="#D63A2F">43.3</text><text x="576" y="30" fill="#087A57">97.0</text>
+      <text x="690" y="203" fill="#D63A2F">10.7</text><text x="756" y="120" fill="#087A57">52.0</text>
+    </g>
+    <g font-size="13" font-weight="700" text-anchor="middle" fill="#1B1F3B"><text x="183" y="252">50% zeroed</text><text x="363" y="252">80% zeroed</text><text x="543" y="252">90% zeroed</text><text x="723" y="252">95% zeroed</text></g>
+    <text x="440" y="280" text-anchor="middle" font-size="12" fill="#5A6080">fine-tuning recovers accuracy up to about 90% sparsity on this model; beyond that it breaks</text>
+  </svg>
+  <figcaption>Pruning without fine-tuning falls apart quickly. A short fine-tune lets the surviving weights take over the work. Numbers from the code above.</figcaption>
+</figure>
+
+<p>Two results deserve attention. First, fine-tuning matters enormously: at 90% sparsity, accuracy is 43.3% right after pruning and 97.0% after a short fine-tune. Research on the &ldquo;lottery ticket hypothesis&rdquo; suggests why: large networks contain much smaller subnetworks that can do nearly as well on their own.<details class="note"><summary>8</summary><span class="note-body">Frankle, J. and Carbin, M. (2019). &ldquo;The Lottery Ticket Hypothesis: Finding Sparse, Trainable Neural Networks.&rdquo; ICLR 2019.</span></details></p>
+
+<p>Second, look at the file size: 1,179 KB every time. Zeros are still stored as 32-bit numbers in an ordinary dense matrix. Pruning only saves memory or time if you also store the weights in a <em>sparse</em> format, or run them on software and hardware that skip zeros. Otherwise you&rsquo;ve made the model sparser but not smaller or faster. And as Article 6 warned, check pruned models slice by slice, because pruning can hurt rare cases while overall accuracy barely moves.</p>
+
+<h3>4. Quantization</h3>
+
+<p>Quantization stores numbers with fewer bits. Model weights are normally 32-bit floating-point numbers (float32). Switching to 16-bit floats halves the memory; switching to 8-bit integers (int8) cuts it to a quarter. With int8, each layer&rsquo;s weights are mapped onto just 255 evenly spaced levels, with one &ldquo;scale&rdquo; number per layer to convert back.</p>
+
+<figure>
+  <svg viewBox="0 0 840 200" role="img" aria-label="A number line of float weights between minus 0.255 and plus 0.255. Each weight is snapped to the nearest of 255 evenly spaced integer levels, from minus 127 to plus 127. A weight of 0.0731 becomes integer 36, which converts back to 0.0724, an error of 0.0007." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <text x="20" y="30" font-size="12" font-weight="700" fill="#2346D6">float32 weight</text>
+    <line x1="140" y1="60" x2="800" y2="60" stroke="#5A6080" stroke-width="2"/>
+    <g stroke="#B9C7FF"><line x1="140" y1="52" x2="140" y2="68"/><line x1="470" y1="52" x2="470" y2="68"/><line x1="800" y1="52" x2="800" y2="68"/></g>
+    <g font-size="11" fill="#5A6080" text-anchor="middle"><text x="140" y="84">&#8722;0.255</text><text x="470" y="84">0</text><text x="800" y="84">+0.255</text></g>
+    <circle cx="564.6" cy="60" r="7" fill="#2346D6"/>
+    <text x="564.6" y="40" text-anchor="middle" font-size="12" font-weight="700" fill="#2346D6">0.0731</text>
+    <text x="20" y="130" font-size="12" font-weight="700" fill="#087A57">int8 levels</text>
+    <line x1="140" y1="140" x2="800" y2="140" stroke="#5A6080" stroke-width="2"/>
+    <g stroke="#9FE3C7">
+      <line x1="548.0" y1="134" x2="548.0" y2="146"/><line x1="550.6" y1="134" x2="550.6" y2="146"/><line x1="553.1" y1="134" x2="553.1" y2="146"/><line x1="555.7" y1="134" x2="555.7" y2="146"/><line x1="558.3" y1="134" x2="558.3" y2="146"/><line x1="560.9" y1="134" x2="560.9" y2="146"/><line x1="563.5" y1="134" x2="563.5" y2="146"/><line x1="566.1" y1="134" x2="566.1" y2="146"/><line x1="568.7" y1="134" x2="568.7" y2="146"/><line x1="571.3" y1="134" x2="571.3" y2="146"/><line x1="573.9" y1="134" x2="573.9" y2="146"/><line x1="576.5" y1="134" x2="576.5" y2="146"/><line x1="579.1" y1="134" x2="579.1" y2="146"/>
+      <line x1="140" y1="132" x2="140" y2="148"/><line x1="470" y1="132" x2="470" y2="148"/><line x1="800" y1="132" x2="800" y2="148"/>
+    </g>
+    <g font-size="11" fill="#5A6080" text-anchor="middle"><text x="140" y="164">&#8722;127</text><text x="470" y="164">0</text><text x="800" y="164">+127</text></g>
+    <circle cx="563.5" cy="140" r="7" fill="#12B886"/>
+    <line x1="564.6" y1="67" x2="563.5" y2="132" stroke="#5A6080" stroke-dasharray="3 3"/>
+    <text x="620" y="112" font-size="12" font-weight="700" fill="#087A57">stored as 36 (1 byte)</text>
+    <text x="620" y="128" font-size="11" fill="#2A2F4F">36 &#215; scale 0.00201 = 0.0724</text>
+    <text x="140" y="192" font-size="11" fill="#5A6080">ticks show levels 30 to 42 of the 255; scale = largest weight &#247; 127, one per layer</text>
+  </svg>
+  <figcaption>Each weight snaps to the nearest integer level. The rounding error is at most half a step, which neural networks usually tolerate well. Values are illustrative, using the scale from the code below.</figcaption>
+</figure>
+
+<p>Here it is done by hand, so you can see every step:</p>
+
+<pre><code>import copy
+
+# 8-bit quantization by hand: map each layer's float weights onto 255 integer levels
+quantized = copy.deepcopy(model)
+float_bytes, int8_bytes = 0, 0
+for i in (0, 2, 4):
+    w = model[i].weight.data
+    scale = w.abs().max() / 127                       # one float per layer: the size of one integer step
+    q = torch.round(w / scale).clamp(-127, 127).to(torch.int8)   # what you would store: 1 byte per weight
+    quantized[i].weight.data = q.float() * scale      # what the model computes with
+    float_bytes += w.numel() * 4
+    int8_bytes += q.numel() * 1 + 4
+    if i == 2:
+        print(f"layer {i}: one integer step = {scale.item():.5f}, "
+              f"largest rounding error {(w - quantized[i].weight.data).abs().max().item():.5f}")
+
+print(f"weights in float32: {float_bytes / 1024:.0f} KB, in int8: {int8_bytes / 1024:.0f} KB")
+print(f"accuracy: float32 {accuracy(model):.1%}, int8 {accuracy(quantized):.1%}")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>layer 2: one integer step = 0.00201, largest rounding error 0.00101
+weights in float32: 1172 KB, in int8: 293 KB
+accuracy: float32 97.2%, int8 97.4%</code></pre>
+
+<p>A quarter of the size, and no accuracy lost on this task (the tiny gain is rounding luck, not a real improvement). That&rsquo;s typical: neural networks are usually robust to small rounding errors in their weights. Speed gains depend on hardware, since many chips can multiply 8-bit integers much faster than 32-bit floats, but only when the software actually uses those integer instructions, so always measure.</p>
+
+<p>In practice you rarely hand-write this. Frameworks and runtimes do it for you, as the ONNX example later in this article shows. Quantizing a trained model is called <em>post-training quantization</em>. When it costs too much accuracy, <em>quantization-aware training</em> simulates the rounding during training so the model learns to cope with it. A related idea, <em>mixed precision</em>, trains models with a mix of 16-bit and 32-bit numbers to save memory and time.</p>
+
+<p>These techniques stack. Roblox described serving a BERT-based text classifier on CPUs at over a billion requests a day by combining distillation (DistilBERT), avoiding unnecessary padding of short inputs, and 8-bit quantization, which together gave roughly a 30 times improvement in latency and throughput, with under 1% loss in F1 from quantization.<details class="note"><summary>9</summary><span class="note-body">Roblox Engineering (May 2020), &ldquo;How We Scaled Bert To Serve 1+ Billion Daily Requests on CPUs.&rdquo; Benchmarks used 32 concurrent workers on a 36-core Intel Xeon server. Caching added further throughput in production.</span></details></p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Technique</th><th>What it does</th><th>Effort</th><th>Watch out for</th></tr></thead>
+  <tbody>
+    <tr><td>Low-rank factorization</td><td>Replaces big matrices with products of thin ones</td><td>Medium; often designed into the architecture</td><td>Too low a rank loses accuracy</td></tr>
+    <tr><td>Knowledge distillation</td><td>Trains a small student to mimic a big teacher</td><td>High; needs a teacher and a training run</td><td>Student can&rsquo;t exceed its own capacity</td></tr>
+    <tr><td>Pruning</td><td>Zeroes or removes unimportant weights</td><td>Medium; needs fine-tuning</td><td>No real savings without sparse storage or hardware support</td></tr>
+    <tr><td>Quantization</td><td>Stores numbers with fewer bits</td><td>Low; often one function call</td><td>Speedups depend on hardware; check accuracy and slices</td></tr>
+  </tbody>
+</table>
+</div>
+
+<div class="callout">
+  <p>Quantization is usually the first thing to try: it&rsquo;s cheap, widely supported, and reliably gives a 2&ndash;4&times; reduction in size. But measure everything on the actual target hardware, and rerun the Article 6 evaluation suite (baselines, slices, calibration) on the compressed model. A compressed model is a new model.</p>
+</div>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>ML on the cloud and on the edge</h2>
+
+<p>Where the model actually runs is another major decision. <strong>Cloud</strong> deployment runs the model on servers (yours or a cloud provider&rsquo;s); devices send requests over the network. <strong>Edge</strong> deployment runs the model on the user&rsquo;s device itself: a phone, a browser, a car, a smart camera, a factory sensor.</p>
+
+<figure>
+  <svg viewBox="0 0 840 290" role="img" aria-label="Cloud: the phone sends data over the network to a server, the model runs there, and the answer comes back, so latency includes the network round trip, data leaves the device, and every request costs server compute. Edge: the model runs on the phone itself, with no network trip, offline support and data staying on the device, but limited memory, compute and battery." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs><marker id="m7d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker></defs>
+    <rect x="10" y="10" width="405" height="270" rx="14" fill="#E8EDFF" stroke="#B9C7FF"/>
+    <text x="212" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#2346D6">Cloud</text>
+    <rect x="35" y="60" width="60" height="96" rx="12" fill="#1B1F3B"/><text x="65" y="112" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">phone</text>
+    <rect x="285" y="60" width="110" height="96" rx="10" fill="#2346D6"/><text x="340" y="104" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">server</text><text x="340" y="122" text-anchor="middle" font-size="11" fill="#C9D3FF">runs model</text>
+    <line x1="97" y1="88" x2="283" y2="88" stroke="#5A6080" stroke-width="1.5" marker-end="url(#m7d)"/>
+    <line x1="283" y1="128" x2="97" y2="128" stroke="#5A6080" stroke-width="1.5" marker-end="url(#m7d)"/>
+    <text x="190" y="80" text-anchor="middle" font-size="11" fill="#2A2F4F">data over network</text>
+    <text x="190" y="146" text-anchor="middle" font-size="11" fill="#2A2F4F">prediction back</text>
+    <g font-size="12">
+      <text x="35" y="186" fill="#087A57">&#10003; easy to update, plenty of compute</text>
+      <text x="35" y="208" fill="#087A57">&#10003; one hardware setup to support</text>
+      <text x="35" y="230" fill="#D63A2F">&#10007; network adds latency; needs connectivity</text>
+      <text x="35" y="252" fill="#D63A2F">&#10007; server cost grows with every request</text>
+      <text x="35" y="274" fill="#D63A2F">&#10007; user data leaves the device</text>
+    </g>
+    <rect x="425" y="10" width="405" height="270" rx="14" fill="#E3F8EF" stroke="#9FE3C7"/>
+    <text x="627" y="36" text-anchor="middle" font-size="14" font-weight="700" fill="#087A57">Edge</text>
+    <rect x="575" y="60" width="104" height="96" rx="14" fill="#1B1F3B"/><text x="627" y="100" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">phone</text>
+    <rect x="590" y="110" width="74" height="30" rx="6" fill="#12B886"/><text x="627" y="130" text-anchor="middle" font-size="11" font-weight="700" fill="#fff">model</text>
+    <g font-size="12">
+      <text x="450" y="186" fill="#087A57">&#10003; no network round trip; works offline</text>
+      <text x="450" y="208" fill="#087A57">&#10003; data can stay on the device</text>
+      <text x="450" y="230" fill="#087A57">&#10003; no server cost per prediction</text>
+      <text x="450" y="252" fill="#D63A2F">&#10007; limited memory, compute, battery</text>
+      <text x="450" y="274" fill="#D63A2F">&#10007; many device types; harder to update</text>
+    </g>
+  </svg>
+  <figcaption>Cloud is easier to build and run; edge is faster, more private, and cheaper per prediction, but the model must fit the device.</figcaption>
+</figure>
+
+<p><strong>Cloud</strong> is the default because it&rsquo;s simplest: you control the hardware, can scale up when needed, and can update the model instantly. The costs are network latency (for small models, the network round trip is often longer than the model itself), a bill that grows with every request, and privacy: sending photos, voice, health data, or location to a server creates risk, and some settings don&rsquo;t allow it at all.</p>
+
+<p><strong>Edge</strong> avoids all three. Phone keyboards that suggest the next word, cameras that detect faces, and cars that detect lanes all run models locally, because a network round trip would be too slow, connectivity can&rsquo;t be guaranteed, or the data is too sensitive to send. The cost is that the model must fit within the device&rsquo;s memory, compute, and battery, which is why compression is often a <em>requirement</em> for edge deployment rather than an optional extra. A team that knows from day one its model must run on a phone should design and test for those limits throughout development, not try to squeeze the model down the week before launch.</p>
+
+<p>Many products split the work: a small, fast model on the device handles common cases or a first pass, and a larger model in the cloud handles harder cases when a connection is available.</p>
+
+<h3>Compiling models for different hardware</h3>
+
+<p>A model written in PyTorch doesn&rsquo;t automatically run well on a phone&rsquo;s chip, a car&rsquo;s processor, or a particular GPU. Each kind of hardware has its own instructions and memory layout, and each framework has its own way of describing models. Writing a custom bridge from every framework to every chip would be impossible.</p>
+
+<figure>
+  <svg viewBox="0 0 840 260" role="img" aria-label="Left: without a shared intermediate representation, every framework needs its own path to every kind of hardware: 3 frameworks times 4 hardware targets is 12 paths. Right: frameworks export to a shared intermediate representation, and compilers turn it into optimized code for each target: 3 plus 4 is 7 paths." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <text x="205" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#D63A2F">Without a shared format: 3 &#215; 4 = 12 paths</text>
+    <g font-size="11" font-weight="700" text-anchor="middle">
+      <rect x="20" y="44" width="110" height="34" rx="8" fill="#E8EDFF" stroke="#B9C7FF"/><text x="75" y="66" fill="#2346D6">PyTorch</text>
+      <rect x="20" y="110" width="110" height="34" rx="8" fill="#E8EDFF" stroke="#B9C7FF"/><text x="75" y="132" fill="#2346D6">TensorFlow</text>
+      <rect x="20" y="176" width="110" height="34" rx="8" fill="#E8EDFF" stroke="#B9C7FF"/><text x="75" y="198" fill="#2346D6">scikit-learn</text>
+      <rect x="280" y="34" width="110" height="30" rx="8" fill="#F0EAFF" stroke="#CDB8F5"/><text x="335" y="54" fill="#7A4BD8">server CPU</text>
+      <rect x="280" y="86" width="110" height="30" rx="8" fill="#F0EAFF" stroke="#CDB8F5"/><text x="335" y="106" fill="#7A4BD8">GPU</text>
+      <rect x="280" y="138" width="110" height="30" rx="8" fill="#F0EAFF" stroke="#CDB8F5"/><text x="335" y="158" fill="#7A4BD8">phone chip</text>
+      <rect x="280" y="190" width="110" height="30" rx="8" fill="#F0EAFF" stroke="#CDB8F5"/><text x="335" y="210" fill="#7A4BD8">browser</text>
+    </g>
+    <g stroke="#FFB4AA" stroke-width="1.3">
+      <line x1="130" y1="61" x2="280" y2="49"/><line x1="130" y1="61" x2="280" y2="101"/><line x1="130" y1="61" x2="280" y2="153"/><line x1="130" y1="61" x2="280" y2="205"/>
+      <line x1="130" y1="127" x2="280" y2="49"/><line x1="130" y1="127" x2="280" y2="101"/><line x1="130" y1="127" x2="280" y2="153"/><line x1="130" y1="127" x2="280" y2="205"/>
+      <line x1="130" y1="193" x2="280" y2="49"/><line x1="130" y1="193" x2="280" y2="101"/><line x1="130" y1="193" x2="280" y2="153"/><line x1="130" y1="193" x2="280" y2="205"/>
+    </g>
+
+    <line x1="420" y1="15" x2="420" y2="245" stroke="#E2E5F1"/>
+
+    <text x="630" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#087A57">With an IR: 3 + 4 = 7 paths</text>
+    <g font-size="11" font-weight="700" text-anchor="middle">
+      <rect x="440" y="44" width="100" height="34" rx="8" fill="#E8EDFF" stroke="#B9C7FF"/><text x="490" y="66" fill="#2346D6">PyTorch</text>
+      <rect x="440" y="110" width="100" height="34" rx="8" fill="#E8EDFF" stroke="#B9C7FF"/><text x="490" y="132" fill="#2346D6">TensorFlow</text>
+      <rect x="440" y="176" width="100" height="34" rx="8" fill="#E8EDFF" stroke="#B9C7FF"/><text x="490" y="198" fill="#2346D6">scikit-learn</text>
+      <rect x="580" y="92" width="100" height="70" rx="10" fill="#087A57"/><text x="630" y="122" fill="#fff">shared IR</text><text x="630" y="140" font-weight="400" fill="#E3F8EF">e.g. ONNX</text>
+      <rect x="720" y="34" width="105" height="30" rx="8" fill="#F0EAFF" stroke="#CDB8F5"/><text x="772" y="54" fill="#7A4BD8">server CPU</text>
+      <rect x="720" y="86" width="105" height="30" rx="8" fill="#F0EAFF" stroke="#CDB8F5"/><text x="772" y="106" fill="#7A4BD8">GPU</text>
+      <rect x="720" y="138" width="105" height="30" rx="8" fill="#F0EAFF" stroke="#CDB8F5"/><text x="772" y="158" fill="#7A4BD8">phone chip</text>
+      <rect x="720" y="190" width="105" height="30" rx="8" fill="#F0EAFF" stroke="#CDB8F5"/><text x="772" y="210" fill="#7A4BD8">browser</text>
+    </g>
+    <g stroke="#9FE3C7" stroke-width="1.6">
+      <line x1="540" y1="61" x2="580" y2="110"/><line x1="540" y1="127" x2="580" y2="127"/><line x1="540" y1="193" x2="580" y2="145"/>
+      <line x1="680" y1="110" x2="720" y2="49"/><line x1="680" y1="120" x2="720" y2="101"/><line x1="680" y1="135" x2="720" y2="153"/><line x1="680" y1="145" x2="720" y2="205"/>
+    </g>
+    <text x="630" y="240" text-anchor="middle" font-size="11" fill="#5A6080">compilers (TVM, TensorRT, XLA&#8230;) lower the IR to each chip</text>
+  </svg>
+  <figcaption>An intermediate representation (IR) turns an every-framework-to-every-chip problem into two simpler ones: frameworks export to the IR, and compilers turn the IR into fast code for each target.</figcaption>
+</figure>
+
+<p>The solution borrows from ordinary programming languages. A model is first converted into an <strong>intermediate representation (IR)</strong>: a framework-neutral description of the computation as a graph of operations. A <strong>compiler</strong> then turns that IR into optimized code for a specific chip. A few names you&rsquo;ll meet:</p>
+
+<ul>
+  <li><strong>ONNX</strong> (Open Neural Network Exchange) is a widely used model format, essentially a shared IR. ONNX Runtime is an engine that runs ONNX models efficiently on many kinds of hardware.</li>
+  <li><strong>Apache TVM</strong> is an open-source deep learning compiler that can take models from many frameworks and generate optimized code for many targets.</li>
+  <li><strong>TensorRT</strong> (NVIDIA GPUs), <strong>XLA</strong> (used by TensorFlow and JAX), and <strong>MLIR</strong> (a reusable compiler toolkit) are other common pieces.</li>
+</ul>
+
+<p>Here&rsquo;s our digits model exported from PyTorch to ONNX, quantized to int8 with ONNX Runtime&rsquo;s built-in tool, and served without PyTorch at all:</p>
+
+<pre><code>import os
+import time
+import onnxruntime as ort
+from onnxruntime.quantization import QuantType, quantize_dynamic
+from onnxruntime.quantization.shape_inference import quant_pre_process
+
+# 1. Export the PyTorch model to ONNX, a framework-neutral format
+model.eval()
+torch.onnx.export(model, (X_test[:1],), "digits.onnx", input_names=["pixels"], output_names=["logits"],
+                  dynamic_shapes=({0: torch.export.Dim("batch")},), external_data=False, verbose=False)
+
+# 2. Quantize the ONNX model's weights to int8 with ONNX Runtime
+quant_pre_process("digits.onnx", "digits_prep.onnx")
+quantize_dynamic("digits_prep.onnx", "digits_int8.onnx", weight_type=QuantType.QInt8)
+
+# 3. Serve both with ONNX Runtime: no PyTorch needed at serving time
+def evaluate(path, n=2_000):
+    session = ort.InferenceSession(path)
+    logits = session.run(None, {"pixels": X_test.numpy()})[0]
+    acc = (logits.argmax(axis=1) == y_test.numpy()).mean()
+    one = X_test[:1].numpy()
+    start = time.perf_counter()
+    for _ in range(n):
+        session.run(None, {"pixels": one})
+    ms = (time.perf_counter() - start) / n * 1000
+    print(f"{path:&lt;18} {os.path.getsize(path) / 1024:5.0f} KB   accuracy {acc:.1%}   {ms:.3f} ms per request")
+
+one = X_test[:1]
+with torch.no_grad():
+    start = time.perf_counter()
+    for _ in range(2_000):
+        model(one)
+print(f"{'PyTorch (float32)':&lt;18} {size_kb(model):5.0f} KB   accuracy {accuracy(model):.1%}   "
+      f"{(time.perf_counter() - start) / 2_000 * 1000:.3f} ms per request")
+evaluate("digits.onnx")
+evaluate("digits_int8.onnx")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>PyTorch (float32)   1179 KB   accuracy 97.2%   0.045 ms per request
+digits.onnx         1182 KB   accuracy 97.2%   0.020 ms per request
+digits_int8.onnx     302 KB   accuracy 97.4%   0.018 ms per request</code></pre>
+
+<p>Same weights, same accuracy, but on this run ONNX Runtime answered single requests about twice as fast as PyTorch did, simply because it&rsquo;s a runtime built for inference rather than training. The int8 file is a quarter of the size. (Timings on a shared machine move around from run to run; the size and accuracy numbers don&rsquo;t.) For many teams, this export-then-serve pattern is the most practical first step toward faster serving.</p>
+
+<h3>How compilers make models faster</h3>
+
+<p>Compilers speed up models with optimizations at two levels. <strong>Local</strong> optimizations speed up individual operations or small groups of them:</p>
+
+<ul>
+  <li><strong>Vectorization:</strong> process many values with one instruction instead of one at a time. Modern CPUs can apply the same operation to 8, 16, or more numbers at once.</li>
+  <li><strong>Parallelization:</strong> split independent work across many cores at the same time.</li>
+  <li><strong>Loop tiling:</strong> reorder loops so they work on small blocks of data that fit in the processor&rsquo;s fast cache, instead of repeatedly fetching from slower main memory.</li>
+  <li><strong>Operator fusion:</strong> merge several operations into one, so intermediate results don&rsquo;t have to be written to memory and read back between steps.</li>
+</ul>
+
+<p>Processing a whole array at once versus one element at a time makes a dramatic difference even in Python:</p>
+
+<pre><code>import time
+import numpy as np
+
+rng = np.random.default_rng(0)
+x = rng.normal(size=1_000_000).astype(np.float32)
+w, b = np.float32(0.5), np.float32(0.1)
+
+def relu_loop(x):                      # one element at a time
+    out = np.empty_like(x)
+    for i in range(len(x)):
+        v = w * x[i] + b
+        out[i] = v if v &gt; 0 else 0.0
+    return out
+
+def relu_vectorized(x):                # whole array at once (SIMD instructions under the hood)
+    return np.maximum(w * x + b, 0)
+
+for fn in (relu_loop, relu_vectorized):
+    start = time.perf_counter()
+    result = fn(x)
+    print(f"{fn.__name__:&lt;16} {(time.perf_counter() - start) * 1000:8.1f} ms")
+print("same result:", np.allclose(relu_loop(x), relu_vectorized(x)))</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>relu_loop           444.2 ms
+relu_vectorized       5.9 ms
+same result: True</code></pre>
+
+<p>To be fair, most of that gap here comes from Python&rsquo;s overhead on each loop step, not from the CPU&rsquo;s vector instructions alone. But it shows the general principle: the same math, organized differently, can run tens or hundreds of times faster. That&rsquo;s exactly the kind of reorganization compilers do automatically, at a much lower level.</p>
+
+<figure>
+  <svg viewBox="0 0 840 230" role="img" aria-label="Without fusion, three separate operations, multiply, add and ReLU, each read the input from memory and write a full intermediate array back to memory: six memory trips. With fusion, one combined operation reads the input once and writes the result once: two memory trips." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs><marker id="m7e" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker></defs>
+    <text x="20" y="24" font-size="13" font-weight="700" fill="#D63A2F">Without fusion: 3 kernels, 6 memory trips</text>
+    <rect x="20" y="40" width="800" height="26" rx="6" fill="#F4F5FB" stroke="#CDD2E6"/>
+    <text x="420" y="58" text-anchor="middle" font-size="11" font-weight="700" fill="#5A6080">memory (slow)</text>
+    <g font-size="12" font-weight="700" text-anchor="middle" fill="#fff">
+      <rect x="120" y="96" width="120" height="34" rx="8" fill="#D63A2F"/><text x="180" y="118">multiply (w&#215;x)</text>
+      <rect x="360" y="96" width="120" height="34" rx="8" fill="#D63A2F"/><text x="420" y="118">add (+ b)</text>
+      <rect x="600" y="96" width="120" height="34" rx="8" fill="#D63A2F"/><text x="660" y="118">ReLU</text>
+    </g>
+    <g stroke="#5A6080" stroke-width="1.3">
+      <line x1="150" y1="66" x2="150" y2="94" marker-end="url(#m7e)"/><line x1="210" y1="96" x2="210" y2="68" marker-end="url(#m7e)"/>
+      <line x1="390" y1="66" x2="390" y2="94" marker-end="url(#m7e)"/><line x1="450" y1="96" x2="450" y2="68" marker-end="url(#m7e)"/>
+      <line x1="630" y1="66" x2="630" y2="94" marker-end="url(#m7e)"/><line x1="690" y1="96" x2="690" y2="68" marker-end="url(#m7e)"/>
+    </g>
+    <text x="20" y="170" font-size="13" font-weight="700" fill="#087A57">With fusion: 1 kernel, 2 memory trips</text>
+    <rect x="300" y="186" width="240" height="34" rx="8" fill="#087A57"/>
+    <text x="420" y="208" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">max(w&#215;x + b, 0) in one pass</text>
+    <text x="580" y="200" font-size="11" fill="#5A6080">reads x once, writes the result once;</text>
+    <text x="580" y="215" font-size="11" fill="#5A6080">intermediates stay in fast registers</text>
+  </svg>
+  <figcaption>Moving data in and out of memory is often slower than the arithmetic itself. Fusion cuts the trips.</figcaption>
+</figure>
+
+<p><strong>Global</strong> optimizations look at the whole computation graph: for example, merging layers, rearranging operations, or choosing the fastest of many possible implementations for each one. The search space is huge, so tools like TVM can use ML itself to search it (&ldquo;autotuning&rdquo;), trying candidate versions on the real hardware and learning which work best. Tuning can take hours or more, but it&rsquo;s done once per model and hardware target, and the speedups apply to every prediction after that.</p>
+
+<p>Most ML engineers won&rsquo;t write these optimizations by hand. But knowing they exist explains why the same model can run very differently depending on how it&rsquo;s compiled and served, which matters when you&rsquo;re choosing a serving stack or investigating why production is slower than your laptop benchmark.</p>
+
+<h3>ML in the browser</h3>
+
+<p>The browser is an increasingly popular edge target: the model runs on the user&rsquo;s device inside a web page, with no app to install and no data sent to a server. Two pieces make this possible:</p>
+
+<ul>
+  <li><strong>WebAssembly (WASM)</strong> is a compact, portable code format that browsers run at speeds approaching native code. Code written in C++ or Rust can be compiled to WASM and run in almost any modern browser, on almost any device, without separate builds for each chip.</li>
+  <li><strong>Browser ML libraries</strong> such as TensorFlow.js and ONNX Runtime Web load models into a web page and run them using WASM, or the device&rsquo;s graphics hardware through WebGL and the newer WebGPU.</li>
+</ul>
+
+<p>The trade-off is speed. WASM is fast but not as fast as fully native code: one widely cited study measured WASM running about 45% slower than native code in Firefox and 55% slower in Chrome on average across standard benchmarks.<details class="note"><summary>10</summary><span class="note-body">Jangda, A., Powers, B., Berger, E.D. and Guha, A. (2019). &ldquo;Not So Fast: Analyzing the Performance of WebAssembly vs. Native Code.&rdquo; USENIX ATC 2019. Measured with the SPEC CPU benchmark suite; browsers have improved since, so treat the exact figures as a snapshot.</span></details> For small, compressed models that&rsquo;s often an acceptable price for privacy and reach: a background-blur model in a video call, or an image filter that never uploads your photo.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Putting it together: a &ldquo;what to watch next&rdquo; system</h2>
+
+<p>Here&rsquo;s how these ideas combine for a video streaming platform:</p>
+
+<div class="stage-sequence">
+  <div class="stage-item"><div class="stage-node">1</div><div class="stage-content"><div class="stage-label">Plan for many models</div><p>The team plans from the start for several models (a candidate recommender, a trending-content model, a thumbnail picker), each with its own versioning, monitoring, and retraining schedule. They budget ongoing time for maintenance, not just launch.</p></div></div>
+  <div class="stage-item"><div class="stage-node">2</div><div class="stage-content"><div class="stage-label">Batch plus online</div><p>A nightly batch job computes a few hundred candidate titles per active user and caches them. At request time, a small online model re-ranks those candidates using what the viewer watched and skipped in the current session.</p></div></div>
+  <div class="stage-item"><div class="stage-node">3</div><div class="stage-content"><div class="stage-label">One feature definition</div><p>Session features like &ldquo;minutes watched in the last hour&rdquo; are defined once and computed by the same Flink job for both training data and live serving, so the 24-hour-versus-calendar-day mismatch can&rsquo;t happen.</p></div></div>
+  <div class="stage-item"><div class="stage-node">4</div><div class="stage-content"><div class="stage-label">Compress, then measure</div><p>The re-ranker is too slow on low-end phones. The team quantizes it to int8 first, the cheapest option, which meets the latency target. Distillation stays in reserve. They rerun the full offline evaluation, including slices for low-end devices, on the quantized model.</p></div></div>
+  <div class="stage-item"><div class="stage-node">5</div><div class="stage-content"><div class="stage-label">Choose where it runs</div><p>The heavy nightly job stays in the cloud. The compressed re-ranker is exported to ONNX and runs on the device (the mobile app, and the web player via ONNX Runtime Web), removing a network round trip and keeping in-session viewing behavior on the device.</p></div></div>
+</div>
+
+<p>Once again, very little of this is about the model&rsquo;s architecture. It&rsquo;s about when predictions are computed, keeping features consistent, how small the model must be, and where it runs.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Key takeaways</h2>
+
+<ul>
+  <li>Wrapping a model in an API is easy. Running it reliably, at scale, with safe updates and monitoring is the real work.</li>
+  <li>Real systems run many models, models decay without code changes, some need updating every few minutes, and scale is an ML concern from the start.</li>
+  <li>Batch prediction is cheap per prediction and simple to serve, but goes stale and wastes work on users who never show up. Online prediction is fresh and handles unseen inputs, but needs low latency, high availability, and usually streaming features. Many systems combine both.</li>
+  <li>Compute each feature with one shared definition for training and serving; two separate pipelines invite training-serving skew.</li>
+  <li>Compression trades a little accuracy for speed and size: low-rank factorization, distillation, pruning (only saves resources with sparse support), and quantization (usually the first thing to try). Re-evaluate compressed models fully.</li>
+  <li>Cloud deployment is simpler; edge deployment is faster, more private, and cheaper per prediction, but the model must fit the device. Intermediate representations like ONNX and compilers like TVM bridge frameworks and hardware, and WASM brings models to the browser.</li>
+</ul>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<p><strong>Next:</strong> Article 8 covers what happens after deployment: why ML systems fail in production, the different kinds of data distribution shift, how to detect them, and the monitoring that catches problems before your users or stakeholders do.</p>
+
+<div class="end-mark" aria-hidden="true"><span></span></div>
+
+<div class="sources">
+  <div class="sources-label">Sources</div>
+  <ol>
+    <li>Bernardi, L., Mavridis, T. and Estevez, P. (2019). &ldquo;150 Successful Machine Learning Models: 6 Lessons Learned at Booking.com.&rdquo; KDD 2019.</li>
+    <li>Uber Engineering, &ldquo;Scaling Machine Learning at Uber with Michelangelo.&rdquo;</li>
+    <li>Ververica, Weibo case study (Apache Flink for real-time machine learning).</li>
+    <li>Stack Overflow Developer Survey 2019, company size results.</li>
+    <li>Howard, A.G. et al. (2017). &ldquo;MobileNets: Efficient Convolutional Neural Networks for Mobile Vision Applications.&rdquo; arXiv:1704.04861.</li>
+    <li>Hinton, G., Vinyals, O. and Dean, J. (2015). &ldquo;Distilling the Knowledge in a Neural Network.&rdquo; arXiv:1503.02531.</li>
+    <li>Sanh, V. et al. (2019). &ldquo;DistilBERT, a distilled version of BERT.&rdquo; arXiv:1910.01108.</li>
+    <li>Frankle, J. and Carbin, M. (2019). &ldquo;The Lottery Ticket Hypothesis.&rdquo; ICLR 2019.</li>
+    <li>Roblox Engineering (2020). &ldquo;How We Scaled Bert To Serve 1+ Billion Daily Requests on CPUs.&rdquo;</li>
+    <li>Jangda, A. et al. (2019). &ldquo;Not So Fast: Analyzing the Performance of WebAssembly vs. Native Code.&rdquo; USENIX ATC 2019.</li>
+    <li>Huyen, C. (2022). <em>Designing Machine Learning Systems</em>, Chapter 7. O&rsquo;Reilly Media.</li>
+  </ol>
+</div>
+
+<div class="post-footer">
+  <p>Machine Learning Systems, Article 7 of 11. Based on <em>Designing Machine Learning Systems</em> by Chip Huyen (O&rsquo;Reilly, 2022). Code outputs shown in this article were produced by running the code; timings depend on the machine.</p>
+</div>
+
+</article>
+</body>
+</html>

@@ -1,0 +1,1652 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Human Side | Machine Learning Systems</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page: #F6F7FC;
+    --card: #FFFFFF;
+    --ink: #1B1F3B;
+    --ink-soft: #2A2F4F;
+    --ink-muted: #5A6080;
+    --blue: #2346D6;
+    --blue-tint: #E8EDFF;
+    --coral: #FF5A4E;
+    --coral-dark: #D63A2F;
+    --coral-tint: #FFE9E6;
+    --sun: #FFC53D;
+    --sun-tint: #FFF4D6;
+    --mint: #12B886;
+    --mint-dark: #087A57;
+    --mint-tint: #E3F8EF;
+    --violet: #7A4BD8;
+    --violet-tint: #F0EAFF;
+    --line: #E2E5F1;
+    --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', 'Menlo', 'Courier New', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--serif);
+    font-size: 20px;
+    line-height: 1.8;
+    color: var(--ink);
+    background: var(--page);
+    padding: 2.5rem 1rem 4rem;
+  }
+
+  .post { max-width: 884px; margin: 0 auto; counter-reset: section; }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--blue);
+    color: #fff;
+    border-radius: 22px;
+    padding: 2.6rem 2.6rem 2.4rem;
+    margin-bottom: 2.8rem;
+  }
+  .hero::before, .hero::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .hero::before { width: 260px; height: 260px; right: -70px; top: -90px; background: var(--coral); }
+  .hero::after { width: 150px; height: 150px; right: 120px; bottom: -80px; background: var(--sun); }
+  .hero > * { position: relative; z-index: 1; }
+  .hero .dot-mint {
+    position: absolute; z-index: 0;
+    width: 64px; height: 64px; border-radius: 50%;
+    right: 40px; bottom: 34px;
+    background: var(--mint);
+  }
+
+  .series-label {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--sun);
+    border-radius: 999px;
+    padding: 0.32rem 0.9rem;
+    margin-bottom: 1.2rem;
+  }
+
+  h1 {
+    font-family: var(--display);
+    font-size: 2.9rem;
+    line-height: 1.1;
+    font-weight: 800;
+    margin-bottom: 0.8rem;
+    letter-spacing: -0.02em;
+    max-width: 18ch;
+  }
+
+  .subtitle {
+    font-size: 1.15rem;
+    color: #E3E8FF;
+    line-height: 1.6;
+    max-width: 52ch;
+  }
+
+  /* Section break: three coloured dots */
+  .brk { display: flex; justify-content: center; gap: 10px; margin: 3rem 0; }
+  .brk span { width: 9px; height: 9px; border-radius: 50%; background: var(--blue); }
+  .brk::before, .brk::after { content: ''; width: 9px; height: 9px; border-radius: 50%; }
+  .brk::before { background: var(--coral); }
+  .brk::after { background: var(--sun); }
+  .brk { flex-direction: row; }
+  .brk span { order: 1; }
+  .brk::after { order: 2; }
+
+  /* Section headings with numbered colour chips */
+  h2 {
+    font-family: var(--display);
+    font-size: 1.8rem;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    margin: 0 0 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    counter-increment: section;
+  }
+  h2::before {
+    content: counter(section, decimal-leading-zero);
+    flex: 0 0 auto;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--blue);
+    border-radius: 10px;
+    padding: 0.3rem 0.55rem;
+    letter-spacing: 0;
+  }
+  h2:nth-of-type(4n+2)::before { background: var(--coral-dark); }
+  h2:nth-of-type(4n+3)::before { background: var(--mint-dark); }
+  h2:nth-of-type(4n+4)::before { background: var(--violet); }
+
+  h3 {
+    font-family: var(--display);
+    font-size: 1.28rem;
+    font-weight: 700;
+    margin: 2rem 0 0.7rem;
+    color: var(--ink);
+  }
+
+  p { margin-bottom: 1.3rem; }
+
+  .lede::first-letter {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 3.7em;
+    line-height: 0.8;
+    float: left;
+    padding-right: 0.1em;
+    padding-top: 0.05em;
+    color: var(--coral-dark);
+  }
+
+  ul, ol { margin: 0.6rem 0 1.3rem 1.5rem; }
+  li { margin-bottom: 0.55rem; }
+  li::marker { color: var(--blue); font-weight: 700; }
+
+  strong { font-weight: 700; color: var(--ink); }
+  a { color: var(--blue); }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.82em;
+    background: var(--violet-tint);
+    color: #4B2A9E;
+    padding: 0.12em 0.42em;
+    border-radius: 5px;
+  }
+
+  pre {
+    background: #1B1F3B;
+    border-radius: 14px;
+    padding: 1.15rem 1.3rem;
+    overflow-x: auto;
+    margin: 1.2rem 0 1.5rem;
+    font-size: 0.8rem;
+    line-height: 1.65;
+    border-top: 4px solid var(--violet);
+  }
+  pre code { background: none; padding: 0; font-size: inherit; color: #E6E9FA; }
+  .out-label {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--mint-dark);
+    margin: -0.6rem 0 0.4rem;
+  }
+  pre.output { background: var(--mint-tint); border-top: 4px solid var(--mint); }
+  pre.output code { color: #0B3D2E; }
+
+  .callout {
+    background: var(--sun-tint);
+    border: 2px solid var(--sun);
+    border-radius: 16px;
+    padding: 1.1rem 1.3rem 1.1rem 3.2rem;
+    margin: 1.8rem 0;
+    font-size: 0.97rem;
+    position: relative;
+  }
+  .callout::before {
+    content: '!';
+    position: absolute;
+    left: 1rem; top: 1.05rem;
+    width: 1.5rem; height: 1.5rem;
+    border-radius: 50%;
+    background: var(--sun);
+    color: var(--ink);
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 0.95rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .callout p:last-child { margin-bottom: 0; }
+
+  .terms {
+    background: var(--violet-tint);
+    border-radius: 16px;
+    padding: 1.1rem 1.3rem 0.5rem;
+    margin: 1.7rem 0;
+    font-size: 0.96rem;
+  }
+  .terms .terms-label { font-family: var(--mono); font-size: 0.78rem; font-weight: 600; color: var(--violet); margin-bottom: 0.5rem; }
+  .terms dt { font-family: var(--display); font-weight: 700; }
+  .terms dd { margin: 0 0 0.8rem 0; color: var(--ink-soft); }
+
+  .table-wrap { overflow-x: auto; margin: 1.3rem 0 1.8rem; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; line-height: 1.55; }
+  th {
+    background: var(--blue);
+    color: #fff;
+    font-family: var(--display);
+    padding: 0.7rem 0.9rem;
+    text-align: left;
+    font-weight: 700;
+  }
+  td { padding: 0.65rem 0.9rem; border-top: 1px solid var(--line); vertical-align: top; }
+  tr:nth-child(even) td { background: #F8F9FE; }
+
+  figure {
+    margin: 2.3rem 0;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 1.4rem 1.4rem 1.1rem;
+    box-shadow: 0 6px 20px rgba(35, 70, 214, 0.06);
+  }
+  figure svg { display: block; width: 100%; height: auto; }
+  figcaption {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    margin-top: 0.9rem;
+    padding-top: 0.8rem;
+    border-top: 1px dashed var(--line);
+    line-height: 1.6;
+  }
+
+  /* Timeline */
+  .stage-sequence { position: relative; margin: 1.3rem 0 0.6rem; }
+  .stage-sequence::before {
+    content: '';
+    position: absolute;
+    left: 20px; top: 10px; bottom: 10px;
+    width: 3px;
+    border-radius: 2px;
+    background: linear-gradient(var(--blue), var(--coral), var(--sun), var(--mint));
+  }
+  .stage-item { position: relative; display: flex; align-items: flex-start; gap: 1.1rem; margin-bottom: 1rem; }
+  .stage-node {
+    position: relative; z-index: 1;
+    flex: 0 0 42px; width: 42px; height: 42px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #fff;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 0.85rem;
+    display: flex; align-items: center; justify-content: center;
+    border: 3px solid var(--page);
+  }
+  .stage-item:nth-child(4n+2) .stage-node { background: var(--coral-dark); }
+  .stage-item:nth-child(4n+3) .stage-node { background: var(--mint-dark); }
+  .stage-item:nth-child(4n+4) .stage-node { background: var(--violet); }
+  .stage-content {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    margin-top: 0.1rem;
+  }
+  .stage-content .stage-label { font-family: var(--display); font-size: 0.98rem; font-weight: 700; color: var(--ink); margin-bottom: 0.35rem; }
+  .stage-content p { margin-bottom: 0; font-size: 0.97rem; }
+
+  /* Inline expandable footnotes */
+  .note { display: inline; }
+  .note summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 0.66em;
+    font-weight: 600;
+    color: #fff;
+    background: var(--blue);
+    border-radius: 999px;
+    min-width: 1.45em;
+    height: 1.45em;
+    padding: 0 0.3em;
+    margin-left: 0.15em;
+    vertical-align: 0.35em;
+    list-style: none;
+  }
+  .note summary::-webkit-details-marker { display: none; }
+  .note summary::marker { content: ""; }
+  .note[open] summary { background: var(--ink-muted); }
+  .note summary:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+  .note .note-body {
+    display: block;
+    margin: 0.7rem 0 1rem;
+    padding: 0.9rem 1.1rem;
+    background: var(--blue-tint);
+    border-radius: 12px;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+
+  .sources { margin-top: 3.2rem; padding: 1.4rem 1.5rem; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+  .sources .sources-label { font-family: var(--display); font-size: 1rem; font-weight: 700; color: var(--blue); margin-bottom: 0.7rem; }
+  .sources ol { margin: 0 0 0 1.2rem; padding: 0; }
+  .sources li { font-family: var(--mono); font-size: 0.76rem; color: var(--ink-muted); line-height: 1.6; margin-bottom: 0.45rem; }
+
+  .post-footer {
+    margin-top: 2rem; padding-top: 1.3rem; border-top: 1px solid var(--line);
+    font-family: var(--mono); font-size: 0.78rem; color: var(--ink-muted);
+  }
+
+  .end-mark { display: flex; justify-content: center; gap: 8px; margin-top: 2.6rem; }
+  .end-mark span { width: 12px; height: 12px; background: var(--blue); border-radius: 3px; transform: rotate(45deg); }
+
+  @media (max-width: 600px) {
+    body { font-size: 17px; padding: 1.5rem 0.9rem 3rem; }
+    .hero { padding: 1.8rem 1.4rem 1.7rem; border-radius: 16px; }
+    .hero::before { width: 160px; height: 160px; right: -60px; top: -60px; }
+    .hero::after, .hero .dot-mint { display: none; }
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.4rem; }
+    figure { padding: 1rem 0.8rem 0.9rem; border-radius: 14px; }
+    .lede::first-letter { font-size: 3em; }
+    pre { font-size: 0.72rem; }
+  }
+  /* Requirement / concept cards */
+  .card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem 0 1.8rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-top: 5px solid var(--blue); border-radius: 16px; padding: 1.05rem 1.2rem 1.1rem; }
+  .card:nth-child(4n+2) { border-top-color: var(--coral); }
+  .card:nth-child(4n+3) { border-top-color: var(--mint); }
+  .card:nth-child(4n+4) { border-top-color: var(--violet); }
+  .card h4 { font-family: var(--display); font-size: 1.08rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .card .q { font-family: var(--mono); font-size: 0.74rem; color: var(--ink-muted); margin-bottom: 0.45rem; }
+  .card p { font-size: 0.93rem; line-height: 1.65; margin: 0; color: var(--ink-soft); }
+  @media (max-width: 600px) { .card-grid { grid-template-columns: 1fr; } }
+
+</style>
+</head>
+<body>
+<article class="post">
+<div class="hero">
+  <span class="dot-mint" aria-hidden="true"></span>
+  <p class="series-label">Machine Learning Systems, Article 11 of 11</p>
+  <h1>The human side of ML systems</h1>
+  <p class="subtitle">Designing user experiences around probabilistic predictions, organizing the teams that build ML systems, and turning responsible AI from a principle into everyday engineering practice.</p>
+</div>
+
+<p class="lede">Every article in this series has quietly depended on people. Users decide whether a prediction is useful. Teams decide what gets built, how carefully, and how quickly. And the people affected by an ML system, often people who never chose to use it, live with its mistakes. This final article turns to those people directly. It covers three topics: how the probabilistic nature of ML changes user experience design, how teams can be organized to build ML systems well, and how to make responsible AI a concrete part of the engineering process rather than an abstract ideal.</p>
+
+<p>In this article you will learn:</p>
+
+<ul>
+  <li>three user experience challenges unique to ML: inconsistency between model versions, &ldquo;mostly correct&rdquo; outputs, and slow predictions</li>
+  <li>how to involve domain experts throughout a project, and when end-to-end data scientists work</li>
+  <li>what two real failures, the UK exam grading algorithm and the Strava heatmap, teach about how harm happens</li>
+  <li>a six-part framework for responsible AI, with runnable examples of proxy bias, privacy noise, and compression harming minority groups</li>
+  <li>how to write a model card</li>
+</ul>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>User experience for probabilistic systems</h2>
+
+<p>Traditional software is <strong>deterministic</strong>: the same input gives the same output every time, so users quickly learn how it behaves. ML systems are <strong>probabilistic</strong>: they are sometimes wrong, their outputs carry uncertainty, and their behavior can change whenever the model is retrained. That difference creates design problems traditional software doesn&rsquo;t have.</p>
+
+<h3>Keeping the experience consistent</h3>
+
+<p>People build habits around tools. If a feature behaves differently from one day to the next, it feels unreliable, even if it&rsquo;s more accurate on average. With continual learning (Article 9), models may be updated daily or hourly, and each update can quietly change what individual users see.</p>
+
+<p>Here&rsquo;s how large that effect can be even when nothing important has changed. Two models are trained with the same recipe on two fresh samples of the same data, like last week&rsquo;s and this week&rsquo;s retrain:</p>
+
+<pre><code>import numpy as np
+from sklearn.datasets import make_classification
+from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.model_selection import train_test_split
+
+X, y = make_classification(n_samples=30_000, n_features=20, n_informative=6, flip_y=0.08, random_state=0)
+X_tr, X_te, y_tr, y_te = train_test_split(X, y, test_size=0.3, random_state=0)
+
+# "Last week's model" and "this week's model": same recipe, retrained on a fresh sample of the data
+def retrain(seed):
+    idx = np.random.default_rng(seed).choice(len(y_tr), len(y_tr), replace=True)
+    return HistGradientBoostingClassifier(random_state=seed).fit(X_tr[idx], y_tr[idx])
+
+old, new = retrain(1), retrain(2)
+p_old, p_new = old.predict(X_te), new.predict(X_te)
+print(f"last week's model accuracy: {(p_old == y_te).mean():.1%}")
+print(f"this week's model accuracy: {(p_new == y_te).mean():.1%}")
+print(f"predictions that changed:   {(p_old != p_new).mean():.1%} of users see a different answer")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>last week's model accuracy: 88.1%
+this week's model accuracy: 88.2%
+predictions that changed:   3.8% of users see a different answer</code></pre>
+
+<p>Accuracy barely moved (88.1% to 88.2%), but 3.8% of users got a different answer. At a million users, that&rsquo;s 38,000 people whose result changed for no reason they could see. This is sometimes called <em>prediction churn</em>, and it&rsquo;s worth tracking alongside accuracy for user-facing features.</p>
+
+<p>Chip Huyen&rsquo;s book describes this tension at Booking.com, where a model recommended search filters. Suggestions that changed with every search confused users, even if each suggestion was individually reasonable. The fix was a deliberate rule for when to keep showing the same recommendations and when to show new ones: a <strong>consistency&ndash;accuracy trade-off</strong> made on purpose. Other common techniques include keeping a user&rsquo;s results stable within a session, only changing a prediction when the new model is substantially more confident, and announcing larger behavior changes the way you&rsquo;d announce a product update.</p>
+
+<h3>Handling &ldquo;mostly correct&rdquo; predictions</h3>
+
+<p>Generative models, which produce text, code, or images rather than a single label, often produce outputs that are <em>nearly</em> right: a useful paragraph with one wrong fact, working code with one subtle bug, an image with one odd detail. That&rsquo;s awkward to handle. Rejecting the output throws away the useful 90%, but accepting it blindly ships the flawed 10%.</p>
+
+<p>A common design answer is to put a person in the loop and give them choices. Instead of one output presented as final, show several candidates and let the user pick, combine, or edit. Even if each candidate is only sometimes right, the chance that <em>at least one</em> is right grows quickly: if each of three candidates has a 50% chance of being what the user wants, and they fail independently, there&rsquo;s an 87.5% chance at least one is (1 &minus; 0.5&sup3;). In practice candidates are often similar to each other, so the gain is smaller, which is why systems try to make the options genuinely different.</p>
+
+<figure>
+  <svg viewBox="0 0 840 250" role="img" aria-label="Two designs for a generative feature. Left: one output presented as final, which the user must accept or reject as a whole. Right: three different candidates shown side by side; the user picks the closest one and edits it, turning the model into a collaborator rather than an oracle." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <text x="200" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#D63A2F">One answer, take it or leave it</text>
+    <rect x="60" y="40" width="280" height="130" rx="12" fill="#F4F5FB" stroke="#CDD2E6"/>
+    <g fill="#CDD2E6"><rect x="80" y="62" width="220" height="10" rx="5"/><rect x="80" y="82" width="240" height="10" rx="5"/><rect x="80" y="102" width="200" height="10" rx="5"/><rect x="80" y="122" width="230" height="10" rx="5"/></g>
+    <rect x="80" y="102" width="120" height="10" rx="5" fill="#FF5A4E"/>
+    <text x="208" y="112" font-size="10" fill="#D63A2F">one wrong part</text>
+    <g font-size="12" font-weight="700" text-anchor="middle">
+      <rect x="90" y="186" width="100" height="30" rx="15" fill="#E3F8EF" stroke="#9FE3C7"/><text x="140" y="206" fill="#087A57">accept all</text>
+      <rect x="210" y="186" width="100" height="30" rx="15" fill="#FFE9E6" stroke="#FFB4AA"/><text x="260" y="206" fill="#D63A2F">reject all</text>
+    </g>
+    <line x1="420" y1="15" x2="420" y2="235" stroke="#E2E5F1"/>
+    <text x="630" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#087A57">Several options, user stays in control</text>
+    <g>
+      <rect x="450" y="40" width="112" height="130" rx="10" fill="#F4F5FB" stroke="#CDD2E6"/>
+      <rect x="574" y="40" width="112" height="130" rx="10" fill="#E3F8EF" stroke="#12B886" stroke-width="2.5"/>
+      <rect x="698" y="40" width="112" height="130" rx="10" fill="#F4F5FB" stroke="#CDD2E6"/>
+      <g fill="#CDD2E6"><rect x="462" y="58" width="88" height="8" rx="4"/><rect x="462" y="74" width="70" height="8" rx="4"/><rect x="462" y="90" width="80" height="8" rx="4"/><rect x="710" y="58" width="88" height="8" rx="4"/><rect x="710" y="74" width="60" height="8" rx="4"/><rect x="710" y="90" width="84" height="8" rx="4"/></g>
+      <g fill="#9FE3C7"><rect x="586" y="58" width="88" height="8" rx="4"/><rect x="586" y="74" width="76" height="8" rx="4"/><rect x="586" y="90" width="84" height="8" rx="4"/></g>
+      <text x="630" y="140" text-anchor="middle" font-size="12" font-weight="700" fill="#087A57">&#10003; picked</text>
+      <text x="630" y="158" text-anchor="middle" font-size="11" fill="#2A2F4F">then lightly edited</text>
+    </g>
+    <text x="630" y="200" text-anchor="middle" font-size="12" fill="#2A2F4F">the user judges what&rsquo;s right;</text>
+    <text x="630" y="218" text-anchor="middle" font-size="12" fill="#2A2F4F">the model saves them most of the work</text>
+  </svg>
+  <figcaption>When outputs are often nearly right, design for choice and editing rather than a single take-it-or-leave-it answer.</figcaption>
+</figure>
+
+<p>Code assistants that show alternative completions, image generators that return a grid of options, and email tools that suggest several short replies all follow this pattern. The model becomes a fast collaborator rather than an oracle that must be perfect.</p>
+
+<h3>Failing smoothly</h3>
+
+<p>Some models are usually fast but occasionally very slow, for example on unusually long documents or complex queries. A user staring at a spinner for a full second gets a bad experience, however good the eventual answer. A <strong>fallback</strong> fixes this: if the main model hasn&rsquo;t answered within a time limit, serve a result from a simpler, faster backup instead. Some systems go further and predict in advance which requests will be slow, routing them straight to the backup.</p>
+
+<figure>
+  <svg viewBox="0 0 840 220" role="img" aria-label="A request goes to the main model with a 200 millisecond timer. If the main model answers in time, its result is returned. If the timer fires first, a fast fallback, such as a keyword ranker, answers within a few milliseconds instead, so the user always gets a result quickly." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs><marker id="m11a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker></defs>
+    <rect x="20" y="80" width="120" height="50" rx="12" fill="#1B1F3B"/><text x="80" y="110" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">request</text>
+    <rect x="200" y="30" width="200" height="56" rx="12" fill="#2346D6"/><text x="300" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">main model</text><text x="300" y="72" text-anchor="middle" font-size="11" fill="#C9D3FF">best quality, sometimes slow</text>
+    <rect x="200" y="130" width="200" height="56" rx="12" fill="#FFF4D6" stroke="#FFD978"/><text x="300" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#8A5A00">200 ms timer</text><text x="300" y="172" text-anchor="middle" font-size="11" fill="#2A2F4F">started with the request</text>
+    <rect x="470" y="30" width="170" height="56" rx="12" fill="#E3F8EF" stroke="#9FE3C7"/><text x="555" y="54" text-anchor="middle" font-size="12" font-weight="700" fill="#087A57">answered in time</text><text x="555" y="72" text-anchor="middle" font-size="11" fill="#2A2F4F">return main result</text>
+    <rect x="470" y="130" width="170" height="56" rx="12" fill="#FFE9E6" stroke="#FFB4AA"/><text x="555" y="154" text-anchor="middle" font-size="12" font-weight="700" fill="#D63A2F">timer fired first</text><text x="555" y="172" text-anchor="middle" font-size="11" fill="#2A2F4F">ask the fallback</text>
+    <rect x="690" y="130" width="130" height="56" rx="12" fill="#7A4BD8"/><text x="755" y="154" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">fallback</text><text x="755" y="172" text-anchor="middle" font-size="11" fill="#E6DDFB">keyword ranker</text>
+    <g stroke="#5A6080" stroke-width="1.5" fill="none">
+      <path d="M140,96 C170,80 180,62 198,60" marker-end="url(#m11a)"/>
+      <path d="M140,114 C170,130 180,155 198,158" marker-end="url(#m11a)"/>
+      <line x1="400" y1="58" x2="468" y2="58" marker-end="url(#m11a)"/>
+      <line x1="400" y1="158" x2="468" y2="158" marker-end="url(#m11a)"/>
+      <line x1="640" y1="158" x2="688" y2="158" marker-end="url(#m11a)"/>
+    </g>
+    <text x="420" y="210" text-anchor="middle" font-size="12" fill="#5A6080">every user gets a result within about 200 ms, even on the slowest requests</text>
+  </svg>
+  <figcaption>A fallback trades a little quality on a few requests for a guaranteed response time on all of them.</figcaption>
+</figure>
+
+<p>This simulation compares a search ranker that always waits for its main model with one that falls back to a simple keyword ranker after 200 milliseconds (the quality numbers are illustrative assumptions):</p>
+
+<pre><code>import numpy as np
+
+rng = np.random.default_rng(0)
+n = 100_000
+# Main model latency: usually fast, but long or unusual inputs create a heavy tail
+main_ms = rng.lognormal(mean=np.log(60), sigma=0.6, size=n)
+fallback_ms = rng.normal(8, 2, size=n).clip(2)      # simple keyword ranker: always quick
+MAIN_QUALITY, FALLBACK_QUALITY = 0.90, 0.75          # share of "good" results (illustrative)
+
+def summarize(name, latency, quality):
+    p50, p99, worst = np.percentile(latency, [50, 99, 100])
+    print(f"{name:&lt;28} p50 {p50:5.0f} ms   p99 {p99:5.0f} ms   worst {worst:6.0f} ms   quality {quality:.1%}")
+
+summarize("main model only", main_ms, MAIN_QUALITY)
+
+TIMEOUT = 200
+timed_out = main_ms &gt; TIMEOUT
+latency = np.where(timed_out, TIMEOUT + fallback_ms, main_ms)   # wait up to 200 ms, then fall back
+quality = np.where(timed_out, FALLBACK_QUALITY, MAIN_QUALITY).mean()
+summarize(f"main + fallback at {TIMEOUT} ms", latency, quality)
+print(f"requests that used the fallback: {timed_out.mean():.1%}")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>main model only              p50    60 ms   p99   243 ms   worst   1026 ms   quality 90.0%
+main + fallback at 200 ms    p50    60 ms   p99   208 ms   worst    214 ms   quality 89.7%
+requests that used the fallback: 2.2%</code></pre>
+
+<p>Only 2.2% of requests needed the fallback. The worst-case wait dropped from over a second to about 214 milliseconds, and overall quality fell by just 0.3 points. This is the user-facing side of the reliability thinking from Articles 1 and 7: a system that degrades gracefully beats one that stalls.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Team structure: who builds ML systems</h2>
+
+<p>An ML system draws on data engineering, feature engineering, modeling, infrastructure, monitoring, and deep knowledge of the problem domain. Those skills usually live in different people, and how they&rsquo;re organized shapes what gets built.</p>
+
+<h3>Involve domain experts throughout, not just for labeling</h3>
+
+<p>Many ML projects depend on <strong>subject matter experts (SMEs)</strong>: doctors for a diagnosis model, lawyers for contract review, underwriters for credit risk, fraud analysts for fraud detection. A common mistake is to treat them purely as labelers, consulted once and then left out.</p>
+
+<figure>
+  <svg viewBox="0 0 840 200" role="img" aria-label="The ML project lifecycle: framing the problem, labeling data, feature engineering, error analysis, evaluation, and monitoring. Domain experts are often involved only in labeling, but they add value at every stage: defining the right problem, suggesting meaningful features, explaining why the model fails on certain cases, choosing what to evaluate, and spotting when production behavior stops making sense." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs><marker id="m11b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker></defs>
+    <g font-size="12" font-weight="700" text-anchor="middle">
+      <rect x="20" y="40" width="120" height="44" rx="10" fill="#E8EDFF" stroke="#B9C7FF"/><text x="80" y="67" fill="#1B1F3B">framing</text>
+      <rect x="157" y="40" width="120" height="44" rx="10" fill="#FFC53D"/><text x="217" y="67" fill="#1B1F3B">labeling</text>
+      <rect x="294" y="40" width="120" height="44" rx="10" fill="#E8EDFF" stroke="#B9C7FF"/><text x="354" y="67" fill="#1B1F3B">features</text>
+      <rect x="431" y="40" width="120" height="44" rx="10" fill="#E8EDFF" stroke="#B9C7FF"/><text x="491" y="67" fill="#1B1F3B">error analysis</text>
+      <rect x="568" y="40" width="120" height="44" rx="10" fill="#E8EDFF" stroke="#B9C7FF"/><text x="628" y="67" fill="#1B1F3B">evaluation</text>
+      <rect x="705" y="40" width="120" height="44" rx="10" fill="#E8EDFF" stroke="#B9C7FF"/><text x="765" y="67" fill="#1B1F3B">monitoring</text>
+    </g>
+    <g stroke="#5A6080" stroke-width="1.4"><line x1="140" y1="62" x2="155" y2="62" marker-end="url(#m11b)"/><line x1="277" y1="62" x2="292" y2="62" marker-end="url(#m11b)"/><line x1="414" y1="62" x2="429" y2="62" marker-end="url(#m11b)"/><line x1="551" y1="62" x2="566" y2="62" marker-end="url(#m11b)"/><line x1="688" y1="62" x2="703" y2="62" marker-end="url(#m11b)"/></g>
+    <text x="217" y="28" text-anchor="middle" font-size="11" font-weight="700" fill="#8A5A00">where SMEs are often used</text>
+    <g font-size="11" fill="#2A2F4F" text-anchor="middle">
+      <text x="80" y="108">is this the</text><text x="80" y="122">right question?</text>
+      <text x="217" y="108">what the right</text><text x="217" y="122">answer is</text>
+      <text x="354" y="108">which signals</text><text x="354" y="122">really matter</text>
+      <text x="491" y="108">why the model</text><text x="491" y="122">gets these wrong</text>
+      <text x="628" y="108">which slices</text><text x="628" y="122">are critical</text>
+      <text x="765" y="108">does this behavior</text><text x="765" y="122">still make sense?</text>
+    </g>
+    <rect x="20" y="146" width="805" height="34" rx="17" fill="#E3F8EF"/>
+    <text x="422" y="168" text-anchor="middle" font-size="12" font-weight="700" fill="#087A57">where SMEs can add value: every stage</text>
+  </svg>
+  <figcaption>Domain experts often hold knowledge that no amount of data exploration would reveal. Bring them into every stage, not just labeling.</figcaption>
+</figure>
+
+<p>During feature engineering, an underwriter knows which financial signals genuinely predict repayment and which are noise (Article 5). During error analysis, a radiologist looking at a model&rsquo;s mistakes may immediately see that they all involve a particular scanner or patient position (Article 5&rsquo;s leakage examples). During evaluation, a fraud analyst knows which merchant types are most often targeted, which tells you which slices matter most (Article 6).</p>
+
+<p>The practical barrier is that most SMEs don&rsquo;t write code. <strong>Low-code and no-code tools</strong>, such as labeling platforms, spreadsheet-like interfaces for writing labeling rules, and dashboards for browsing model errors, let them contribute directly. Weak supervision (Article 4) is a good example: a clinician can express their knowledge as labeling rules without writing a training script.</p>
+
+<h3>Separate ops teams vs. end-to-end data scientists</h3>
+
+<p>Who takes a model from a notebook to production and keeps it running? Companies tend toward one of two answers.</p>
+
+<figure>
+  <svg viewBox="0 0 840 250" role="img" aria-label="Left: data scientists build the model and hand it over to a separate operations team who deploy and run it; the handoff adds delay and loses context. Right: data scientists own the model from data to production and monitoring, standing on an ML platform that hides infrastructure complexity." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs><marker id="m11c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker></defs>
+    <text x="205" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2346D6">Separate ops team</text>
+    <rect x="20" y="40" width="160" height="110" rx="12" fill="#E8EDFF" stroke="#B9C7FF"/>
+    <text x="100" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#2346D6">data scientists</text>
+    <text x="100" y="88" text-anchor="middle" font-size="11" fill="#2A2F4F">explore, featurize,</text>
+    <text x="100" y="104" text-anchor="middle" font-size="11" fill="#2A2F4F">train, evaluate</text>
+    <rect x="230" y="40" width="160" height="110" rx="12" fill="#FFF4D6" stroke="#FFD978"/>
+    <text x="310" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#8A5A00">ML ops engineers</text>
+    <text x="310" y="88" text-anchor="middle" font-size="11" fill="#2A2F4F">deploy, scale,</text>
+    <text x="310" y="104" text-anchor="middle" font-size="11" fill="#2A2F4F">monitor, fix</text>
+    <line x1="180" y1="95" x2="228" y2="95" stroke="#D63A2F" stroke-width="2" marker-end="url(#m11c)"/>
+    <text x="205" y="132" text-anchor="middle" font-size="10" font-weight="700" fill="#D63A2F">handoff</text>
+    <text x="205" y="176" text-anchor="middle" font-size="11" fill="#087A57">+ specialists do what they&rsquo;re best at</text>
+    <text x="205" y="194" text-anchor="middle" font-size="11" fill="#D63A2F">&#8722; context lost at the handoff; slow updates</text>
+    <text x="205" y="212" text-anchor="middle" font-size="11" fill="#D63A2F">&#8722; nobody owns the model end to end</text>
+    <line x1="420" y1="15" x2="420" y2="235" stroke="#E2E5F1"/>
+    <text x="630" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#087A57">End-to-end data scientists</text>
+    <rect x="450" y="40" width="360" height="64" rx="12" fill="#E3F8EF" stroke="#9FE3C7"/>
+    <text x="630" y="66" text-anchor="middle" font-size="12" font-weight="700" fill="#087A57">data scientists own data &#8594; model &#8594; production</text>
+    <text x="630" y="86" text-anchor="middle" font-size="11" fill="#2A2F4F">and are on call for it</text>
+    <rect x="450" y="112" width="360" height="40" rx="10" fill="#087A57"/>
+    <text x="630" y="137" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">ML platform hides infrastructure (Article 10)</text>
+    <text x="630" y="176" text-anchor="middle" font-size="11" fill="#087A57">+ no handoff; whoever built it runs it</text>
+    <text x="630" y="194" text-anchor="middle" font-size="11" fill="#087A57">+ fast iteration and updates</text>
+    <text x="630" y="212" text-anchor="middle" font-size="11" fill="#D63A2F">&#8722; only works with a good platform underneath</text>
+  </svg>
+  <figcaption>The end-to-end model removes the handoff but moves the infrastructure burden onto the platform. Without that platform, it simply moves the burden onto data scientists.</figcaption>
+</figure>
+
+<p><strong>A separate ops team.</strong> Data scientists build and validate models; a separate MLOps, platform, or infrastructure team deploys and runs them. Each group specializes. The cost is the handoff: the people who understand the model best aren&rsquo;t the ones operating it, so production problems bounce between teams, and frequent updates (Article 9) become slow and painful. It can also encourage a &ldquo;throw it over the wall&rdquo; mindset, where nobody feels responsible for the model&rsquo;s real-world results.</p>
+
+<p><strong>End-to-end data scientists.</strong> Data scientists own the whole lifecycle, from data to production and monitoring. Netflix describes a similar philosophy for its engineers as &ldquo;full cycle developers,&rdquo; summarized as &ldquo;operate what you build.&rdquo;<details class="note"><summary>1</summary><span class="note-body">Netflix Technology Blog (2018), &ldquo;Full Cycle Developers at Netflix: Operate What You Build.&rdquo; Stitch Fix made a related argument for data science in &ldquo;Engineers Shouldn&rsquo;t Write ETL&rdquo; (Magnusson, 2016) and Eric Colson&rsquo;s &ldquo;Beware the Data Science Pin Factory&rdquo; (2019).</span></details> The handoff disappears and iteration gets faster. But this only works if data scientists have an ML platform (Article 10) that handles containers, clusters, scaling, and deployment for them. Asking a data scientist to become a Kubernetes expert as well usually produces either fragile infrastructure or a burned-out data scientist.</p>
+
+<p>So the &ldquo;end-to-end&rdquo; choice is really an infrastructure decision, not just an org chart decision. Many companies end up with a hybrid: product-facing data scientists who own their models end to end, supported by a dedicated platform team whose customers are those data scientists.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Responsible AI</h2>
+
+<p>ML systems now make or influence decisions about loans, jobs, medical care, education, housing, and what information people see. Building them responsibly isn&rsquo;t a separate activity added after the &ldquo;real&rdquo; engineering; it is part of the engineering. Two well-documented failures show how harm actually happens in practice.</p>
+
+<h3>Case study: the UK exam grading algorithm (2020)</h3>
+
+<p>When the COVID-19 pandemic cancelled England&rsquo;s A-level exams in 2020, the exams regulator, Ofqual, used an algorithm to decide students&rsquo; grades. Teachers supplied a predicted grade and a rank order for each student. For larger classes, though, the algorithm largely set those teacher grades aside: it took each school&rsquo;s historical grade distribution in that subject and assigned grades to fit it, using the teachers&rsquo; ranking to decide who got which grade.</p>
+
+<figure>
+  <svg viewBox="0 0 840 260" role="img" aria-label="How the 2020 grading algorithm worked for large classes. Inputs were the school's grade distribution in recent years and the teachers' rank order of students. Grades were handed out to fit the school's historical pattern. A top student at a school that had rarely awarded top grades was held back toward that history, whatever their own work. For classes of five or fewer, teachers' predicted grades were used instead, which tended to be higher." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs><marker id="m11d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker></defs>
+    <rect x="20" y="30" width="220" height="80" rx="12" fill="#E8EDFF" stroke="#B9C7FF"/>
+    <text x="130" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#2346D6">school&rsquo;s past results</text>
+    <text x="130" y="76" text-anchor="middle" font-size="11" fill="#2A2F4F">e.g. no A* in this subject</text>
+    <text x="130" y="92" text-anchor="middle" font-size="11" fill="#2A2F4F">in recent years</text>
+    <rect x="20" y="130" width="220" height="80" rx="12" fill="#FFF4D6" stroke="#FFD978"/>
+    <text x="130" y="156" text-anchor="middle" font-size="12" font-weight="700" fill="#8A5A00">teachers&rsquo; rank order</text>
+    <text x="130" y="176" text-anchor="middle" font-size="11" fill="#2A2F4F">who is first, second, third&#8230;</text>
+    <text x="130" y="192" text-anchor="middle" font-size="11" fill="#2A2F4F">(teachers&rsquo; grades mostly set aside)</text>
+    <rect x="300" y="80" width="200" height="80" rx="12" fill="#1B1F3B"/>
+    <text x="400" y="110" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">fit grades to the</text>
+    <text x="400" y="130" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">historical pattern</text>
+    <rect x="560" y="30" width="260" height="80" rx="12" fill="#FFE9E6" stroke="#FFB4AA"/>
+    <text x="690" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#D63A2F">top student, historically weak school</text>
+    <text x="690" y="76" text-anchor="middle" font-size="11" fill="#2A2F4F">held back toward the grades the</text>
+    <text x="690" y="92" text-anchor="middle" font-size="11" fill="#2A2F4F">school produced in the past</text>
+    <rect x="560" y="130" width="260" height="80" rx="12" fill="#F0EAFF" stroke="#CDB8F5"/>
+    <text x="690" y="156" text-anchor="middle" font-size="12" font-weight="700" fill="#7A4BD8">small classes (5 or fewer)</text>
+    <text x="690" y="176" text-anchor="middle" font-size="11" fill="#2A2F4F">teacher grades used instead, which</text>
+    <text x="690" y="192" text-anchor="middle" font-size="11" fill="#2A2F4F">tended to be higher</text>
+    <g stroke="#5A6080" stroke-width="1.5" fill="none">
+      <line x1="240" y1="70" x2="298" y2="108" marker-end="url(#m11d)"/><line x1="240" y1="170" x2="298" y2="132" marker-end="url(#m11d)"/>
+      <line x1="500" y1="110" x2="558" y2="74" marker-end="url(#m11d)"/>
+    </g>
+    <text x="420" y="246" text-anchor="middle" font-size="12" fill="#5A6080">a reasonable-sounding goal at the group level produced unfair results for individuals</text>
+  </svg>
+  <figcaption>The design optimized for matching each school&rsquo;s past results, not for describing each student. Simplified; for medium-sized classes the two approaches were blended.</figcaption>
+</figure>
+
+<p>The results were striking. About 39% of teachers&rsquo; predicted A-level grades in England were lowered, mostly by one grade, and about 3.5% by two grades or more.<details class="note"><summary>2</summary><span class="note-body">Tes, &ldquo;A levels 2020: 39% of teachers&rsquo; grades moderated down&rdquo; (August 2020): 39.1% of centre assessment grades were adjusted down and 2.26% up; 3.5% were moved down by two or more grades.</span></details> A high-achieving student at a school that had rarely produced top grades could be pulled down because of other students&rsquo; past results. Meanwhile, classes with five or fewer students received their teachers&rsquo; (typically higher) grades, and small classes were more common at independent schools, so the system ended up favoring already-advantaged students.<details class="note"><summary>3</summary><span class="note-body">FFT Education Datalab (August 2020), &ldquo;A-level results 2020: Why independent schools have done well out of this year&rsquo;s awarding process.&rdquo; Entries with more than 15 students were moderated using historical performance, those with five or fewer used teacher grades, and those in between used a blend. About one in ten independent-school entries were in subjects with five or fewer students, more than for other school types.</span></details> After public protest, the government reversed course within days and let students keep their teachers&rsquo; grades.</p>
+
+<p>The lesson isn&rsquo;t that someone set out to be unfair. The objective itself, &ldquo;keep each school&rsquo;s results in line with its history,&rdquo; was a group-level goal that directly conflicted with fairness to individuals, and the small-class rule created an uneven playing field nobody intended. Choosing the objective (Article 2) is an ethical decision.</p>
+
+<h3>Case study: the Strava heatmap (2018)</h3>
+
+<p>Strava, a fitness app, published a global heatmap built from over a billion of its users&rsquo; recorded activities, showing where people run and cycle. The data was aggregated and anonymized: no names or accounts were shown. In January 2018, an Australian university student, Nathan Ruser, pointed out that the map clearly revealed military bases in places like Syria and Afghanistan, and even the routes soldiers jogged around them. In remote areas, the only people recording runs were often military personnel, so their activity stood out sharply.<details class="note"><summary>4</summary><span class="note-body">NPR, &ldquo;Pentagon Reviews GPS Policies After Soldiers&rsquo; Strava Tracks Are Seemingly Exposed&rdquo; (January 29, 2018). The heatmap drew on data from 2015 to September 2017 and over a billion activities. Users could make activities private or opt out of contributing to the heatmap, but many hadn&rsquo;t.</span></details></p>
+
+<p>This simulation shows the mechanism. Thousands of anonymous runners in a city, plus a small group running laps somewhere remote, published only as counts per map cell:</p>
+
+<pre><code>import numpy as np
+
+rng = np.random.default_rng(0)
+# GPS points from many anonymous users on a 100 x 100 km map (no names, no user IDs)
+city = rng.normal(loc=[30, 60], scale=8, size=(200_000, 2))           # thousands of city runners
+t = rng.uniform(0, 2 * np.pi, 6_000)
+base_loop = np.column_stack([80 + 1.5 * np.cos(t), 20 + 1.0 * np.sin(t)])  # a small group running laps
+base_loop += rng.normal(0, 0.15, base_loop.shape)
+background = rng.uniform(0, 100, size=(2_000, 2))                     # scattered rural activity
+points = np.vstack([city, base_loop, background])
+
+# Publish an "anonymized" heatmap: just counts per 2 km x 2 km cell
+heat, _, _ = np.histogram2d(points[:, 0], points[:, 1], bins=50, range=[[0, 100], [0, 100]])
+
+# What can an outsider learn? Look for busy cells far from any town
+cx, cy = np.meshgrid(np.arange(50) * 2 + 1, np.arange(50) * 2 + 1, indexing="ij")
+far_from_city = np.hypot(cx - 30, cy - 60) &gt; 35
+busy_remote = (heat &gt; 50) &amp; far_from_city
+print(f"total points published: {heat.sum():,.0f}, user names published: 0")
+print(f"busy cells far from town: {busy_remote.sum()}, centred near "
+      f"({cx[busy_remote].mean():.0f} km, {cy[busy_remote].mean():.0f} km)")
+print(f"activity in those cells: {heat[busy_remote].sum():,.0f} points, vs about "
+      f"{np.median(heat[far_from_city]):.0f} in a typical remote cell")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>total points published: 207,984, user names published: 0
+busy cells far from town: 4, centred near (80 km, 20 km)
+activity in those cells: 6,002 points, vs about 1 in a typical remote cell</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 300" role="img" aria-label="A published heatmap of anonymous GPS activity on a 100 by 100 kilometer area. A large blurry hotspot marks the city. Far from the city, in an otherwise empty area, a small, sharp hotspot appears: a handful of people running the same loop. No names were published, yet the map reveals where that small group lives and exercises." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <rect x="40" y="260" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="40" y="250" width="10" height="10" fill="#879BEB"/>
+    <rect x="40" y="240" width="10" height="10" fill="#8C9FEC"/>
+    <rect x="40" y="230" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="40" y="220" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="40" y="210" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="40" y="200" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="40" y="190" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="40" y="180" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="40" y="170" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="40" y="160" width="10" height="10" fill="#879BEB"/>
+    <rect x="40" y="150" width="10" height="10" fill="#8297EA"/>
+    <rect x="40" y="140" width="10" height="10" fill="#7A90E8"/>
+    <rect x="40" y="130" width="10" height="10" fill="#6B83E5"/>
+    <rect x="40" y="120" width="10" height="10" fill="#6881E4"/>
+    <rect x="40" y="110" width="10" height="10" fill="#5E78E2"/>
+    <rect x="40" y="100" width="10" height="10" fill="#667FE4"/>
+    <rect x="40" y="90" width="10" height="10" fill="#6E85E6"/>
+    <rect x="40" y="80" width="10" height="10" fill="#99AAEF"/>
+    <rect x="40" y="70" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="40" y="60" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="40" y="50" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="40" y="40" width="10" height="10" fill="#F6F7FC"/>
+    <rect x="40" y="30" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="40" y="20" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="50" y="260" width="10" height="10" fill="#8297EA"/>
+    <rect x="50" y="250" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="50" y="240" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="50" y="230" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="50" y="220" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="50" y="210" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="50" y="200" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="50" y="190" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="50" y="180" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="50" y="170" width="10" height="10" fill="#99AAEF"/>
+    <rect x="50" y="160" width="10" height="10" fill="#7E93E9"/>
+    <rect x="50" y="150" width="10" height="10" fill="#627BE3"/>
+    <rect x="50" y="140" width="10" height="10" fill="#4966DE"/>
+    <rect x="50" y="130" width="10" height="10" fill="#294CD7"/>
+    <rect x="50" y="120" width="10" height="10" fill="#2746D4"/>
+    <rect x="50" y="110" width="10" height="10" fill="#2C47D1"/>
+    <rect x="50" y="100" width="10" height="10" fill="#294CD7"/>
+    <rect x="50" y="90" width="10" height="10" fill="#3B5ADB"/>
+    <rect x="50" y="80" width="10" height="10" fill="#647DE3"/>
+    <rect x="50" y="70" width="10" height="10" fill="#6E85E6"/>
+    <rect x="50" y="60" width="10" height="10" fill="#99AAEF"/>
+    <rect x="50" y="50" width="10" height="10" fill="#92A4ED"/>
+    <rect x="50" y="40" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="50" y="30" width="10" height="10" fill="#99AAEF"/>
+    <rect x="50" y="20" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="60" y="260" width="10" height="10" fill="#92A4ED"/>
+    <rect x="60" y="250" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="60" y="240" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="60" y="230" width="10" height="10" fill="#92A4ED"/>
+    <rect x="60" y="220" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="60" y="210" width="10" height="10" fill="#99AAEF"/>
+    <rect x="60" y="200" width="10" height="10" fill="#99AAEF"/>
+    <rect x="60" y="190" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="60" y="180" width="10" height="10" fill="#8297EA"/>
+    <rect x="60" y="170" width="10" height="10" fill="#6B83E5"/>
+    <rect x="60" y="160" width="10" height="10" fill="#405FDC"/>
+    <rect x="60" y="150" width="10" height="10" fill="#284AD7"/>
+    <rect x="60" y="140" width="10" height="10" fill="#4649C0"/>
+    <rect x="60" y="130" width="10" height="10" fill="#5A4BB4"/>
+    <rect x="60" y="120" width="10" height="10" fill="#654CAD"/>
+    <rect x="60" y="110" width="10" height="10" fill="#6C4DA9"/>
+    <rect x="60" y="100" width="10" height="10" fill="#5C4BB3"/>
+    <rect x="60" y="90" width="10" height="10" fill="#4B4ABD"/>
+    <rect x="60" y="80" width="10" height="10" fill="#2446D6"/>
+    <rect x="60" y="70" width="10" height="10" fill="#526EE0"/>
+    <rect x="60" y="60" width="10" height="10" fill="#6881E4"/>
+    <rect x="60" y="50" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="60" y="40" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="60" y="30" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="60" y="20" width="10" height="10" fill="#879BEB"/>
+    <rect x="70" y="260" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="70" y="250" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="70" y="240" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="70" y="230" width="10" height="10" fill="#8297EA"/>
+    <rect x="70" y="220" width="10" height="10" fill="#F6F7FC"/>
+    <rect x="70" y="210" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="70" y="200" width="10" height="10" fill="#99AAEF"/>
+    <rect x="70" y="190" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="70" y="180" width="10" height="10" fill="#8297EA"/>
+    <rect x="70" y="170" width="10" height="10" fill="#5873E1"/>
+    <rect x="70" y="160" width="10" height="10" fill="#2A47D2"/>
+    <rect x="70" y="150" width="10" height="10" fill="#564BB6"/>
+    <rect x="70" y="140" width="10" height="10" fill="#7F4E9D"/>
+    <rect x="70" y="130" width="10" height="10" fill="#925091"/>
+    <rect x="70" y="120" width="10" height="10" fill="#A35287"/>
+    <rect x="70" y="110" width="10" height="10" fill="#9C518B"/>
+    <rect x="70" y="100" width="10" height="10" fill="#935091"/>
+    <rect x="70" y="90" width="10" height="10" fill="#794EA1"/>
+    <rect x="70" y="80" width="10" height="10" fill="#5B4BB4"/>
+    <rect x="70" y="70" width="10" height="10" fill="#2D47D0"/>
+    <rect x="70" y="60" width="10" height="10" fill="#5570E0"/>
+    <rect x="70" y="50" width="10" height="10" fill="#92A4ED"/>
+    <rect x="70" y="40" width="10" height="10" fill="#879BEB"/>
+    <rect x="70" y="30" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="70" y="20" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="80" y="260" width="10" height="10" fill="#F6F7FC"/>
+    <rect x="80" y="250" width="10" height="10" fill="#8C9FEC"/>
+    <rect x="80" y="240" width="10" height="10" fill="#99AAEF"/>
+    <rect x="80" y="230" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="80" y="220" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="80" y="210" width="10" height="10" fill="#99AAEF"/>
+    <rect x="80" y="200" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="80" y="190" width="10" height="10" fill="#879BEB"/>
+    <rect x="80" y="180" width="10" height="10" fill="#6079E3"/>
+    <rect x="80" y="170" width="10" height="10" fill="#294BD7"/>
+    <rect x="80" y="160" width="10" height="10" fill="#504ABA"/>
+    <rect x="80" y="150" width="10" height="10" fill="#814F9C"/>
+    <rect x="80" y="140" width="10" height="10" fill="#A55286"/>
+    <rect x="80" y="130" width="10" height="10" fill="#BC5477"/>
+    <rect x="80" y="120" width="10" height="10" fill="#C85570"/>
+    <rect x="80" y="110" width="10" height="10" fill="#C85570"/>
+    <rect x="80" y="100" width="10" height="10" fill="#BB5478"/>
+    <rect x="80" y="90" width="10" height="10" fill="#A75285"/>
+    <rect x="80" y="80" width="10" height="10" fill="#824F9B"/>
+    <rect x="80" y="70" width="10" height="10" fill="#514AB9"/>
+    <rect x="80" y="60" width="10" height="10" fill="#2E50D8"/>
+    <rect x="80" y="50" width="10" height="10" fill="#647DE3"/>
+    <rect x="80" y="40" width="10" height="10" fill="#6881E4"/>
+    <rect x="80" y="30" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="80" y="20" width="10" height="10" fill="#99AAEF"/>
+    <rect x="90" y="260" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="90" y="250" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="90" y="240" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="90" y="230" width="10" height="10" fill="#99AAEF"/>
+    <rect x="90" y="220" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="90" y="210" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="90" y="200" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="90" y="190" width="10" height="10" fill="#8C9FEC"/>
+    <rect x="90" y="180" width="10" height="10" fill="#5E78E2"/>
+    <rect x="90" y="170" width="10" height="10" fill="#3948C8"/>
+    <rect x="90" y="160" width="10" height="10" fill="#6E4DA7"/>
+    <rect x="90" y="150" width="10" height="10" fill="#9D518B"/>
+    <rect x="90" y="140" width="10" height="10" fill="#C35573"/>
+    <rect x="90" y="130" width="10" height="10" fill="#DA5765"/>
+    <rect x="90" y="120" width="10" height="10" fill="#E7585D"/>
+    <rect x="90" y="110" width="10" height="10" fill="#E6585D"/>
+    <rect x="90" y="100" width="10" height="10" fill="#DB5764"/>
+    <rect x="90" y="90" width="10" height="10" fill="#C35573"/>
+    <rect x="90" y="80" width="10" height="10" fill="#9E518A"/>
+    <rect x="90" y="70" width="10" height="10" fill="#6C4DA9"/>
+    <rect x="90" y="60" width="10" height="10" fill="#3047CE"/>
+    <rect x="90" y="50" width="10" height="10" fill="#506DDF"/>
+    <rect x="90" y="40" width="10" height="10" fill="#7E93E9"/>
+    <rect x="90" y="30" width="10" height="10" fill="#8C9FEC"/>
+    <rect x="90" y="20" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="100" y="260" width="10" height="10" fill="#879BEB"/>
+    <rect x="100" y="250" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="100" y="240" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="100" y="230" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="100" y="220" width="10" height="10" fill="#92A4ED"/>
+    <rect x="100" y="210" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="100" y="200" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="100" y="190" width="10" height="10" fill="#879BEB"/>
+    <rect x="100" y="180" width="10" height="10" fill="#405FDC"/>
+    <rect x="100" y="170" width="10" height="10" fill="#4B4ABD"/>
+    <rect x="100" y="160" width="10" height="10" fill="#844F9A"/>
+    <rect x="100" y="150" width="10" height="10" fill="#B1537E"/>
+    <rect x="100" y="140" width="10" height="10" fill="#D55668"/>
+    <rect x="100" y="130" width="10" height="10" fill="#ED5859"/>
+    <rect x="100" y="120" width="10" height="10" fill="#F95952"/>
+    <rect x="100" y="110" width="10" height="10" fill="#FB5A51"/>
+    <rect x="100" y="100" width="10" height="10" fill="#EE5859"/>
+    <rect x="100" y="90" width="10" height="10" fill="#D55668"/>
+    <rect x="100" y="80" width="10" height="10" fill="#B1537E"/>
+    <rect x="100" y="70" width="10" height="10" fill="#7F4E9D"/>
+    <rect x="100" y="60" width="10" height="10" fill="#4749C0"/>
+    <rect x="100" y="50" width="10" height="10" fill="#415FDC"/>
+    <rect x="100" y="40" width="10" height="10" fill="#92A4ED"/>
+    <rect x="100" y="30" width="10" height="10" fill="#99AAEF"/>
+    <rect x="100" y="20" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="110" y="260" width="10" height="10" fill="#99AAEF"/>
+    <rect x="110" y="250" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="110" y="240" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="110" y="230" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="110" y="220" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="110" y="210" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="110" y="200" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="110" y="190" width="10" height="10" fill="#8297EA"/>
+    <rect x="110" y="180" width="10" height="10" fill="#3B5ADB"/>
+    <rect x="110" y="170" width="10" height="10" fill="#4B4ABD"/>
+    <rect x="110" y="160" width="10" height="10" fill="#864F99"/>
+    <rect x="110" y="150" width="10" height="10" fill="#B8547A"/>
+    <rect x="110" y="140" width="10" height="10" fill="#DC5764"/>
+    <rect x="110" y="130" width="10" height="10" fill="#F15956"/>
+    <rect x="110" y="120" width="10" height="10" fill="#FD5A4F"/>
+    <rect x="110" y="110" width="10" height="10" fill="#FF5A4E"/>
+    <rect x="110" y="100" width="10" height="10" fill="#F35956"/>
+    <rect x="110" y="90" width="10" height="10" fill="#DB5764"/>
+    <rect x="110" y="80" width="10" height="10" fill="#B6537B"/>
+    <rect x="110" y="70" width="10" height="10" fill="#884F97"/>
+    <rect x="110" y="60" width="10" height="10" fill="#4549C1"/>
+    <rect x="110" y="50" width="10" height="10" fill="#3B5ADB"/>
+    <rect x="110" y="40" width="10" height="10" fill="#7E93E9"/>
+    <rect x="110" y="30" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="110" y="20" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="120" y="260" width="10" height="10" fill="#92A4ED"/>
+    <rect x="120" y="250" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="120" y="240" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="120" y="230" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="120" y="220" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="120" y="210" width="10" height="10" fill="#92A4ED"/>
+    <rect x="120" y="200" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="120" y="190" width="10" height="10" fill="#748AE7"/>
+    <rect x="120" y="180" width="10" height="10" fill="#3A59DB"/>
+    <rect x="120" y="170" width="10" height="10" fill="#4249C3"/>
+    <rect x="120" y="160" width="10" height="10" fill="#7B4E9F"/>
+    <rect x="120" y="150" width="10" height="10" fill="#B2537E"/>
+    <rect x="120" y="140" width="10" height="10" fill="#D55668"/>
+    <rect x="120" y="130" width="10" height="10" fill="#EE5859"/>
+    <rect x="120" y="120" width="10" height="10" fill="#F95952"/>
+    <rect x="120" y="110" width="10" height="10" fill="#F95952"/>
+    <rect x="120" y="100" width="10" height="10" fill="#ED5859"/>
+    <rect x="120" y="90" width="10" height="10" fill="#D65668"/>
+    <rect x="120" y="80" width="10" height="10" fill="#B0537F"/>
+    <rect x="120" y="70" width="10" height="10" fill="#844F9A"/>
+    <rect x="120" y="60" width="10" height="10" fill="#3D48C6"/>
+    <rect x="120" y="50" width="10" height="10" fill="#4563DD"/>
+    <rect x="120" y="40" width="10" height="10" fill="#7A90E8"/>
+    <rect x="120" y="30" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="120" y="20" width="10" height="10" fill="#99AAEF"/>
+    <rect x="130" y="260" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="130" y="250" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="130" y="240" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="130" y="230" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="130" y="220" width="10" height="10" fill="#99AAEF"/>
+    <rect x="130" y="210" width="10" height="10" fill="#99AAEF"/>
+    <rect x="130" y="200" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="130" y="190" width="10" height="10" fill="#7E93E9"/>
+    <rect x="130" y="180" width="10" height="10" fill="#526EE0"/>
+    <rect x="130" y="170" width="10" height="10" fill="#3B48C7"/>
+    <rect x="130" y="160" width="10" height="10" fill="#6F4DA7"/>
+    <rect x="130" y="150" width="10" height="10" fill="#A05188"/>
+    <rect x="130" y="140" width="10" height="10" fill="#C55572"/>
+    <rect x="130" y="130" width="10" height="10" fill="#DA5765"/>
+    <rect x="130" y="120" width="10" height="10" fill="#E7585D"/>
+    <rect x="130" y="110" width="10" height="10" fill="#E6585E"/>
+    <rect x="130" y="100" width="10" height="10" fill="#DB5764"/>
+    <rect x="130" y="90" width="10" height="10" fill="#C45572"/>
+    <rect x="130" y="80" width="10" height="10" fill="#9B518C"/>
+    <rect x="130" y="70" width="10" height="10" fill="#704DA7"/>
+    <rect x="130" y="60" width="10" height="10" fill="#3247CD"/>
+    <rect x="130" y="50" width="10" height="10" fill="#5873E1"/>
+    <rect x="130" y="40" width="10" height="10" fill="#99AAEF"/>
+    <rect x="130" y="30" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="130" y="20" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="140" y="260" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="140" y="250" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="140" y="240" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="140" y="230" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="140" y="220" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="140" y="210" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="140" y="200" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="140" y="190" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="140" y="180" width="10" height="10" fill="#5E78E2"/>
+    <rect x="140" y="170" width="10" height="10" fill="#2B4DD8"/>
+    <rect x="140" y="160" width="10" height="10" fill="#4C4ABD"/>
+    <rect x="140" y="150" width="10" height="10" fill="#824F9B"/>
+    <rect x="140" y="140" width="10" height="10" fill="#A55286"/>
+    <rect x="140" y="130" width="10" height="10" fill="#BC5477"/>
+    <rect x="140" y="120" width="10" height="10" fill="#C85570"/>
+    <rect x="140" y="110" width="10" height="10" fill="#CA556F"/>
+    <rect x="140" y="100" width="10" height="10" fill="#BF5476"/>
+    <rect x="140" y="90" width="10" height="10" fill="#A55286"/>
+    <rect x="140" y="80" width="10" height="10" fill="#804E9C"/>
+    <rect x="140" y="70" width="10" height="10" fill="#4E4ABB"/>
+    <rect x="140" y="60" width="10" height="10" fill="#3858DA"/>
+    <rect x="140" y="50" width="10" height="10" fill="#667FE4"/>
+    <rect x="140" y="40" width="10" height="10" fill="#99AAEF"/>
+    <rect x="140" y="30" width="10" height="10" fill="#92A4ED"/>
+    <rect x="140" y="20" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="150" y="260" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="150" y="250" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="150" y="240" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="150" y="230" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="150" y="220" width="10" height="10" fill="#99AAEF"/>
+    <rect x="150" y="210" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="150" y="200" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="150" y="190" width="10" height="10" fill="#92A4ED"/>
+    <rect x="150" y="180" width="10" height="10" fill="#8297EA"/>
+    <rect x="150" y="170" width="10" height="10" fill="#536FE0"/>
+    <rect x="150" y="160" width="10" height="10" fill="#2846D3"/>
+    <rect x="150" y="150" width="10" height="10" fill="#514ABA"/>
+    <rect x="150" y="140" width="10" height="10" fill="#7D4E9E"/>
+    <rect x="150" y="130" width="10" height="10" fill="#935091"/>
+    <rect x="150" y="120" width="10" height="10" fill="#A05189"/>
+    <rect x="150" y="110" width="10" height="10" fill="#9E518A"/>
+    <rect x="150" y="100" width="10" height="10" fill="#945090"/>
+    <rect x="150" y="90" width="10" height="10" fill="#774EA2"/>
+    <rect x="150" y="80" width="10" height="10" fill="#574BB6"/>
+    <rect x="150" y="70" width="10" height="10" fill="#2947D2"/>
+    <rect x="150" y="60" width="10" height="10" fill="#536FE0"/>
+    <rect x="150" y="50" width="10" height="10" fill="#778DE7"/>
+    <rect x="150" y="40" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="150" y="30" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="150" y="20" width="10" height="10" fill="#99AAEF"/>
+    <rect x="160" y="260" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="160" y="250" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="160" y="240" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="160" y="230" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="160" y="220" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="160" y="210" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="160" y="200" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="160" y="190" width="10" height="10" fill="#99AAEF"/>
+    <rect x="160" y="180" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="160" y="170" width="10" height="10" fill="#647DE3"/>
+    <rect x="160" y="160" width="10" height="10" fill="#4B68DE"/>
+    <rect x="160" y="150" width="10" height="10" fill="#2646D4"/>
+    <rect x="160" y="140" width="10" height="10" fill="#4349C2"/>
+    <rect x="160" y="130" width="10" height="10" fill="#604CB0"/>
+    <rect x="160" y="120" width="10" height="10" fill="#6B4DA9"/>
+    <rect x="160" y="110" width="10" height="10" fill="#6A4CAA"/>
+    <rect x="160" y="100" width="10" height="10" fill="#5E4BB1"/>
+    <rect x="160" y="90" width="10" height="10" fill="#4649C0"/>
+    <rect x="160" y="80" width="10" height="10" fill="#2548D6"/>
+    <rect x="160" y="70" width="10" height="10" fill="#5570E0"/>
+    <rect x="160" y="60" width="10" height="10" fill="#7A90E8"/>
+    <rect x="160" y="50" width="10" height="10" fill="#92A4ED"/>
+    <rect x="160" y="40" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="160" y="30" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="160" y="20" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="170" y="260" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="170" y="250" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="170" y="240" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="170" y="230" width="10" height="10" fill="#F6F7FC"/>
+    <rect x="170" y="220" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="170" y="210" width="10" height="10" fill="#99AAEF"/>
+    <rect x="170" y="200" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="170" y="190" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="170" y="180" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="170" y="170" width="10" height="10" fill="#7E93E9"/>
+    <rect x="170" y="160" width="10" height="10" fill="#8C9FEC"/>
+    <rect x="170" y="150" width="10" height="10" fill="#5E78E2"/>
+    <rect x="170" y="140" width="10" height="10" fill="#3A59DB"/>
+    <rect x="170" y="130" width="10" height="10" fill="#2649D7"/>
+    <rect x="170" y="120" width="10" height="10" fill="#3047CE"/>
+    <rect x="170" y="110" width="10" height="10" fill="#2B47D1"/>
+    <rect x="170" y="100" width="10" height="10" fill="#2D4FD8"/>
+    <rect x="170" y="90" width="10" height="10" fill="#3656DA"/>
+    <rect x="170" y="80" width="10" height="10" fill="#627BE3"/>
+    <rect x="170" y="70" width="10" height="10" fill="#6B83E5"/>
+    <rect x="170" y="60" width="10" height="10" fill="#92A4ED"/>
+    <rect x="170" y="50" width="10" height="10" fill="#92A4ED"/>
+    <rect x="170" y="40" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="170" y="30" width="10" height="10" fill="#92A4ED"/>
+    <rect x="170" y="20" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="180" y="260" width="10" height="10" fill="#F6F7FC"/>
+    <rect x="180" y="250" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="180" y="240" width="10" height="10" fill="#99AAEF"/>
+    <rect x="180" y="230" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="180" y="220" width="10" height="10" fill="#99AAEF"/>
+    <rect x="180" y="210" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="180" y="200" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="180" y="190" width="10" height="10" fill="#99AAEF"/>
+    <rect x="180" y="180" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="180" y="170" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="180" y="160" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="180" y="150" width="10" height="10" fill="#879BEB"/>
+    <rect x="180" y="140" width="10" height="10" fill="#5E78E2"/>
+    <rect x="180" y="130" width="10" height="10" fill="#6B83E5"/>
+    <rect x="180" y="120" width="10" height="10" fill="#5E78E2"/>
+    <rect x="180" y="110" width="10" height="10" fill="#5873E1"/>
+    <rect x="180" y="100" width="10" height="10" fill="#627BE3"/>
+    <rect x="180" y="90" width="10" height="10" fill="#748AE7"/>
+    <rect x="180" y="80" width="10" height="10" fill="#879BEB"/>
+    <rect x="180" y="70" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="180" y="60" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="180" y="50" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="180" y="40" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="180" y="30" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="180" y="20" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="190" y="260" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="190" y="250" width="10" height="10" fill="#99AAEF"/>
+    <rect x="190" y="240" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="190" y="230" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="190" y="220" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="190" y="210" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="190" y="200" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="190" y="190" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="190" y="180" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="190" y="170" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="190" y="160" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="190" y="150" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="190" y="140" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="190" y="130" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="190" y="120" width="10" height="10" fill="#8C9FEC"/>
+    <rect x="190" y="110" width="10" height="10" fill="#99AAEF"/>
+    <rect x="190" y="100" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="190" y="90" width="10" height="10" fill="#99AAEF"/>
+    <rect x="190" y="80" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="190" y="70" width="10" height="10" fill="#99AAEF"/>
+    <rect x="190" y="60" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="190" y="50" width="10" height="10" fill="#99AAEF"/>
+    <rect x="190" y="40" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="190" y="30" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="190" y="20" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="200" y="260" width="10" height="10" fill="#F6F7FC"/>
+    <rect x="200" y="250" width="10" height="10" fill="#8C9FEC"/>
+    <rect x="200" y="240" width="10" height="10" fill="#879BEB"/>
+    <rect x="200" y="230" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="200" y="220" width="10" height="10" fill="#99AAEF"/>
+    <rect x="200" y="210" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="200" y="200" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="200" y="190" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="200" y="180" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="200" y="170" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="200" y="160" width="10" height="10" fill="#F6F7FC"/>
+    <rect x="200" y="150" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="200" y="140" width="10" height="10" fill="#879BEB"/>
+    <rect x="200" y="130" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="200" y="120" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="200" y="110" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="200" y="100" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="200" y="90" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="200" y="80" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="200" y="70" width="10" height="10" fill="#99AAEF"/>
+    <rect x="200" y="60" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="200" y="50" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="200" y="40" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="200" y="30" width="10" height="10" fill="#F6F7FC"/>
+    <rect x="200" y="20" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="210" y="260" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="210" y="250" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="210" y="240" width="10" height="10" fill="#99AAEF"/>
+    <rect x="210" y="230" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="210" y="220" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="210" y="210" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="210" y="200" width="10" height="10" fill="#F6F7FC"/>
+    <rect x="210" y="190" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="210" y="180" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="210" y="170" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="210" y="160" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="210" y="150" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="210" y="140" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="210" y="130" width="10" height="10" fill="#8297EA"/>
+    <rect x="210" y="120" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="210" y="110" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="210" y="100" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="210" y="90" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="210" y="80" width="10" height="10" fill="#92A4ED"/>
+    <rect x="210" y="70" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="210" y="60" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="210" y="50" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="210" y="40" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="210" y="30" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="210" y="20" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="220" y="260" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="220" y="250" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="220" y="240" width="10" height="10" fill="#92A4ED"/>
+    <rect x="220" y="230" width="10" height="10" fill="#99AAEF"/>
+    <rect x="220" y="220" width="10" height="10" fill="#F6F7FC"/>
+    <rect x="220" y="210" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="220" y="200" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="220" y="190" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="220" y="180" width="10" height="10" fill="#99AAEF"/>
+    <rect x="220" y="170" width="10" height="10" fill="#92A4ED"/>
+    <rect x="220" y="160" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="220" y="150" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="220" y="140" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="220" y="130" width="10" height="10" fill="#99AAEF"/>
+    <rect x="220" y="120" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="220" y="110" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="220" y="100" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="220" y="90" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="220" y="80" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="220" y="70" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="220" y="60" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="220" y="50" width="10" height="10" fill="#99AAEF"/>
+    <rect x="220" y="40" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="220" y="30" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="220" y="20" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="230" y="260" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="230" y="250" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="230" y="240" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="230" y="230" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="230" y="220" width="10" height="10" fill="#AF537F"/>
+    <rect x="230" y="210" width="10" height="10" fill="#B1537E"/>
+    <rect x="230" y="200" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="230" y="190" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="230" y="180" width="10" height="10" fill="#7E93E9"/>
+    <rect x="230" y="170" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="230" y="160" width="10" height="10" fill="#99AAEF"/>
+    <rect x="230" y="150" width="10" height="10" fill="#99AAEF"/>
+    <rect x="230" y="140" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="230" y="130" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="230" y="120" width="10" height="10" fill="#99AAEF"/>
+    <rect x="230" y="110" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="230" y="100" width="10" height="10" fill="#99AAEF"/>
+    <rect x="230" y="90" width="10" height="10" fill="#99AAEF"/>
+    <rect x="230" y="80" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="230" y="70" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="230" y="60" width="10" height="10" fill="#99AAEF"/>
+    <rect x="230" y="50" width="10" height="10" fill="#92A4ED"/>
+    <rect x="230" y="40" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="230" y="30" width="10" height="10" fill="#8C9FEC"/>
+    <rect x="230" y="20" width="10" height="10" fill="#99AAEF"/>
+    <rect x="240" y="260" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="240" y="250" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="240" y="240" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="240" y="230" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="240" y="220" width="10" height="10" fill="#B0537F"/>
+    <rect x="240" y="210" width="10" height="10" fill="#AE5380"/>
+    <rect x="240" y="200" width="10" height="10" fill="#99AAEF"/>
+    <rect x="240" y="190" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="240" y="180" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="240" y="170" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="240" y="160" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="240" y="150" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="240" y="140" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="240" y="130" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="240" y="120" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="240" y="110" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="240" y="100" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="240" y="90" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="240" y="80" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="240" y="70" width="10" height="10" fill="#99AAEF"/>
+    <rect x="240" y="60" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="240" y="50" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="240" y="40" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="240" y="30" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="240" y="20" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="250" y="260" width="10" height="10" fill="#99AAEF"/>
+    <rect x="250" y="250" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="250" y="240" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="250" y="230" width="10" height="10" fill="#92A4ED"/>
+    <rect x="250" y="220" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="250" y="210" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="250" y="200" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="250" y="190" width="10" height="10" fill="#99AAEF"/>
+    <rect x="250" y="180" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="250" y="170" width="10" height="10" fill="#92A4ED"/>
+    <rect x="250" y="160" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="250" y="150" width="10" height="10" fill="#F6F7FC"/>
+    <rect x="250" y="140" width="10" height="10" fill="#99AAEF"/>
+    <rect x="250" y="130" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="250" y="120" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="250" y="110" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="250" y="100" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="250" y="90" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="250" y="80" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="250" y="70" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="250" y="60" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="250" y="50" width="10" height="10" fill="#99AAEF"/>
+    <rect x="250" y="40" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="250" y="30" width="10" height="10" fill="#F6F7FC"/>
+    <rect x="250" y="20" width="10" height="10" fill="#99AAEF"/>
+    <rect x="260" y="260" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="260" y="250" width="10" height="10" fill="#92A4ED"/>
+    <rect x="260" y="240" width="10" height="10" fill="#92A4ED"/>
+    <rect x="260" y="230" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="260" y="220" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="260" y="210" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="260" y="200" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="260" y="190" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="260" y="180" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="260" y="170" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="260" y="160" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="260" y="150" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="260" y="140" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="260" y="130" width="10" height="10" fill="#8C9FEC"/>
+    <rect x="260" y="120" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="260" y="110" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="260" y="100" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="260" y="90" width="10" height="10" fill="#F6F7FC"/>
+    <rect x="260" y="80" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="260" y="70" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="260" y="60" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="260" y="50" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="260" y="40" width="10" height="10" fill="#F6F7FC"/>
+    <rect x="260" y="30" width="10" height="10" fill="#99AAEF"/>
+    <rect x="260" y="20" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="270" y="260" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="270" y="250" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="270" y="240" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="270" y="230" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="270" y="220" width="10" height="10" fill="#F6F7FC"/>
+    <rect x="270" y="210" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="270" y="200" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="270" y="190" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="270" y="180" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="270" y="170" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="270" y="160" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="270" y="150" width="10" height="10" fill="#99AAEF"/>
+    <rect x="270" y="140" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="270" y="130" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="270" y="120" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="270" y="110" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="270" y="100" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="270" y="90" width="10" height="10" fill="#99AAEF"/>
+    <rect x="270" y="80" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="270" y="70" width="10" height="10" fill="#99AAEF"/>
+    <rect x="270" y="60" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="270" y="50" width="10" height="10" fill="#99AAEF"/>
+    <rect x="270" y="40" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="270" y="30" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="270" y="20" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="280" y="260" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="280" y="250" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="280" y="240" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="280" y="230" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="280" y="220" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="280" y="210" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="280" y="200" width="10" height="10" fill="#99AAEF"/>
+    <rect x="280" y="190" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="280" y="180" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="280" y="170" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="280" y="160" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="280" y="150" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="280" y="140" width="10" height="10" fill="#A1B1F0"/>
+    <rect x="280" y="130" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="280" y="120" width="10" height="10" fill="#C9D3F9"/>
+    <rect x="280" y="110" width="10" height="10" fill="#99AAEF"/>
+    <rect x="280" y="100" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="280" y="90" width="10" height="10" fill="#99AAEF"/>
+    <rect x="280" y="80" width="10" height="10" fill="#92A4ED"/>
+    <rect x="280" y="70" width="10" height="10" fill="#92A4ED"/>
+    <rect x="280" y="60" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="280" y="50" width="10" height="10" fill="#99AAEF"/>
+    <rect x="280" y="40" width="10" height="10" fill="#B8C4F5"/>
+    <rect x="280" y="30" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="280" y="20" width="10" height="10" fill="#ABB9F2"/>
+    <rect x="40" y="20" width="250" height="250" fill="none" stroke="#CDD2E6"/>
+    <circle cx="240.0" cy="220.0" r="14" fill="none" stroke="#D63A2F" stroke-width="2.5"/>
+    <text x="165" y="292" text-anchor="middle" font-size="11" fill="#5A6080">published heatmap, 4 km cells, no user names</text>
+    <g font-size="13" fill="#1B1F3B">
+    <text x="330" y="60" font-weight="700" fill="#2346D6">The big blurry hotspot</text><text x="330" y="80" font-size="12" fill="#2A2F4F">a city: thousands of runners, nothing unusual</text>
+    <text x="330" y="130" font-weight="700" fill="#D63A2F">The small sharp hotspot (circled)</text><text x="330" y="150" font-size="12" fill="#2A2F4F">a few people running the same loop, far from any town:</text><text x="330" y="168" font-size="12" fill="#2A2F4F">6,002 points where a typical remote cell has about 1</text>
+    <text x="330" y="218" font-weight="700" fill="#1B1F3B">What leaked</text><text x="330" y="238" font-size="12" fill="#2A2F4F">not who these people are, but where they are, and that</text><text x="330" y="256" font-size="12" fill="#2A2F4F">something worth noticing exists there</text>
+    </g></svg>
+  <figcaption>No individual is identified, yet the aggregate reveals that a small group regularly exercises at one specific remote spot. Simulated data from the code above.</figcaption>
+</figure>
+
+<p>The anonymization worked exactly as designed. The harm came from what the <em>pattern</em> revealed when combined with outside knowledge. Removing names is necessary, but it doesn&rsquo;t guarantee privacy. Before publishing any aggregate, ask what it reveals about small groups, especially in places or slices where only a few people contribute.</p>
+
+<p>Both cases share a shape: a narrow, defensible-sounding design choice (match historical distributions; strip identities) with consequences nobody checked for. That&rsquo;s why responsible AI needs a deliberate process, not just good intentions.</p>
+
+<h3>A framework for responsible AI</h3>
+
+<p><strong>1. Discover where bias can enter.</strong> Bias can come in at almost every stage covered in this series:</p>
+
+<ul>
+  <li><strong>Training data</strong> that doesn&rsquo;t represent the people the model will serve (Article 4&rsquo;s sampling).</li>
+  <li><strong>Labels</strong> that reflect annotators&rsquo; assumptions, or historical decisions that were themselves biased (Article 4).</li>
+  <li><strong>Features</strong> that act as proxies for protected attributes, such as zip code standing in for race or income (Article 5).</li>
+  <li><strong>The objective</strong>, as in the exam case: optimizing a group-level target can be unfair to individuals.</li>
+  <li><strong>Evaluation</strong> that reports one overall number and hides poor results for small groups (Article 6&rsquo;s slices).</li>
+</ul>
+
+<p>Here&rsquo;s how labels and a proxy feature combine. In this simulated lending dataset, both groups have exactly the same true ability to repay. But historical records wrongly marked 15% of group B&rsquo;s good loans as defaults (for example, because of harsher collection practices). The model never sees the group directly, only income, debt ratio, and zip region:</p>
+
+<pre><code>import numpy as np
+import pandas as pd
+from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.metrics import roc_auc_score
+from sklearn.model_selection import train_test_split
+
+rng = np.random.default_rng(0)
+n = 40_000
+group = np.where(rng.random(n) &lt; 0.12, "B", "A")               # group B is a 12% minority
+income = rng.lognormal(10.8, 0.4, n)
+debt_ratio = rng.uniform(0.05, 0.6, n)
+# Zip region: most of group B lives in regions 7-9; most of group A elsewhere
+zip_region = np.where(group == "B", rng.choice(10, n, p=[.02]*7 + [.3, .29, .27]),
+                      rng.choice(10, n, p=[.13]*7 + [.03, .03, .03]))
+# True ability to repay depends only on income and debt, identically for both groups...
+p_repay = 1 / (1 + np.exp(-(1.2 * np.log(income / 40_000) - 4 * debt_ratio + 2.2)))
+repaid = rng.random(n) &lt; p_repay
+# ...but historical records marked 15% of group B's good loans as "defaulted" (biased collection practices)
+recorded = repaid &amp; ~((group == "B") &amp; (rng.random(n) &lt; 0.15))
+
+df = pd.DataFrame({"income": income, "debt_ratio": debt_ratio, "zip_region": zip_region,
+                   "group": group, "truly_repays": repaid, "label": recorded})
+train, test = train_test_split(df, test_size=0.3, random_state=0)
+
+def evaluate(features):
+    model = HistGradientBoostingClassifier(random_state=0).fit(train[features], train["label"])
+    t = test.assign(approved=model.predict_proba(test[features])[:, 1] &gt; 0.7)
+    rows = []
+    for g, part in t.groupby("group"):
+        good = part[part.truly_repays]                         # people who really would repay
+        rows.append((g, len(part), part.approved.mean(), good.approved.mean()))
+    return pd.DataFrame(rows, columns=["group", "applicants", "approval rate", "approved if truly repays"])
+
+print("model WITH zip_region (group itself is never a feature):")
+print(evaluate(["income", "debt_ratio", "zip_region"]).round(3).to_string(index=False))
+print("\nmodel WITHOUT zip_region:")
+print(evaluate(["income", "debt_ratio"]).round(3).to_string(index=False))
+
+proxy_auc = roc_auc_score(df.group == "B", df.zip_region &gt;= 7)
+print(f"\nhow well zip_region alone identifies group B (ROC AUC): {proxy_auc:.2f}")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>model WITH zip_region (group itself is never a feature):
+group  applicants  approval rate  approved if truly repays
+    A       10554          0.594                     0.668
+    B        1446          0.504                     0.565
+
+model WITHOUT zip_region:
+group  applicants  approval rate  approved if truly repays
+    A       10554          0.576                     0.651
+    B        1446          0.581                     0.649
+
+how well zip_region alone identifies group B (ROC AUC): 0.89</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 270" role="img" aria-label="Among applicants who would truly repay, the share approved. With the zip region feature: group A 66.8 percent, group B 56.5 percent. Without it: group A 65.1 percent, group B 64.9 percent. The gap of about 10 points disappears." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <rect x="560" y="10" width="14" height="14" rx="3" fill="#2346D6"/><text x="580" y="22" font-size="12" fill="#2A2F4F">group A (88%)</text>
+    <rect x="690" y="10" width="14" height="14" rx="3" fill="#FF5A4E"/><text x="710" y="22" font-size="12" fill="#2A2F4F">group B (12%)</text>
+    <line x1="80" y1="172.0" x2="800" y2="172.0" stroke="#E2E5F1"/><text x="72" y="176.0" text-anchor="end" font-size="11" fill="#5A6080">20%</text>
+    <line x1="80" y1="124.0" x2="800" y2="124.0" stroke="#E2E5F1"/><text x="72" y="128.0" text-anchor="end" font-size="11" fill="#5A6080">40%</text>
+    <line x1="80" y1="76.0" x2="800" y2="76.0" stroke="#E2E5F1"/><text x="72" y="80.0" text-anchor="end" font-size="11" fill="#5A6080">60%</text>
+    <line x1="80" y1="220" x2="800" y2="220" stroke="#5A6080"/>
+    <rect x="190" y="59.7" width="76" height="160.3" rx="4" fill="#2346D6"/>
+    <rect x="274" y="84.4" width="76" height="135.6" rx="4" fill="#FF5A4E"/>
+    <text x="228" y="53.7" text-anchor="middle" font-size="12" font-weight="700" fill="#2346D6">66.8%</text>
+    <text x="312" y="78.4" text-anchor="middle" font-size="12" font-weight="700" fill="#D63A2F">56.5%</text>
+    <text x="270" y="242" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">model with zip_region</text>
+    <rect x="510" y="63.8" width="76" height="156.2" rx="4" fill="#2346D6"/>
+    <rect x="594" y="64.2" width="76" height="155.8" rx="4" fill="#FF5A4E"/>
+    <text x="548" y="57.8" text-anchor="middle" font-size="12" font-weight="700" fill="#2346D6">65.1%</text>
+    <text x="632" y="58.2" text-anchor="middle" font-size="12" font-weight="700" fill="#D63A2F">64.9%</text>
+    <text x="590" y="242" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">model without zip_region</text>
+    <text x="440" y="264" text-anchor="middle" font-size="11" fill="#5A6080">share approved among applicants who would truly repay (equal opportunity)</text>
+    </svg>
+  <figcaption>Even without seeing group membership, the model used zip region to reproduce the bias in its historical labels. Removing the proxy closed the gap here. Numbers from the code above.</figcaption>
+</figure>
+
+<p>With zip region available, creditworthy applicants in group B were approved about 10 points less often than equally creditworthy applicants in group A, even though group was never a feature. Zip region identified group B with an AUC of 0.89, so the model learned the bias in the labels through it. Removing zip region closed the gap.</p>
+
+<p>Two cautions. Removing one proxy doesn&rsquo;t guarantee fairness, because other features can carry the same information; always measure outcomes by group, as this code does. And &ldquo;fair&rdquo; has several competing definitions. This example uses <em>equal opportunity</em> (equal approval rates among people who would truly repay); others compare overall approval rates or error rates, and they generally can&rsquo;t all be satisfied at once. Choosing which one matters for a given product is a decision to make explicitly, with stakeholders. Open-source toolkits such as Fairlearn and IBM&rsquo;s AI Fairness 360 compute these metrics and offer mitigation methods.</p>
+
+<p><strong>2. Understand the limits of data-driven approaches.</strong> A model trained on historical data learns history, including its inequities. If past hiring favored one group, a model trained on past hires learns to favor that group too, and calls it accuracy. Data alone can&rsquo;t tell you whether a pattern is a fact about the world or a record of past unfairness. That judgment needs social, economic, and domain context, from SMEs and from the communities affected.</p>
+
+<p><strong>3. Understand the trade-offs.</strong> Some techniques that are good for other reasons can quietly hurt small groups.</p>
+
+<p><em>Privacy versus accuracy for small groups.</em> <strong>Differential privacy</strong> protects individuals by adding carefully calibrated random noise, so no single person&rsquo;s data noticeably changes the result. The noise is about the same size regardless of group size, so it swamps small groups. Here&rsquo;s the basic Laplace mechanism applied to counts:</p>
+
+<pre><code>import numpy as np
+
+rng = np.random.default_rng(0)
+EPSILON = 0.5          # privacy budget: smaller = more private = more noise
+
+def private_count(true_count):
+    # Laplace mechanism: adding or removing one person changes a count by at most 1,
+    # so noise with scale 1/epsilon hides any single individual's presence
+    return true_count + rng.laplace(scale=1 / EPSILON)
+
+for name, count in [("large group", 50_000), ("medium group", 2_000), ("small group", 40)]:
+    errors = [abs(private_count(count) - count) / count for _ in range(10_000)]
+    print(f"{name:&lt;13} ({count:&gt;6,} people): typical error {np.median(errors):.3%} of the true count")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>large group   (50,000 people): typical error 0.003% of the true count
+medium group  ( 2,000 people): typical error 0.067% of the true count
+small group   (    40 people): typical error 3.435% of the true count</code></pre>
+
+<p>The same privacy noise is invisible for a group of 50,000 and noticeable for a group of 40. Research on differentially private model training found the same pattern: accuracy drops much more for underrepresented classes and subgroups, and a model that is already unfair becomes more so.<details class="note"><summary>5</summary><span class="note-body">Bagdasaryan, E., Poursaeed, O. and Shmatikov, V. (2019). &ldquo;Differential Privacy Has Disparate Impact on Model Accuracy.&rdquo; NeurIPS 2019.</span></details> That doesn&rsquo;t mean you should drop privacy protections. It means you should measure the effect on small groups and decide knowingly.</p>
+
+<p><em>Compression versus fairness.</em> The compression techniques from Article 7 are judged by overall accuracy, which hides who pays for the savings. In this example, the digit 8 is made rare in the training data, then the model is pruned:</p>
+
+<pre><code>import copy
+import numpy as np
+import torch
+from torch import nn
+from torch.nn.utils import prune
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+
+torch.manual_seed(0)
+X, y = load_digits(return_X_y=True)
+X_tr, X_te, y_tr, y_te = train_test_split(X / 16.0, y, test_size=0.4, random_state=0, stratify=y)
+
+# Make digit 8 rare in training: keep only 1 in 8 of its examples (the "long tail")
+rng = np.random.default_rng(0)
+keep = (y_tr != 8) | (rng.random(len(y_tr)) &lt; 0.125)
+X_tr, y_tr = torch.tensor(X_tr[keep], dtype=torch.float32), torch.tensor(y_tr[keep])
+X_te, y_te = torch.tensor(X_te, dtype=torch.float32), torch.tensor(y_te)
+
+def train(model, epochs):
+    opt = torch.optim.Adam(model.parameters(), lr=1e-3)
+    for _ in range(epochs):
+        opt.zero_grad()
+        nn.functional.cross_entropy(model(X_tr), y_tr).backward()
+        opt.step()
+    return model
+
+def report(name, model):
+    with torch.no_grad():
+        pred = model(X_te).argmax(1)
+    rare = y_te == 8
+    print(f"{name:&lt;22} overall {(pred == y_te).float().mean():.1%}   common digits {(pred[~rare] == y_te[~rare]).float().mean():.1%}"
+          f"   rare digit 8 {(pred[rare] == y_te[rare]).float().mean():.1%}")
+
+base = train(nn.Sequential(nn.Linear(64, 256), nn.ReLU(), nn.Linear(256, 10)), 400)
+report("original", base)
+for amount in [0.7, 0.8]:
+    pruned = copy.deepcopy(base)
+    prune.global_unstructured([(pruned[0], "weight"), (pruned[2], "weight")],
+                              pruning_method=prune.L1Unstructured, amount=amount)
+    train(pruned, 50)                                   # brief fine-tune after pruning
+    report(f"pruned {amount:.0%} + fine-tune", pruned)</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>original               overall 94.9%   common digits 98.6%   rare digit 8 60.0%
+pruned 70% + fine-tune overall 92.9%   common digits 98.0%   rare digit 8 45.7%
+pruned 80% + fine-tune overall 89.8%   common digits 95.4%   rare digit 8 38.6%</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 270" role="img" aria-label="Accuracy on common digits and on the rare digit 8. Original model: 98.6 and 60.0 percent. After pruning 70 percent of weights and fine-tuning: 98.0 and 45.7. After pruning 80 percent: 95.4 and 38.6. Common digits barely move while the rare digit loses over 20 points." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <rect x="540" y="10" width="14" height="14" rx="3" fill="#12B886"/><text x="560" y="22" font-size="12" fill="#2A2F4F">common digits</text>
+    <rect x="670" y="10" width="14" height="14" rx="3" fill="#7A4BD8"/><text x="690" y="22" font-size="12" fill="#2A2F4F">rare digit 8</text>
+    <line x1="80" y1="175.0" x2="800" y2="175.0" stroke="#E2E5F1"/><text x="72" y="179.0" text-anchor="end" font-size="11" fill="#5A6080">25%</text>
+    <line x1="80" y1="130.0" x2="800" y2="130.0" stroke="#E2E5F1"/><text x="72" y="134.0" text-anchor="end" font-size="11" fill="#5A6080">50%</text>
+    <line x1="80" y1="85.0" x2="800" y2="85.0" stroke="#E2E5F1"/><text x="72" y="89.0" text-anchor="end" font-size="11" fill="#5A6080">75%</text>
+    <line x1="80" y1="40.0" x2="800" y2="40.0" stroke="#E2E5F1"/><text x="72" y="44.0" text-anchor="end" font-size="11" fill="#5A6080">100%</text>
+    <line x1="80" y1="220" x2="800" y2="220" stroke="#5A6080"/>
+    <rect x="130" y="42.5" width="64" height="177.5" rx="4" fill="#12B886"/>
+    <rect x="206" y="112.0" width="64" height="108.0" rx="4" fill="#7A4BD8"/>
+    <text x="162" y="36.5" text-anchor="middle" font-size="12" font-weight="700" fill="#087A57">98.6%</text>
+    <text x="238" y="106.0" text-anchor="middle" font-size="12" font-weight="700" fill="#7A4BD8">60.0%</text>
+    <text x="200" y="242" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">original</text>
+    <rect x="360" y="43.6" width="64" height="176.4" rx="4" fill="#12B886"/>
+    <rect x="436" y="137.7" width="64" height="82.3" rx="4" fill="#7A4BD8"/>
+    <text x="392" y="37.6" text-anchor="middle" font-size="12" font-weight="700" fill="#087A57">98.0%</text>
+    <text x="468" y="131.7" text-anchor="middle" font-size="12" font-weight="700" fill="#7A4BD8">45.7%</text>
+    <text x="430" y="242" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">pruned 70%</text>
+    <rect x="590" y="48.3" width="64" height="171.7" rx="4" fill="#12B886"/>
+    <rect x="666" y="150.5" width="64" height="69.5" rx="4" fill="#7A4BD8"/>
+    <text x="622" y="42.3" text-anchor="middle" font-size="12" font-weight="700" fill="#087A57">95.4%</text>
+    <text x="698" y="144.5" text-anchor="middle" font-size="12" font-weight="700" fill="#7A4BD8">38.6%</text>
+    <text x="660" y="242" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">pruned 80%</text>
+    <text x="440" y="264" text-anchor="middle" font-size="11" fill="#5A6080">pruned models were fine-tuned briefly after pruning</text>
+    </svg>
+  <figcaption>Pruning 70% of weights cost the common digits 0.6 points and the rare digit over 14. Overall accuracy (92.9% vs 94.9%) hides most of that. Numbers from the code above.</figcaption>
+</figure>
+
+<p>The rare class lost far more than the overall number suggests, because the weights that matter for rare patterns are exactly the ones that look unimportant when judged by their contribution to the average. Research on compressed image models found the same thing: pruning and quantization disproportionately harm a small subset of examples, often from the underrepresented long tail.<details class="note"><summary>6</summary><span class="note-body">Hooker, S., Courville, A., Clark, G., Dauphin, Y. and Frome, A. (2019). &ldquo;What Do Compressed Deep Neural Networks Forget?&rdquo; arXiv:1911.05248. The authors call these examples &ldquo;Pruning Identified Exemplars.&rdquo;</span></details> Always evaluate compressed models by slice, as Article 7 warned.</p>
+
+<p><strong>4. Act early.</strong> Bias found during data collection or feature design is cheap to fix: change the sampling, drop a proxy, relabel. Found after launch, it means a rebuilt model, harm already done to real people, and possibly regulatory and reputational damage. As with data leakage in Article 5, the earlier you look, the cheaper the fix.</p>
+
+<p><strong>5. Create model cards.</strong> A <strong>model card</strong> is a short document published with a model that states what it&rsquo;s for, what it isn&rsquo;t for, how it was evaluated (broken down by relevant groups), and its known limitations and ethical considerations.<details class="note"><summary>7</summary><span class="note-body">Mitchell, M., Wu, S., Zaldivar, A. et al. (2019). &ldquo;Model Cards for Model Reporting.&rdquo; Proceedings of FAT* 2019. The paper proposes sections including model details, intended use, factors, metrics, evaluation data, training data, quantitative analyses, ethical considerations, and caveats.</span></details> It forces the team to write down what usually lives only in people&rsquo;s heads, and it prevents another team from quietly reusing the model for something it was never tested on. Here&rsquo;s a short example for the lending model above:</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th colspan="2">Model card: personal loan default risk, v3</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Intended use</strong></td><td>Ranking default risk for unsecured personal loan applications of $1,000 to $25,000, to support (not replace) underwriter decisions.</td></tr>
+    <tr><td><strong>Not intended for</strong></td><td>Mortgages, business loans, setting interest rates, or any fully automated rejection without human review.</td></tr>
+    <tr><td><strong>Training data</strong></td><td>Applications from 2021 to 2025, with repayment outcomes. Zip region removed after it was found to act as a proxy for group membership.</td></tr>
+    <tr><td><strong>Evaluation by group</strong></td><td>Approval rate among applicants who repaid: group A 65.1%, group B 64.9% (equal opportunity gap 0.2 points). Calibration checked per group.</td></tr>
+    <tr><td><strong>Known limitations</strong></td><td>Less reliable for applicants with under 12 months of credit history (&ldquo;thin file&rdquo;); historical labels for group B are known to contain recording errors.</td></tr>
+    <tr><td><strong>Ethical considerations</strong></td><td>Adverse decisions must include the main reasons, generated from feature attributions (Article 5&rsquo;s SHAP), so applicants can understand and contest them.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p><strong>6. Establish processes, and stay current.</strong> Responsible AI can&rsquo;t depend on individual engineers remembering to check. Build it into the pipeline: fairness metrics computed in every evaluation run (Article 6), fairness dashboards in production monitoring (Article 8), review steps before high-stakes models ship, and model cards as a release requirement. Use existing toolkits rather than reinventing them. And keep learning: the field, its tools, and the laws around it (such as the EU&rsquo;s AI Act) are still changing quickly.</p>
+
+<div class="callout">
+  <p>None of these six steps needs a separate ethics team working in isolation. They work best inside the normal engineering workflow: in sampling and labeling, in feature reviews, in evaluation by slice, in monitoring dashboards. Responsible AI is mostly good ML engineering, applied with the people affected in mind.</p>
+</div>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Putting it together: a loan approval system</h2>
+
+<p>Here is how this final article&rsquo;s ideas come together for the loan model that appeared in Articles 5 and 6:</p>
+
+<div class="stage-sequence">
+  <div class="stage-item"><div class="stage-node">1</div><div class="stage-content"><div class="stage-label">Experience design</div><p>Loan decisions are high-stakes and personal, so the model outputs one calibrated risk score (Article 6) that supports an underwriter&rsquo;s decision, together with the main reasons behind it. Scores are kept stable for an application while it&rsquo;s under review, even if the model is retrained in between.</p></div></div>
+  <div class="stage-item"><div class="stage-node">2</div><div class="stage-content"><div class="stage-label">Smooth failing</div><p>If the main model is slow or unavailable, a simple, validated scorecard produces a provisional score and the application is flagged for manual review, so no applicant waits in limbo.</p></div></div>
+  <div class="stage-item"><div class="stage-node">3</div><div class="stage-content"><div class="stage-label">Domain experts throughout</div><p>Underwriters help choose features, review the model&rsquo;s errors every two weeks, and flag cases that look wrong to an experienced eye. They write labeling rules in a no-code tool rather than waiting for engineers.</p></div></div>
+  <div class="stage-item"><div class="stage-node">4</div><div class="stage-content"><div class="stage-label">End-to-end ownership</div><p>The data science team owns the model from data to production and is on call for it, which is practical because the company&rsquo;s ML platform (Article 10) handles deployment, feature serving, and monitoring.</p></div></div>
+  <div class="stage-item"><div class="stage-node">5</div><div class="stage-content"><div class="stage-label">Find and remove a proxy</div><p>Slice-based evaluation shows creditworthy applicants from one group approved less often. Investigation finds zip region acting as a proxy and historical labels containing recording errors for that group. Zip region is removed, the label issue is documented and corrected where possible, and the gap is re-measured.</p></div></div>
+  <div class="stage-item"><div class="stage-node">6</div><div class="stage-content"><div class="stage-label">Make trade-offs explicit</div><p>When compliance asks for differential privacy on a training dataset, the team measures the accuracy cost by group and documents it before deciding. When a compressed version is proposed for a mobile app, it&rsquo;s evaluated by slice, not just overall.</p></div></div>
+  <div class="stage-item"><div class="stage-node">7</div><div class="stage-content"><div class="stage-label">Document and monitor</div><p>A model card ships with every version. Production dashboards track approval rates and error rates by group over time, with alerts (Article 8) if gaps widen.</p></div></div>
+</div>
+
+<p>Nearly every step reuses something from earlier in the series: calibration, sampling, feature review, slice evaluation, monitoring, platforms. Responsible, well-run ML isn&rsquo;t a separate discipline. It&rsquo;s the whole discipline, done with care.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Key takeaways</h2>
+
+<ul>
+  <li>Probabilistic systems need their own UX design: track prediction churn and trade some accuracy for consistency when users notice changes, offer several options when outputs are &ldquo;mostly correct,&rdquo; and use fallbacks so slow predictions fail smoothly.</li>
+  <li>Involve domain experts at every stage, not just labeling, and give them tools that don&rsquo;t require code. End-to-end data scientists work well only on top of a strong ML platform.</li>
+  <li>The UK grading algorithm and the Strava heatmap show that harm usually comes from narrow, reasonable-sounding design choices whose wider consequences nobody checked.</li>
+  <li>Bias can enter through data, labels, features (especially proxies), the objective, and evaluation. Measure outcomes by group; removing a sensitive column is not enough.</li>
+  <li>Privacy noise and model compression can disproportionately harm small groups even when overall metrics barely move. Measure, document, and decide knowingly.</li>
+  <li>Act early, publish model cards, and build fairness checks into the everyday pipeline.</li>
+</ul>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Series conclusion</h2>
+
+<p>This is the end of the <em>Machine Learning Systems</em> series. One idea has run through all eleven articles: <strong>the model is a small part of the system.</strong></p>
+
+<figure>
+  <svg viewBox="0 0 840 330" role="img" aria-label="The eleven articles of the series arranged as a loop around the model. Article 1, ML systems overview. Article 2, requirements and framing. Article 3, data engineering. Article 4, training data. Article 5, feature engineering. Article 6, model development and evaluation. Article 7, deployment. Article 8, shifts and monitoring. Article 9, continual learning and testing in production. Article 10, infrastructure. Article 11, the human side. The model sits in the middle, a small part of the whole." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <g stroke="#CDD2E6" stroke-width="1.5" stroke-dasharray="4 4">
+      <line x1="420" y1="48" x2="420" y2="117"/><line x1="610" y1="74" x2="458" y2="136"/><line x1="640" y1="121" x2="468" y2="155"/><line x1="640" y1="185" x2="468" y2="175"/><line x1="640" y1="240" x2="460" y2="192"/>
+      <line x1="560" y1="282" x2="445" y2="207"/><line x1="350" y1="282" x2="398" y2="208"/><line x1="230" y1="240" x2="378" y2="190"/><line x1="220" y1="185" x2="372" y2="172"/><line x1="220" y1="121" x2="374" y2="152"/><line x1="240" y1="74" x2="386" y2="132"/>
+    </g>
+    <circle cx="420" cy="165" r="48" fill="#1B1F3B"/>
+    <text x="420" y="162" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">the</text>
+    <text x="420" y="180" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">model</text>
+    <g font-size="11" font-weight="700" text-anchor="middle">
+      <rect x="330" y="14" width="180" height="34" rx="17" fill="#E8EDFF" stroke="#B9C7FF"/><text x="420" y="35" fill="#2346D6">1 ML systems overview</text>
+      <rect x="555" y="40" width="180" height="34" rx="17" fill="#FFE9E6" stroke="#FFB4AA"/><text x="645" y="61" fill="#D63A2F">2 requirements and framing</text>
+      <rect x="640" y="104" width="180" height="34" rx="17" fill="#E3F8EF" stroke="#9FE3C7"/><text x="730" y="125" fill="#087A57">3 data engineering</text>
+      <rect x="640" y="168" width="180" height="34" rx="17" fill="#F0EAFF" stroke="#CDB8F5"/><text x="730" y="189" fill="#7A4BD8">4 training data</text>
+      <rect x="600" y="232" width="180" height="34" rx="17" fill="#FFF4D6" stroke="#FFD978"/><text x="690" y="253" fill="#8A5A00">5 feature engineering</text>
+      <rect x="470" y="282" width="200" height="34" rx="17" fill="#E8EDFF" stroke="#B9C7FF"/><text x="570" y="303" fill="#2346D6">6 model development</text>
+      <rect x="250" y="282" width="180" height="34" rx="17" fill="#FFE9E6" stroke="#FFB4AA"/><text x="340" y="303" fill="#D63A2F">7 deployment</text>
+      <rect x="60" y="232" width="190" height="34" rx="17" fill="#E3F8EF" stroke="#9FE3C7"/><text x="155" y="253" fill="#087A57">8 shifts and monitoring</text>
+      <rect x="20" y="168" width="200" height="34" rx="17" fill="#F0EAFF" stroke="#CDB8F5"/><text x="120" y="189" fill="#7A4BD8">9 continual learning</text>
+      <rect x="20" y="104" width="200" height="34" rx="17" fill="#FFF4D6" stroke="#FFD978"/><text x="120" y="125" fill="#8A5A00">10 infrastructure</text>
+      <rect x="105" y="40" width="180" height="34" rx="17" fill="#1B1F3B"/><text x="195" y="61" fill="#FFC53D">11 the human side</text>
+    </g>
+    
+  </svg>
+  <figcaption>Ten of the eleven articles are about everything around the model. That ratio is roughly what production ML work looks like.</figcaption>
+</figure>
+
+<p>We started by establishing that a production ML system is an ecosystem of business goals, data, infrastructure, and people, with the algorithm as one piece (Article 1). From there we covered framing problems and setting requirements (Article 2), building data pipelines (Article 3), creating representative, well-labeled training data (Article 4), engineering features without leaking the future (Article 5), developing and honestly evaluating models (Article 6), deploying them at the right speed and size (Article 7), detecting when the world shifts beneath them (Article 8), updating and testing them safely in production (Article 9), the infrastructure that makes all of this practical (Article 10), and finally the people who use, build, and are affected by these systems.</p>
+
+<p>If there&rsquo;s one shift in mindset this series has tried to build, it&rsquo;s this: becoming strong at production ML is less about knowing more algorithms and more about asking the right question at each stage. Is this the right metric? Is this data representative? Does this feature leak the label? Is this model calibrated? Is this update safe to ship? Who could this system hurt? Then having the engineering discipline to answer those questions every time, not just after something has gone wrong.</p>
+
+<p>Thank you for reading the series. Wherever your ML work takes you next, this map, from business goal through data, modeling, deployment, monitoring, and infrastructure to the people at the end of it all, should help you find your way.</p>
+
+<div class="end-mark" aria-hidden="true"><span></span></div>
+
+<div class="sources">
+  <div class="sources-label">Sources</div>
+  <ol>
+    <li>Netflix Technology Blog (2018). &ldquo;Full Cycle Developers at Netflix: Operate What You Build.&rdquo;</li>
+    <li>Tes (August 2020). &ldquo;A levels 2020: 39% of teachers&rsquo; grades moderated down.&rdquo;</li>
+    <li>FFT Education Datalab (August 2020). &ldquo;A-level results 2020: Why independent schools have done well out of this year&rsquo;s awarding process.&rdquo;</li>
+    <li>NPR (January 29, 2018). &ldquo;Pentagon Reviews GPS Policies After Soldiers&rsquo; Strava Tracks Are Seemingly Exposed.&rdquo;</li>
+    <li>Bagdasaryan, E., Poursaeed, O. and Shmatikov, V. (2019). &ldquo;Differential Privacy Has Disparate Impact on Model Accuracy.&rdquo; NeurIPS 2019.</li>
+    <li>Hooker, S. et al. (2019). &ldquo;What Do Compressed Deep Neural Networks Forget?&rdquo; arXiv:1911.05248.</li>
+    <li>Mitchell, M. et al. (2019). &ldquo;Model Cards for Model Reporting.&rdquo; FAT* 2019.</li>
+    <li>Huyen, C. (2022). <em>Designing Machine Learning Systems</em>, Chapter 11. O&rsquo;Reilly Media.</li>
+  </ol>
+</div>
+
+<div class="post-footer">
+  <p>Machine Learning Systems, Article 11 of 11. Based on <em>Designing Machine Learning Systems</em> by Chip Huyen (O&rsquo;Reilly, 2022). Code outputs shown in this article were produced by running the code; the cases are real, and the datasets in the code are simulated.</p>
+</div>
+
+</article>
+</body>
+</html>

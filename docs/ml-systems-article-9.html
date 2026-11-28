@@ -1,0 +1,1198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Continual Learning | Machine Learning Systems</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page: #F6F7FC;
+    --card: #FFFFFF;
+    --ink: #1B1F3B;
+    --ink-soft: #2A2F4F;
+    --ink-muted: #5A6080;
+    --blue: #2346D6;
+    --blue-tint: #E8EDFF;
+    --coral: #FF5A4E;
+    --coral-dark: #D63A2F;
+    --coral-tint: #FFE9E6;
+    --sun: #FFC53D;
+    --sun-tint: #FFF4D6;
+    --mint: #12B886;
+    --mint-dark: #087A57;
+    --mint-tint: #E3F8EF;
+    --violet: #7A4BD8;
+    --violet-tint: #F0EAFF;
+    --line: #E2E5F1;
+    --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', 'Menlo', 'Courier New', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--serif);
+    font-size: 20px;
+    line-height: 1.8;
+    color: var(--ink);
+    background: var(--page);
+    padding: 2.5rem 1rem 4rem;
+  }
+
+  .post { max-width: 884px; margin: 0 auto; counter-reset: section; }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--blue);
+    color: #fff;
+    border-radius: 22px;
+    padding: 2.6rem 2.6rem 2.4rem;
+    margin-bottom: 2.8rem;
+  }
+  .hero::before, .hero::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .hero::before { width: 260px; height: 260px; right: -70px; top: -90px; background: var(--coral); }
+  .hero::after { width: 150px; height: 150px; right: 120px; bottom: -80px; background: var(--sun); }
+  .hero > * { position: relative; z-index: 1; }
+  .hero .dot-mint {
+    position: absolute; z-index: 0;
+    width: 64px; height: 64px; border-radius: 50%;
+    right: 40px; bottom: 34px;
+    background: var(--mint);
+  }
+
+  .series-label {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--sun);
+    border-radius: 999px;
+    padding: 0.32rem 0.9rem;
+    margin-bottom: 1.2rem;
+  }
+
+  h1 {
+    font-family: var(--display);
+    font-size: 2.9rem;
+    line-height: 1.1;
+    font-weight: 800;
+    margin-bottom: 0.8rem;
+    letter-spacing: -0.02em;
+    max-width: 18ch;
+  }
+
+  .subtitle {
+    font-size: 1.15rem;
+    color: #E3E8FF;
+    line-height: 1.6;
+    max-width: 52ch;
+  }
+
+  /* Section break: three coloured dots */
+  .brk { display: flex; justify-content: center; gap: 10px; margin: 3rem 0; }
+  .brk span { width: 9px; height: 9px; border-radius: 50%; background: var(--blue); }
+  .brk::before, .brk::after { content: ''; width: 9px; height: 9px; border-radius: 50%; }
+  .brk::before { background: var(--coral); }
+  .brk::after { background: var(--sun); }
+  .brk { flex-direction: row; }
+  .brk span { order: 1; }
+  .brk::after { order: 2; }
+
+  /* Section headings with numbered colour chips */
+  h2 {
+    font-family: var(--display);
+    font-size: 1.8rem;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    margin: 0 0 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    counter-increment: section;
+  }
+  h2::before {
+    content: counter(section, decimal-leading-zero);
+    flex: 0 0 auto;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--blue);
+    border-radius: 10px;
+    padding: 0.3rem 0.55rem;
+    letter-spacing: 0;
+  }
+  h2:nth-of-type(4n+2)::before { background: var(--coral-dark); }
+  h2:nth-of-type(4n+3)::before { background: var(--mint-dark); }
+  h2:nth-of-type(4n+4)::before { background: var(--violet); }
+
+  h3 {
+    font-family: var(--display);
+    font-size: 1.28rem;
+    font-weight: 700;
+    margin: 2rem 0 0.7rem;
+    color: var(--ink);
+  }
+
+  p { margin-bottom: 1.3rem; }
+
+  .lede::first-letter {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 3.7em;
+    line-height: 0.8;
+    float: left;
+    padding-right: 0.1em;
+    padding-top: 0.05em;
+    color: var(--coral-dark);
+  }
+
+  ul, ol { margin: 0.6rem 0 1.3rem 1.5rem; }
+  li { margin-bottom: 0.55rem; }
+  li::marker { color: var(--blue); font-weight: 700; }
+
+  strong { font-weight: 700; color: var(--ink); }
+  a { color: var(--blue); }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.82em;
+    background: var(--violet-tint);
+    color: #4B2A9E;
+    padding: 0.12em 0.42em;
+    border-radius: 5px;
+  }
+
+  pre {
+    background: #1B1F3B;
+    border-radius: 14px;
+    padding: 1.15rem 1.3rem;
+    overflow-x: auto;
+    margin: 1.2rem 0 1.5rem;
+    font-size: 0.8rem;
+    line-height: 1.65;
+    border-top: 4px solid var(--violet);
+  }
+  pre code { background: none; padding: 0; font-size: inherit; color: #E6E9FA; }
+  .out-label {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--mint-dark);
+    margin: -0.6rem 0 0.4rem;
+  }
+  pre.output { background: var(--mint-tint); border-top: 4px solid var(--mint); }
+  pre.output code { color: #0B3D2E; }
+
+  .callout {
+    background: var(--sun-tint);
+    border: 2px solid var(--sun);
+    border-radius: 16px;
+    padding: 1.1rem 1.3rem 1.1rem 3.2rem;
+    margin: 1.8rem 0;
+    font-size: 0.97rem;
+    position: relative;
+  }
+  .callout::before {
+    content: '!';
+    position: absolute;
+    left: 1rem; top: 1.05rem;
+    width: 1.5rem; height: 1.5rem;
+    border-radius: 50%;
+    background: var(--sun);
+    color: var(--ink);
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 0.95rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .callout p:last-child { margin-bottom: 0; }
+
+  .terms {
+    background: var(--violet-tint);
+    border-radius: 16px;
+    padding: 1.1rem 1.3rem 0.5rem;
+    margin: 1.7rem 0;
+    font-size: 0.96rem;
+  }
+  .terms .terms-label { font-family: var(--mono); font-size: 0.78rem; font-weight: 600; color: var(--violet); margin-bottom: 0.5rem; }
+  .terms dt { font-family: var(--display); font-weight: 700; }
+  .terms dd { margin: 0 0 0.8rem 0; color: var(--ink-soft); }
+
+  .table-wrap { overflow-x: auto; margin: 1.3rem 0 1.8rem; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; line-height: 1.55; }
+  th {
+    background: var(--blue);
+    color: #fff;
+    font-family: var(--display);
+    padding: 0.7rem 0.9rem;
+    text-align: left;
+    font-weight: 700;
+  }
+  td { padding: 0.65rem 0.9rem; border-top: 1px solid var(--line); vertical-align: top; }
+  tr:nth-child(even) td { background: #F8F9FE; }
+
+  figure {
+    margin: 2.3rem 0;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 1.4rem 1.4rem 1.1rem;
+    box-shadow: 0 6px 20px rgba(35, 70, 214, 0.06);
+  }
+  figure svg { display: block; width: 100%; height: auto; }
+  figcaption {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    margin-top: 0.9rem;
+    padding-top: 0.8rem;
+    border-top: 1px dashed var(--line);
+    line-height: 1.6;
+  }
+
+  /* Timeline */
+  .stage-sequence { position: relative; margin: 1.3rem 0 0.6rem; }
+  .stage-sequence::before {
+    content: '';
+    position: absolute;
+    left: 20px; top: 10px; bottom: 10px;
+    width: 3px;
+    border-radius: 2px;
+    background: linear-gradient(var(--blue), var(--coral), var(--sun), var(--mint));
+  }
+  .stage-item { position: relative; display: flex; align-items: flex-start; gap: 1.1rem; margin-bottom: 1rem; }
+  .stage-node {
+    position: relative; z-index: 1;
+    flex: 0 0 42px; width: 42px; height: 42px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #fff;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 0.85rem;
+    display: flex; align-items: center; justify-content: center;
+    border: 3px solid var(--page);
+  }
+  .stage-item:nth-child(4n+2) .stage-node { background: var(--coral-dark); }
+  .stage-item:nth-child(4n+3) .stage-node { background: var(--mint-dark); }
+  .stage-item:nth-child(4n+4) .stage-node { background: var(--violet); }
+  .stage-content {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    margin-top: 0.1rem;
+  }
+  .stage-content .stage-label { font-family: var(--display); font-size: 0.98rem; font-weight: 700; color: var(--ink); margin-bottom: 0.35rem; }
+  .stage-content p { margin-bottom: 0; font-size: 0.97rem; }
+
+  /* Inline expandable footnotes */
+  .note { display: inline; }
+  .note summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 0.66em;
+    font-weight: 600;
+    color: #fff;
+    background: var(--blue);
+    border-radius: 999px;
+    min-width: 1.45em;
+    height: 1.45em;
+    padding: 0 0.3em;
+    margin-left: 0.15em;
+    vertical-align: 0.35em;
+    list-style: none;
+  }
+  .note summary::-webkit-details-marker { display: none; }
+  .note summary::marker { content: ""; }
+  .note[open] summary { background: var(--ink-muted); }
+  .note summary:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+  .note .note-body {
+    display: block;
+    margin: 0.7rem 0 1rem;
+    padding: 0.9rem 1.1rem;
+    background: var(--blue-tint);
+    border-radius: 12px;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+
+  .sources { margin-top: 3.2rem; padding: 1.4rem 1.5rem; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+  .sources .sources-label { font-family: var(--display); font-size: 1rem; font-weight: 700; color: var(--blue); margin-bottom: 0.7rem; }
+  .sources ol { margin: 0 0 0 1.2rem; padding: 0; }
+  .sources li { font-family: var(--mono); font-size: 0.76rem; color: var(--ink-muted); line-height: 1.6; margin-bottom: 0.45rem; }
+
+  .post-footer {
+    margin-top: 2rem; padding-top: 1.3rem; border-top: 1px solid var(--line);
+    font-family: var(--mono); font-size: 0.78rem; color: var(--ink-muted);
+  }
+
+  .end-mark { display: flex; justify-content: center; gap: 8px; margin-top: 2.6rem; }
+  .end-mark span { width: 12px; height: 12px; background: var(--blue); border-radius: 3px; transform: rotate(45deg); }
+
+  @media (max-width: 600px) {
+    body { font-size: 17px; padding: 1.5rem 0.9rem 3rem; }
+    .hero { padding: 1.8rem 1.4rem 1.7rem; border-radius: 16px; }
+    .hero::before { width: 160px; height: 160px; right: -60px; top: -60px; }
+    .hero::after, .hero .dot-mint { display: none; }
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.4rem; }
+    figure { padding: 1rem 0.8rem 0.9rem; border-radius: 14px; }
+    .lede::first-letter { font-size: 3em; }
+    pre { font-size: 0.72rem; }
+  }
+  /* Requirement / concept cards */
+  .card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem 0 1.8rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-top: 5px solid var(--blue); border-radius: 16px; padding: 1.05rem 1.2rem 1.1rem; }
+  .card:nth-child(4n+2) { border-top-color: var(--coral); }
+  .card:nth-child(4n+3) { border-top-color: var(--mint); }
+  .card:nth-child(4n+4) { border-top-color: var(--violet); }
+  .card h4 { font-family: var(--display); font-size: 1.08rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .card .q { font-family: var(--mono); font-size: 0.74rem; color: var(--ink-muted); margin-bottom: 0.45rem; }
+  .card p { font-size: 0.93rem; line-height: 1.65; margin: 0; color: var(--ink-soft); }
+  @media (max-width: 600px) { .card-grid { grid-template-columns: 1fr; } }
+
+</style>
+</head>
+<body>
+<article class="post">
+<div class="hero">
+  <span class="dot-mint" aria-hidden="true"></span>
+  <p class="series-label">Machine Learning Systems, Article 9 of 11</p>
+  <h1>Continual learning and testing in production</h1>
+  <p class="subtitle">How to keep models fresh as the world changes, and how to safely test each new version on real users without breaking what already works.</p>
+</div>
+
+<p class="lede">Article 8 ended with a blunt conclusion: models decay, and the standard fix is to retrain them on fresh data. That sounds simple until you try to do it every day, or every hour. How do you retrain without paying for a full training run each time? How do you know the new model is actually better before real users depend on it? And what happens if a bad update slips through at three in the morning? This article covers both halves of the answer: <em>continual learning</em>, which keeps models up to date, and <em>testing in production</em>, which keeps those updates safe.</p>
+
+<p>In this article you will learn:</p>
+
+<ul>
+  <li>what continual learning really means, and why it&rsquo;s more about infrastructure than algorithms</li>
+  <li>the difference between stateless retraining and stateful training, measured on a drifting problem</li>
+  <li>how to decide how often to update a model</li>
+  <li>the three big challenges: fresh data, evaluation, and algorithms</li>
+  <li>the four stages companies move through on the way to continual learning</li>
+  <li>five ways to test a model on live traffic: shadow deployment, A/B tests, canary releases, interleaving, and bandits, each simulated in code</li>
+</ul>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>What continual learning is (and isn&rsquo;t)</h2>
+
+<p><strong>Continual learning</strong> means updating a model regularly as new data arrives, so it keeps up with a changing world. Many people imagine this as a model that updates itself after every single new example. Almost no production system works that way. Instead, data is collected into small batches (micro-batches) covering minutes, hours, or a day, and the model is updated on each batch.</p>
+
+<p>Crucially, the updated model isn&rsquo;t deployed automatically. It becomes a <em>challenger</em> that must prove itself against the current production model, the <em>champion</em>. Only if it passes evaluation does it take over. That&rsquo;s why continual learning is mostly an infrastructure problem: the hard parts are getting fresh labeled data quickly, evaluating each update reliably, and swapping models safely.</p>
+
+<figure>
+  <svg viewBox="0 0 840 260" role="img" aria-label="The continual learning loop. Fresh data arrives in micro-batches. A copy of the current champion model is updated on the newest batch, creating a challenger. The challenger is evaluated against the champion. If it is better, it is deployed and becomes the new champion. If not, it is discarded and the champion keeps serving." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs><marker id="m9a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker></defs>
+    <g font-size="11" font-weight="700" text-anchor="middle">
+      <rect x="20" y="30" width="44" height="34" rx="6" fill="#FFF4D6" stroke="#FFD978"/><text x="42" y="52" fill="#8A5A00">9:00</text>
+      <rect x="70" y="30" width="44" height="34" rx="6" fill="#FFF4D6" stroke="#FFD978"/><text x="92" y="52" fill="#8A5A00">10:00</text>
+      <rect x="120" y="30" width="44" height="34" rx="6" fill="#FFC53D"/><text x="142" y="52" fill="#1B1F3B">11:00</text>
+    </g>
+    <text x="80" y="86" text-anchor="middle" font-size="11" fill="#5A6080">hourly micro-batches</text><text x="330" y="124" text-anchor="middle" font-size="10" fill="#5A6080">newest batch</text>
+    <rect x="230" y="20" width="160" height="56" rx="12" fill="#2346D6"/>
+    <text x="310" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">champion</text>
+    <text x="310" y="62" text-anchor="middle" font-size="11" fill="#C9D3FF">serving users now</text>
+    <rect x="460" y="20" width="160" height="56" rx="12" fill="#7A4BD8"/>
+    <text x="540" y="44" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">challenger</text>
+    <text x="540" y="62" text-anchor="middle" font-size="11" fill="#E6DDFB">champion + 11:00 data</text>
+    <rect x="460" y="130" width="160" height="56" rx="12" fill="#F4F5FB" stroke="#CDD2E6"/>
+    <text x="540" y="154" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">evaluate</text>
+    <text x="540" y="172" text-anchor="middle" font-size="11" fill="#5A6080">offline checks + live tests</text>
+    <rect x="680" y="100" width="145" height="44" rx="10" fill="#E3F8EF" stroke="#9FE3C7"/>
+    <text x="752" y="126" text-anchor="middle" font-size="12" font-weight="700" fill="#087A57">better: deploy</text>
+    <rect x="680" y="170" width="145" height="44" rx="10" fill="#FFE9E6" stroke="#FFB4AA"/>
+    <text x="752" y="196" text-anchor="middle" font-size="12" font-weight="700" fill="#D63A2F">worse: discard</text>
+    <g stroke="#5A6080" stroke-width="1.5" fill="none">
+      <path d="M142,64 C150,118 470,118 498,80" marker-end="url(#m9a)"/>
+      <line x1="390" y1="58" x2="456" y2="58" marker-end="url(#m9a)"/>
+      <line x1="540" y1="76" x2="540" y2="128" marker-end="url(#m9a)"/>
+      <line x1="620" y1="150" x2="678" y2="124" marker-end="url(#m9a)"/>
+      <line x1="620" y1="166" x2="678" y2="190" marker-end="url(#m9a)"/>
+      <path d="M752,100 C752,40 600,0 330,14 L322,18" marker-end="url(#m9a)"/>
+    </g>
+    <text x="430" y="52" text-anchor="middle" font-size="10" fill="#5A6080">copy</text>
+    <text x="690" y="18" font-size="11" fill="#087A57">becomes the new champion</text>
+    <text x="420" y="240" text-anchor="middle" font-size="12" fill="#5A6080">the loop repeats for every batch; users only ever see a model that passed evaluation</text>
+  </svg>
+  <figcaption>Continual learning is a loop of small updates, each gated by evaluation. Batch sizes and timings are illustrative.</figcaption>
+</figure>
+
+<h3>Why not update after every single example?</h3>
+
+<p>Two reasons. First, hardware: GPUs and CPUs are far more efficient processing many examples at once (as Article 7&rsquo;s batch-versus-online timing showed), so updating one example at a time wastes most of the machine. Second, and more interesting, <strong>catastrophic forgetting</strong>: when a neural network is trained only on a narrow slice of recent data, it can lose what it learned from older data.<details class="note"><summary>1</summary><span class="note-body">McCloskey, M. and Cohen, N.J. (1989). &ldquo;Catastrophic Interference in Connectionist Networks: The Sequential Learning Problem.&rdquo; Psychology of Learning and Motivation 24, 109&ndash;165. The phenomenon is also called catastrophic interference.</span></details> The smaller and more unusual each update, the bigger the risk.</p>
+
+<p>Here&rsquo;s a small network trained on handwritten digits, then updated on a burst of fresh data that only contains digits 5 to 9 (imagine an hour when one product category suddenly dominates traffic). One copy updates on the burst alone. The other mixes in a random sample of older data, a technique called <em>replay</em>:</p>
+
+<pre><code>import numpy as np
+from sklearn.datasets import load_digits
+from sklearn.model_selection import train_test_split
+from sklearn.neural_network import MLPClassifier
+
+X, y = load_digits(return_X_y=True)
+X = X / 16.0
+X_hist, X_test, y_hist, y_test = train_test_split(X, y, test_size=0.3, random_state=0, stratify=y)
+
+# An unusual burst of fresh data: only digits 5-9 show up (think: one product category goes viral)
+burst = y_hist &gt;= 5
+X_burst, y_burst = X_hist[burst], y_hist[burst]
+rng = np.random.default_rng(0)
+
+def fresh_model():
+    return MLPClassifier(hidden_layer_sizes=(64,), max_iter=500, random_state=0).fit(X_hist, y_hist)
+
+def report(label, model):
+    old = y_test &lt; 5
+    print(f"{label:&lt;34} digits 0-4: {model.score(X_test[old], y_test[old]):6.1%}   "
+          f"digits 5-9: {model.score(X_test[~old], y_test[~old]):6.1%}")
+
+report("before the burst", fresh_model())
+
+naive = fresh_model()
+for _ in range(300):                                   # fine-tune on the burst alone
+    naive.partial_fit(X_burst, y_burst)
+report("after updating on the burst only", naive)
+
+replay = fresh_model()
+for _ in range(300):                                   # same, but mix in a sample of older data
+    idx = rng.choice(len(y_hist), len(y_burst), replace=False)
+    replay.partial_fit(np.vstack([X_burst, X_hist[idx]]), np.concatenate([y_burst, y_hist[idx]]))
+report("after updating on burst + replay", replay)</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>before the burst                   digits 0-4:  98.2%   digits 5-9:  97.4%
+after updating on the burst only   digits 0-4:  84.5%   digits 5-9:  98.1%
+after updating on burst + replay   digits 0-4:  97.8%   digits 5-9:  97.4%</code></pre>
+
+<p>Updating on the burst alone cost almost 14 points of accuracy on digits 0 to 4, which simply hadn&rsquo;t appeared recently. Mixing in replayed history kept the model almost exactly where it was. Larger micro-batches that cover the normal variety of traffic, plus some replay, are the practical defense.</p>
+
+<h3>Stateless retraining vs. stateful training</h3>
+
+<p>This distinction is at the heart of continual learning.</p>
+
+<ul>
+  <li><strong>Stateless retraining</strong> builds each new model from scratch: random starting weights, trained on a large window of historical data (say, the last 3 months), as if no previous model existed.</li>
+  <li><strong>Stateful training</strong> (also called fine-tuning or incremental learning) starts from the current model&rsquo;s weights and continues training on just the new data since the last update.</li>
+</ul>
+
+<figure>
+  <svg viewBox="0 0 840 250" role="img" aria-label="Stateless retraining: each day starts from random weights and trains on the last 14 days of data, so most data is reprocessed every day. Stateful training: each day starts from yesterday's model and trains only on today's new data." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs><marker id="m9b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker></defs>
+    <text x="20" y="22" font-size="13" font-weight="700" fill="#2346D6">Stateless: start over each day</text>
+    <g font-size="11" font-weight="700" text-anchor="middle">
+      <rect x="20" y="36" width="90" height="34" rx="8" fill="#F4F5FB" stroke="#CDD2E6"/><text x="65" y="57" fill="#5A6080">random init</text>
+      <rect x="20" y="82" width="90" height="34" rx="8" fill="#F4F5FB" stroke="#CDD2E6"/><text x="65" y="103" fill="#5A6080">random init</text>
+    </g>
+    <rect x="140" y="36" width="280" height="34" rx="6" fill="#A9BCFF"/><text x="280" y="57" text-anchor="middle" font-size="11" font-weight="700" fill="#1B1F3B">days 1&#8211;14 (all reprocessed)</text>
+    <rect x="160" y="82" width="280" height="34" rx="6" fill="#A9BCFF"/><text x="300" y="103" text-anchor="middle" font-size="11" font-weight="700" fill="#1B1F3B">days 2&#8211;15 (all reprocessed)</text>
+    <g stroke="#5A6080" stroke-width="1.4"><line x1="110" y1="53" x2="138" y2="53" marker-end="url(#m9b)"/><line x1="110" y1="99" x2="158" y2="99" marker-end="url(#m9b)"/></g>
+    <text x="460" y="57" font-size="12" fill="#2A2F4F">&#8594; model for day 15</text>
+    <text x="460" y="103" font-size="12" fill="#2A2F4F">&#8594; model for day 16</text>
+
+    <line x1="20" y1="134" x2="820" y2="134" stroke="#E2E5F1"/>
+
+    <text x="20" y="160" font-size="13" font-weight="700" fill="#087A57">Stateful: continue from yesterday</text>
+    <g font-size="11" font-weight="700" text-anchor="middle">
+      <rect x="20" y="176" width="110" height="34" rx="8" fill="#087A57"/><text x="75" y="197" fill="#fff">day 14 model</text>
+      <rect x="160" y="176" width="40" height="34" rx="6" fill="#12B886"/><text x="180" y="197" fill="#fff">15</text>
+      <rect x="230" y="176" width="110" height="34" rx="8" fill="#087A57"/><text x="285" y="197" fill="#fff">day 15 model</text>
+      <rect x="370" y="176" width="40" height="34" rx="6" fill="#12B886"/><text x="390" y="197" fill="#fff">16</text>
+      <rect x="440" y="176" width="110" height="34" rx="8" fill="#087A57"/><text x="495" y="197" fill="#fff">day 16 model</text>
+    </g>
+    <g stroke="#5A6080" stroke-width="1.4"><line x1="130" y1="193" x2="158" y2="193" marker-end="url(#m9b)"/><line x1="200" y1="193" x2="228" y2="193" marker-end="url(#m9b)"/><line x1="340" y1="193" x2="368" y2="193" marker-end="url(#m9b)"/><line x1="410" y1="193" x2="438" y2="193" marker-end="url(#m9b)"/></g>
+    <text x="580" y="190" font-size="12" fill="#2A2F4F">each update touches only</text>
+    <text x="580" y="208" font-size="12" fill="#2A2F4F">the newest day of data</text>
+    <text x="420" y="240" text-anchor="middle" font-size="11" fill="#5A6080">blue blocks: data processed by a stateless run; green blocks: data processed by a stateful update</text>
+  </svg>
+  <figcaption>Stateless retraining pays for the whole window every time. Stateful training pays only for what&rsquo;s new.</figcaption>
+</figure>
+
+<p>Let&rsquo;s measure the difference. In this simulation the &ldquo;right answer&rdquo; slowly changes: the boundary between the two classes rotates 1.5 degrees per day. We compare a model that&rsquo;s never updated, a model retrained from scratch every day on the last 14 days, and a model fine-tuned every day on just that day&rsquo;s data. Each is scored on the following day&rsquo;s data:</p>
+
+<pre><code>import numpy as np
+from sklearn.linear_model import SGDClassifier
+
+rng = np.random.default_rng(0)
+
+def day_of_data(day, n=1_000):
+    # The "right answer" slowly rotates: the decision boundary turns 1.5 degrees per day
+    angle = np.radians(1.5 * day)
+    X = rng.normal(size=(n, 2))
+    y = (X @ np.array([np.cos(angle), np.sin(angle)]) &gt; 0).astype(int)
+    return X, y
+
+days = [day_of_data(d) for d in range(61)]
+make = lambda: SGDClassifier(loss="log_loss", random_state=0)
+
+static = make().fit(*days[0])                     # trained once on day 0, never updated
+stateful = make().fit(*days[0])                   # updated each day from its own previous weights
+results = {"static": [], "stateless (14-day window)": [], "stateful (fine-tune daily)": []}
+examples_used = {"stateless (14-day window)": 0, "stateful (fine-tune daily)": 0}
+
+for d in range(1, 60):
+    X_next, y_next = days[d + 1]                  # always evaluate on tomorrow's data
+    # Stateless: retrain from scratch on the last 14 days
+    window = days[max(0, d - 13): d + 1]
+    Xw, yw = np.vstack([w[0] for w in window]), np.concatenate([w[1] for w in window])
+    stateless = make().fit(Xw, yw)
+    examples_used["stateless (14-day window)"] += len(yw) * stateless.n_iter_
+    # Stateful: a few passes over today's data only, starting from yesterday's model
+    for _ in range(5):
+        stateful.partial_fit(*days[d])
+    examples_used["stateful (fine-tune daily)"] += len(days[d][1]) * 5
+
+    results["static"].append(static.score(X_next, y_next))
+    results["stateless (14-day window)"].append(stateless.score(X_next, y_next))
+    results["stateful (fine-tune daily)"].append(stateful.score(X_next, y_next))
+
+for name, accs in results.items():
+    used = f", {examples_used[name]:&gt;9,} training examples processed" if name in examples_used else ""
+    print(f"{name:&lt;28} accuracy on days 31-60: {np.mean(accs[29:]):.1%}{used}")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>static                       accuracy on days 31-60: 61.0%
+stateless (14-day window)    accuracy on days 31-60: 93.5%, 7,389,000 training examples processed
+stateful (fine-tune daily)   accuracy on days 31-60: 99.0%,   295,000 training examples processed</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 290" role="img" aria-label="Next-day accuracy over 60 days on a slowly changing problem. The static model trained on day 0 falls steadily from about 98 percent to about 48 percent. The stateless model retrained daily on a 14-day window stays around 93 percent, lagging a little. The stateful model fine-tuned daily stays near 99 percent." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <line x1="70" y1="196.7" x2="790" y2="196.7" stroke="#E2E5F1"/><text x="62" y="200.7" text-anchor="end" font-size="11" fill="#5A6080">50%</text>
+    <line x1="70" y1="163.3" x2="790" y2="163.3" stroke="#E2E5F1"/><text x="62" y="167.3" text-anchor="end" font-size="11" fill="#5A6080">60%</text>
+    <line x1="70" y1="130.0" x2="790" y2="130.0" stroke="#E2E5F1"/><text x="62" y="134.0" text-anchor="end" font-size="11" fill="#5A6080">70%</text>
+    <line x1="70" y1="96.7" x2="790" y2="96.7" stroke="#E2E5F1"/><text x="62" y="100.7" text-anchor="end" font-size="11" fill="#5A6080">80%</text>
+    <line x1="70" y1="63.3" x2="790" y2="63.3" stroke="#E2E5F1"/><text x="62" y="67.3" text-anchor="end" font-size="11" fill="#5A6080">90%</text>
+    <line x1="70" y1="30.0" x2="790" y2="30.0" stroke="#E2E5F1"/><text x="62" y="34.0" text-anchor="end" font-size="11" fill="#5A6080">100%</text>
+    <line x1="70" y1="230" x2="790" y2="230" stroke="#5A6080"/>
+    <text x="70.0" y="248" text-anchor="middle" font-size="11" fill="#5A6080">day 0</text>
+    <text x="250.0" y="248" text-anchor="middle" font-size="11" fill="#5A6080">day 15</text>
+    <text x="430.0" y="248" text-anchor="middle" font-size="11" fill="#5A6080">day 30</text>
+    <text x="610.0" y="248" text-anchor="middle" font-size="11" fill="#5A6080">day 45</text>
+    <text x="790.0" y="248" text-anchor="middle" font-size="11" fill="#5A6080">day 60</text>
+    <polyline fill="none" stroke="#5A6080" stroke-width="2.5" points="94.0,37.3 106.0,38.7 118.0,41.7 130.0,43.0 142.0,47.3 154.0,52.0 166.0,54.7 178.0,61.0 190.0,64.0 202.0,63.0 214.0,62.7 226.0,77.3 238.0,66.7 250.0,72.7 262.0,72.3 274.0,75.7 286.0,84.0 298.0,82.7 310.0,88.3 322.0,81.7 334.0,97.0 346.0,97.7 358.0,93.3 370.0,93.3 382.0,102.3 394.0,102.0 406.0,113.7 418.0,114.7 430.0,117.7 442.0,120.3 454.0,124.0 466.0,116.7 478.0,121.7 490.0,130.3 502.0,132.3 514.0,133.0 526.0,135.3 538.0,152.0 550.0,143.7 562.0,137.3 574.0,153.3 586.0,152.0 598.0,152.7 610.0,161.3 622.0,169.3 634.0,157.7 646.0,173.0 658.0,162.0 670.0,165.7 682.0,180.7 694.0,177.3 706.0,185.0 718.0,185.3 730.0,187.3 742.0,197.0 754.0,191.7 766.0,195.3 778.0,200.0 790.0,203.0"/>
+    <polyline fill="none" stroke="#2346D6" stroke-width="2.5" points="94.0,35.7 106.0,35.3 118.0,37.3 130.0,34.7 142.0,40.7 154.0,40.7 166.0,42.3 178.0,44.0 190.0,48.7 202.0,45.3 214.0,46.0 226.0,58.3 238.0,48.3 250.0,48.7 262.0,48.0 274.0,49.3 286.0,49.0 298.0,52.7 310.0,54.7 322.0,48.3 334.0,51.3 346.0,47.3 358.0,50.7 370.0,46.0 382.0,49.7 394.0,49.0 406.0,51.0 418.0,52.0 430.0,52.3 442.0,53.7 454.0,52.0 466.0,47.7 478.0,48.7 490.0,52.0 502.0,55.3 514.0,56.7 526.0,55.0 538.0,56.0 550.0,48.7 562.0,48.3 574.0,50.7 586.0,51.7 598.0,53.3 610.0,47.7 622.0,52.3 634.0,46.7 646.0,51.7 658.0,50.3 670.0,52.7 682.0,55.3 694.0,45.7 706.0,53.7 718.0,52.0 730.0,51.7 742.0,54.3 754.0,48.7 766.0,53.7 778.0,48.7 790.0,51.0"/>
+    <polyline fill="none" stroke="#087A57" stroke-width="2.5" points="94.0,31.0 106.0,32.0 118.0,34.0 130.0,30.7 142.0,33.7 154.0,31.7 166.0,32.7 178.0,31.3 190.0,35.0 202.0,32.7 214.0,33.3 226.0,35.0 238.0,30.7 250.0,32.0 262.0,32.3 274.0,31.7 286.0,35.3 298.0,31.0 310.0,33.7 322.0,31.0 334.0,33.0 346.0,34.0 358.0,32.7 370.0,33.3 382.0,33.3 394.0,33.0 406.0,33.3 418.0,33.3 430.0,33.0 442.0,35.0 454.0,33.3 466.0,34.3 478.0,33.7 490.0,32.0 502.0,33.0 514.0,33.7 526.0,30.3 538.0,32.0 550.0,34.7 562.0,33.7 574.0,31.7 586.0,34.0 598.0,36.0 610.0,30.3 622.0,32.3 634.0,32.3 646.0,34.3 658.0,34.0 670.0,33.3 682.0,34.3 694.0,32.3 706.0,32.7 718.0,34.3 730.0,34.3 742.0,32.3 754.0,32.7 766.0,34.7 778.0,33.0 790.0,32.3"/>
+    <text x="330" y="152" font-size="12" font-weight="700" fill="#5A6080">static: never updated</text>
+    <text x="520" y="70" font-size="12" font-weight="700" fill="#2346D6">stateless: 7.4M examples processed</text>
+    <text x="520" y="22" font-size="12" font-weight="700" fill="#087A57">stateful: 0.3M examples processed</text>
+    <text x="430" y="278" text-anchor="middle" font-size="11" fill="#5A6080">each model is scored on the next day&#8217;s data</text>
+    </svg>
+  <figcaption>The never-updated model decays steadily. Both updated models keep up, but the stateful one processed about 25 times fewer examples. Data from the code above.</figcaption>
+</figure>
+
+<p>The stateful model processed about 25 times fewer training examples and was also more accurate here. Part of that accuracy gap comes from the 14-day window: the stateless model averages two weeks of a moving target, so it always lags a little. The compute saving, though, is the general lesson. Grubhub reported that moving from daily stateless retraining to stateful, incremental training cut training compute cost by up to 45 times and increased the metrics they tracked by 20%.<details class="note"><summary>2</summary><span class="note-body">Egg, A. (2021). &ldquo;Online Learning for Recommendations at Grubhub.&rdquo; arXiv:2107.07106. The paper reports &ldquo;up to a 45x cost savings and a +20% metrics increase&rdquo; from moving to stateful, online incremental learning.</span></details></p>
+
+<p>Three caveats keep stateful training honest:</p>
+
+<ul>
+  <li><strong>It works for data changes, not model changes.</strong> Fine-tuning helps when the same model needs to absorb new data (<em>data iteration</em>). If you add a new feature or change the architecture (<em>model iteration</em>), the old weights don&rsquo;t fit, and you usually train from scratch.</li>
+  <li><strong>Teams still retrain from scratch occasionally.</strong> Many run mostly stateful updates with a periodic full retrain to reset accumulated drift in the weights and to check that the incremental model hasn&rsquo;t wandered.</li>
+  <li><strong>It can reduce how much data you must keep.</strong> If each update only needs recent data, you don&rsquo;t necessarily need to store everything forever, which helps with privacy rules and storage cost.</li>
+</ul>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Why continual learning matters</h2>
+
+<p>Retraining weekly is fine for many products. Continual learning earns its extra engineering cost in three situations:</p>
+
+<ul>
+  <li><strong>Sudden distribution shifts.</strong> When the world changes overnight (a viral trend, a competitor&rsquo;s price cut, a pandemic), a weekly model is wrong for up to a week. A model that updates hourly is wrong for an hour.</li>
+  <li><strong>Rare, high-stakes events.</strong> Black Friday, a major concert letting out, a storm that shuts down public transport: these are exactly the moments when predictions matter most, and when a model trained on ordinary days does worst. A ride-sharing price model that adapts within minutes to an unusual surge can serve those moments; one updated yesterday can&rsquo;t.</li>
+  <li><strong>The continuous cold-start problem.</strong> The classic cold start is a brand-new user with no history. But existing users also become &ldquo;new&rdquo; whenever their behavior changes: they move cities, switch devices, discover a new interest, or simply return after months away. A model that only learns overnight treats all of them as yesterday&rsquo;s person. Short-video apps are well known for adapting recommendations within a single session, which is only possible when models (or at least their features) update in near real time.</li>
+</ul>
+
+<h3>How often should you update?</h3>
+
+<p>The honest answer is &ldquo;as often as the value of fresher data justifies the cost.&rdquo; You can measure that value directly with a simple experiment: train the same model on data that ends at different points in the past, and test all of them on the most recent data. The faster performance falls as the training data ages, the more an update is worth:</p>
+
+<pre><code>import numpy as np
+from sklearn.linear_model import LogisticRegression
+
+rng = np.random.default_rng(0)
+
+def day_of_data(day, n=1_000):            # same slowly rotating problem as before
+    angle = np.radians(1.5 * day)
+    X = rng.normal(size=(n, 2))
+    y = (X @ np.array([np.cos(angle), np.sin(angle)]) &gt; 0).astype(int)
+    return X, y
+
+days = [day_of_data(d) for d in range(61)]
+X_test, y_test = days[60]
+
+# How much does a model lose by being trained on data that is k days old?
+print("training data ends      accuracy on day 60")
+for gap in [1, 3, 7, 14, 30]:
+    end = 60 - gap
+    train = days[end - 6: end + 1]                  # a 7-day training window
+    X = np.vstack([t[0] for t in train]); y = np.concatenate([t[1] for t in train])
+    acc = LogisticRegression().fit(X, y).score(X_test, y_test)
+    label = f"{gap} day{'s' if gap &gt; 1 else ''} before"
+    print(f"{label:&lt;23}{acc:.1%}")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>training data ends      accuracy on day 60
+1 day before           97.2%
+3 days before          95.5%
+7 days before          92.7%
+14 days before         86.9%
+30 days before         72.3%</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 250" role="img" aria-label="Accuracy on day 60 by how old the training data is: 1 day old 97.2 percent, 3 days 95.5, 7 days 92.7, 14 days 86.9, 30 days 72.3." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <text x="20" y="22" font-size="12" font-weight="700" fill="#5A6080">HOW OLD THE TRAINING DATA IS</text>
+    <text x="820" y="22" text-anchor="end" font-size="12" font-weight="700" fill="#5A6080">ACCURACY ON DAY 60</text>
+    <text x="130" y="57" text-anchor="end" font-size="13" font-weight="700" fill="#1B1F3B">1 day</text>
+    <rect x="145" y="38" width="528.6" height="28" rx="5" fill="#087A57"/>
+    <text x="681.6" y="57" font-size="13" font-weight="700" fill="#087A57">97.2%</text>
+    <text x="130" y="97" text-anchor="end" font-size="13" font-weight="700" fill="#1B1F3B">3 days</text>
+    <rect x="145" y="78" width="509.6" height="28" rx="5" fill="#087A57"/>
+    <text x="662.6" y="97" font-size="13" font-weight="700" fill="#087A57">95.5%</text>
+    <text x="130" y="137" text-anchor="end" font-size="13" font-weight="700" fill="#1B1F3B">7 days</text>
+    <rect x="145" y="118" width="478.2" height="28" rx="5" fill="#2346D6"/>
+    <text x="631.2" y="137" font-size="13" font-weight="700" fill="#2346D6">92.7%</text>
+    <text x="130" y="177" text-anchor="end" font-size="13" font-weight="700" fill="#1B1F3B">14 days</text>
+    <rect x="145" y="158" width="413.3" height="28" rx="5" fill="#B57800"/>
+    <text x="566.3" y="177" font-size="13" font-weight="700" fill="#B57800">86.9%</text>
+    <text x="130" y="217" text-anchor="end" font-size="13" font-weight="700" fill="#1B1F3B">30 days</text>
+    <rect x="145" y="198" width="249.8" height="28" rx="5" fill="#D63A2F"/>
+    <text x="402.8" y="217" font-size="13" font-weight="700" fill="#D63A2F">72.3%</text>
+    <text x="430" y="242" text-anchor="middle" font-size="11" fill="#5A6080">bars start at 50%, the score of random guessing</text>
+    </svg>
+  <figcaption>On this problem, a model trained on week-old data has already lost about 4.5 points; on month-old data, about 25. Run the same experiment on your own data to see how fast it goes stale. Numbers from the code above.</figcaption>
+</figure>
+
+<p>If the curve is nearly flat, monthly updates are fine and continual learning is probably overkill. If it falls steeply, as here, the case for frequent updates is easy to make to stakeholders because the cost of staleness is measured, not guessed.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Continual learning challenges</h2>
+
+<p>Continual learning sounds appealing, but three challenges explain why most companies don&rsquo;t start there.</p>
+
+<h3>1. Fresh data access</h3>
+
+<p>Updating every hour requires new <em>labeled</em> data every hour. Getting the raw data quickly means pulling it from real-time sources, such as event streams, rather than waiting for a nightly batch job to land it in the data warehouse (Article 3). But the bigger bottleneck is usually the <strong>labels</strong>.</p>
+
+<p>Natural labels with short feedback loops (Article 4) are ideal: whether a user clicked a recommendation is known within minutes. Even then, labels must be <em>computed</em>, typically by joining prediction logs with later behavior logs (&ldquo;this item was shown at 10:02; was it clicked before 10:12?&rdquo;), and that join needs to run continuously. When feedback loops are long, no pipeline can make labels arrive faster than the real-world process that creates them. A fraud system whose labels come from chargebacks, which can take weeks or months, cannot meaningfully retrain every 10 minutes on confirmed fraud. Teams in that position use faster, noisier signals (weak supervision, analyst reviews) for the newest data, or accept slower updates.</p>
+
+<h3>2. Evaluation</h3>
+
+<p>Each update is a chance to ship something broken. The more often you update, the more chances there are, and the less time there is for a person to look at each one.</p>
+
+<p>There&rsquo;s also a security risk. A system that learns from fresh user data can be <em>taught</em> by its users, including those with bad intentions. In 2016, Microsoft launched a chatbot called Tay on Twitter that learned from its conversations. Within about 16 hours, a coordinated group of users had taught it to post offensive messages, and Microsoft shut it down.<details class="note"><summary>3</summary><span class="note-body">Microsoft released Tay on March 23, 2016 and suspended it within about 16 hours, attributing the problem to &ldquo;a coordinated attack by a subset of people&rdquo; that exploited a vulnerability in the bot.</span></details> Deliberately feeding a model bad data to corrupt it is called <em>data poisoning</em>, and fast-updating systems are especially exposed to it.</p>
+
+<p>The defense is an automated evaluation gate that every update must pass before reaching users: the Article 6 toolkit (baselines, behavioral tests, calibration, slices) run automatically, plus the live tests later in this article. Because evaluation also takes time, especially when it needs fresh labels, evaluation speed often limits how fast you can update, more than training speed does.</p>
+
+<h3>3. Algorithm constraints</h3>
+
+<p>Some models update incrementally far more easily than others.</p>
+
+<ul>
+  <li><strong>Neural networks</strong> are naturally suited: gradient descent is already incremental, so you can keep taking steps on new data from the current weights.</li>
+  <li><strong>Tree-based models</strong> are harder. A trained decision tree&rsquo;s splits were chosen by looking at the whole dataset at once, and there&rsquo;s no simple way to revise them with a little new data. Gradient-boosting libraries such as XGBoost and LightGBM can <em>continue</em> training by adding new trees fitted to the new data, but they can&rsquo;t rework the existing trees. Special algorithms such as Hoeffding trees are designed to grow incrementally from a stream.<details class="note"><summary>4</summary><span class="note-body">Domingos, P. and Hulten, G. (2000). &ldquo;Mining High-Speed Data Streams.&rdquo; KDD 2000. The paper introduced the Very Fast Decision Tree (VFDT), based on the Hoeffding bound, which decides splits from a stream of examples without storing them.</span></details></li>
+  <li><strong>Matrix factorization</strong> models for recommendations (Article 3) learn from the whole user-item matrix, so adding new users and items cleanly usually means refitting all or much of it, though approximate incremental methods exist.</li>
+</ul>
+
+<p>It&rsquo;s not just the model. <strong>Feature computation</strong> has to be incremental too. If a feature is scaled using the mean and standard deviation of the training data (Article 5), those statistics must be updated as new data arrives, ideally without re-reading all the old data. Running statistics do exactly that:</p>
+
+<pre><code>import numpy as np
+
+class RunningStats:
+    """Mean and standard deviation updated one batch at a time, never storing old data."""
+    def __init__(self):
+        self.n, self.mean, self.m2 = 0, 0.0, 0.0
+
+    def update(self, batch):
+        for x in batch:                          # Welford's algorithm: numerically stable
+            self.n += 1
+            delta = x - self.mean
+            self.mean += delta / self.n
+            self.m2 += delta * (x - self.mean)
+
+    @property
+    def std(self):
+        return (self.m2 / self.n) ** 0.5
+
+rng = np.random.default_rng(0)
+stats, everything = RunningStats(), []
+for hour in range(24):                           # 24 hourly micro-batches of order values
+    batch = rng.lognormal(mean=3.5, sigma=0.6, size=500)
+    stats.update(batch)
+    everything.append(batch)
+
+all_data = np.concatenate(everything)
+print(f"running:   mean {stats.mean:.4f}, std {stats.std:.4f}  (stored 3 numbers)")
+print(f"full data: mean {all_data.mean():.4f}, std {all_data.std():.4f}  (stored {all_data.size:,} values)")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>running:   mean 39.7141, std 25.7722  (stored 3 numbers)
+full data: mean 39.7141, std 25.7722  (stored 12,000 values)</code></pre>
+
+<p>Same answer, from three stored numbers instead of 12,000 values. Stream processing tools (Article 7) use this kind of running computation for many features.</p>
+
+<div class="callout">
+  <p>If you already know a product will need frequent updates, let that shape the model choice from the start (Article 6&rsquo;s trade-offs). A tree-based model might score slightly better offline, but if it can&rsquo;t be updated as often as the problem demands, a neural network that can keep up may win in production.</p>
+</div>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>The four stages of continual learning</h2>
+
+<p>Companies rarely jump straight to fully automatic continual learning. They tend to move through four stages, each building the infrastructure and trust the next one needs.</p>
+
+<div class="stage-sequence">
+  <div class="stage-item"><div class="stage-node">1</div><div class="stage-content"><div class="stage-label">Manual, stateless retraining</div><p>Someone notices the model has gotten worse (from a dashboard, or a complaint), pulls fresh data, retrains from scratch, checks the results, and deploys by hand. There&rsquo;s no schedule. Most teams start here, often without calling it a stage. It&rsquo;s fine for a first model; it becomes painful once a team owns many models.</p></div></div>
+  <div class="stage-item"><div class="stage-node">2</div><div class="stage-content"><div class="stage-label">Automated retraining</div><p>A scheduled job (nightly, say) runs the whole workflow: pull data, retrain from scratch, evaluate, deploy if checks pass. The schedule is usually picked by gut feel rather than measured. Getting here requires a scheduler, versioned data and code (Article 6), and a model store, which is why this stage is mostly an infrastructure project.</p></div></div>
+  <div class="stage-item"><div class="stage-node">3</div><div class="stage-content"><div class="stage-label">Automated, stateful training</div><p>The pipeline fine-tunes from the previous checkpoint instead of starting over. This needs <em>model lineage</em>: knowing exactly which model each version was trained from, and on which data. Updates become much cheaper, which makes more frequent updates affordable.</p></div></div>
+  <div class="stage-item"><div class="stage-node">4</div><div class="stage-content"><div class="stage-label">Continual learning</div><p>Updates are triggered by events rather than the calendar. Triggers can be time-based (every 5 minutes), performance-based (an accuracy proxy drops), volume-based (100,000 new labeled examples have arrived), or drift-based (Article 8&rsquo;s detectors confirm a meaningful shift). This needs reliable, fully automated monitoring and evaluation, since no human reviews each update.</p></div></div>
+</div>
+
+<p>These stages are a maturity path, not a menu, and not every system needs to reach Stage 4. Use the freshness experiment above to decide how far it&rsquo;s worth going. A model for a slow-changing problem may be well served by Stage 2 forever.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Testing in production</h2>
+
+<p>Article 6 built a thorough offline evaluation toolkit, and it remains the first gate every update must pass. Teams also commonly <em>backtest</em>: evaluate the candidate on the most recent data available (say, the last hour) before deployment. But offline tests share one limit: they measure the model on data from the past. The only way to know how a model performs on today&rsquo;s users is to try it on today&rsquo;s users, carefully. Here are five ways to do that, from safest to most efficient.</p>
+
+<h3>Shadow deployment</h3>
+
+<p>Run the new model alongside the current one. Every request goes to both. The current model&rsquo;s predictions are served to users; the new model&rsquo;s predictions are only logged. Later, you compare the two on identical inputs, and against ground truth once labels arrive.</p>
+
+<figure>
+  <svg viewBox="0 0 840 230" role="img" aria-label="Shadow deployment. Each live request is copied to both models. The champion's prediction is returned to the user. The shadow model's prediction is only written to a log for comparison. Users are never affected by the shadow model." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs><marker id="m9c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker></defs>
+    <rect x="20" y="90" width="130" height="50" rx="12" fill="#1B1F3B"/><text x="85" y="120" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">live request</text>
+    <rect x="300" y="30" width="190" height="56" rx="12" fill="#2346D6"/><text x="395" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">champion</text><text x="395" y="72" text-anchor="middle" font-size="11" fill="#C9D3FF">current model</text>
+    <rect x="300" y="150" width="190" height="56" rx="12" fill="#F0EAFF" stroke="#7A4BD8" stroke-dasharray="6 4" stroke-width="2"/><text x="395" y="174" text-anchor="middle" font-size="13" font-weight="700" fill="#7A4BD8">shadow model</text><text x="395" y="192" text-anchor="middle" font-size="11" fill="#5A6080">new candidate</text>
+    <rect x="620" y="30" width="200" height="56" rx="12" fill="#E3F8EF" stroke="#9FE3C7"/><text x="720" y="54" text-anchor="middle" font-size="13" font-weight="700" fill="#087A57">returned to the user</text><text x="720" y="72" text-anchor="middle" font-size="11" fill="#2A2F4F">users see only this</text>
+    <rect x="620" y="150" width="200" height="56" rx="12" fill="#F4F5FB" stroke="#CDD2E6"/><text x="720" y="174" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">log only</text><text x="720" y="192" text-anchor="middle" font-size="11" fill="#5A6080">compared later</text>
+    <g stroke="#5A6080" stroke-width="1.5" fill="none">
+      <path d="M150,108 C220,90 240,60 298,58" marker-end="url(#m9c)"/>
+      <path d="M150,122 C220,140 240,176 298,178" marker-end="url(#m9c)"/>
+      <line x1="490" y1="58" x2="618" y2="58" marker-end="url(#m9c)"/>
+      <line x1="490" y1="178" x2="618" y2="178" marker-end="url(#m9c)" stroke-dasharray="5 4"/>
+    </g>
+    <text x="210" y="74" font-size="10" fill="#5A6080">copy 1</text>
+    <text x="210" y="166" font-size="10" fill="#5A6080">copy 2</text>
+  </svg>
+  <figcaption>Shadow deployment tests a model on real traffic with zero user-facing risk, at the price of running two models.</figcaption>
+</figure>
+
+<p><strong>Strengths:</strong> no user ever sees the new model&rsquo;s output, so the risk is essentially zero. It&rsquo;s excellent for catching crashes, latency problems, wildly different predictions, and feature pipeline bugs under real load.</p>
+
+<p><strong>Limits:</strong> it doubles serving cost while it runs. And it can&rsquo;t measure how users would <em>react</em> to the new model, because they never see it. For a recommender, the shadow model&rsquo;s suggestions are never clicked, so you can&rsquo;t tell whether they&rsquo;d be clicked more.</p>
+
+<h3>A/B testing</h3>
+
+<p>Randomly split users into groups: group A (the <em>control</em>) gets the current model, group B (the <em>treatment</em>) gets the new one. Compare the groups on the metrics that matter, and use statistics to decide whether any difference is real or just noise.</p>
+
+<p>A/B testing measures what shadow deployment can&rsquo;t: how real users respond. Done well, it&rsquo;s the gold standard for deciding whether a new model is better. Doing it well means three things:</p>
+
+<ul>
+  <li><strong>Truly random assignment.</strong> If one group happens to get more mobile users, or more new users, the comparison is biased. Assignment is usually by user ID (not by request), so each person consistently sees one model.</li>
+  <li><strong>Enough users.</strong> Small improvements need a surprisingly large audience to detect, as the code below shows.</li>
+  <li><strong>Decide the duration and metric up front.</strong> Checking results every day and stopping as soon as they look good (&ldquo;peeking&rdquo;) inflates false positives. Running at least one full weekly cycle also avoids weekday/weekend effects and lets novelty wear off: users sometimes click on anything new simply because it&rsquo;s new.<details class="note"><summary>5</summary><span class="note-body">Kohavi, R., Tang, D. and Xu, Y. (2020). <em>Trustworthy Online Controlled Experiments: A Practical Guide to A/B Testing.</em> Cambridge University Press. The book covers peeking, novelty effects, randomization units, and many other pitfalls in depth.</span></details></li>
+</ul>
+
+<pre><code>import numpy as np
+from scipy.stats import norm
+
+def users_needed(p_control, p_treatment, alpha=0.05, power=0.80):
+    # Standard sample-size formula for comparing two proportions (per group)
+    z_a, z_b = norm.ppf(1 - alpha / 2), norm.ppf(power)
+    p_bar = (p_control + p_treatment) / 2
+    numerator = (z_a * np.sqrt(2 * p_bar * (1 - p_bar))
+                 + z_b * np.sqrt(p_control * (1 - p_control) + p_treatment * (1 - p_treatment))) ** 2
+    return int(np.ceil(numerator / (p_treatment - p_control) ** 2))
+
+def two_proportion_test(clicks_a, n_a, clicks_b, n_b):
+    p_a, p_b = clicks_a / n_a, clicks_b / n_b
+    p_pool = (clicks_a + clicks_b) / (n_a + n_b)
+    se = np.sqrt(p_pool * (1 - p_pool) * (1 / n_a + 1 / n_b))
+    z = (p_b - p_a) / se
+    return p_b - p_a, 2 * (1 - norm.cdf(abs(z)))
+
+for lift in [0.20, 0.05, 0.01]:
+    print(f"detect a {lift:.0%} relative lift on a 5% click rate: "
+          f"{users_needed(0.05, 0.05 * (1 + lift)):&gt;10,} users per group")
+
+# Simulate a real test of a model that truly improves click rate from 5.00% to 5.25%
+rng = np.random.default_rng(3)
+for n in [5_000, 150_000]:
+    a, b = rng.binomial(n, 0.05), rng.binomial(n, 0.0525)
+    diff, p = two_proportion_test(a, n, b, n)
+    p_text = f"{p:.3f}" if p &gt;= 0.001 else "&lt; 0.001"
+    print(f"{n:&gt;7,} users per group: click rate difference {diff * 100:+.2f} points, p-value {p_text}")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>detect a 20% relative lift on a 5% click rate:      8,158 users per group
+detect a 5% relative lift on a 5% click rate:    122,124 users per group
+detect a 1% relative lift on a 5% click rate:  2,996,698 users per group
+  5,000 users per group: click rate difference +0.12 points, p-value 0.783
+150,000 users per group: click rate difference +0.30 points, p-value &lt; 0.001</code></pre>
+
+<p>Detecting a 20% improvement needs about 8,000 users per group. A 5% improvement needs about 122,000. A 1% improvement needs about three million per group. The simulation makes it concrete: the new model really is 5% better, but a test with 5,000 users per group sees a tiny difference with a p-value of 0.78, meaning &ldquo;no evidence of a difference.&rdquo; With 150,000 users per group, the same improvement is unmistakable. Small teams with modest traffic often simply can&rsquo;t detect small gains with A/B tests, which is one reason the next two techniques exist.</p>
+
+<h3>Canary release</h3>
+
+<p>Roll the new model out to a small slice of traffic first, the <em>canary</em> (after the canaries miners once carried to detect dangerous gas), and expand step by step only while health checks stay green. A typical ramp might be 1%, then 5%, 25%, 50%, and finally 100%, with automatic rollback if any guardrail metric degrades.</p>
+
+<figure>
+  <svg viewBox="0 0 840 250" role="img" aria-label="Left, A/B test: traffic is split into fixed groups, for example 50 percent and 50 percent, for the whole test, to measure which model is better. Right, canary release: the new model's share grows in steps, 1, 5, 25, 50 and 100 percent, and the rollout stops and rolls back at any step where health checks fail." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <text x="200" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2346D6">A/B test: fixed split, to measure</text>
+    <g>
+      <rect x="40" y="50" width="160" height="150" fill="#A9BCFF"/><rect x="200" y="50" width="160" height="150" fill="#7A4BD8"/>
+      <text x="120" y="130" text-anchor="middle" font-size="14" font-weight="700" fill="#1B1F3B">A: 50%</text>
+      <text x="280" y="130" text-anchor="middle" font-size="14" font-weight="700" fill="#fff">B: 50%</text>
+      <text x="200" y="222" text-anchor="middle" font-size="11" fill="#5A6080">same split for the whole test, then compare</text>
+    </g>
+    <line x1="420" y1="15" x2="420" y2="235" stroke="#E2E5F1"/>
+    <text x="630" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#087A57">Canary: growing share, to stay safe</text>
+    <line x1="460" y1="200" x2="810" y2="200" stroke="#5A6080"/>
+    <g fill="#12B886">
+      <rect x="470" y="198.5" width="50" height="1.5"/><rect x="535" y="192.5" width="50" height="7.5"/><rect x="600" y="162.5" width="50" height="37.5"/><rect x="665" y="125" width="50" height="75"/><rect x="730" y="50" width="50" height="150"/>
+    </g>
+    <g font-size="12" font-weight="700" text-anchor="middle" fill="#087A57"><text x="495" y="190">1%</text><text x="560" y="184">5%</text><text x="625" y="154">25%</text><text x="690" y="117">50%</text><text x="755" y="42">100%</text></g>
+    <g font-size="11" fill="#5A6080" text-anchor="middle"><text x="495" y="216">step 1</text><text x="560" y="216">2</text><text x="625" y="216">3</text><text x="690" y="216">4</text><text x="755" y="216">5</text></g>
+    <text x="630" y="238" text-anchor="middle" font-size="11" fill="#D63A2F">any failed health check: stop and roll back</text>
+  </svg>
+  <figcaption>The mechanics look similar (both split traffic), but the purpose differs: an A/B test measures, a canary protects. Percentages are a typical example.</figcaption>
+</figure>
+
+<p>The point is to limit the <em>blast radius</em> of a bad model. This simulation compares releasing a buggy model to everyone at once with releasing it as a canary, both with the same automatic check that rolls back when errors are clearly worse than the old model&rsquo;s:</p>
+
+<pre><code>import numpy as np
+from scipy.stats import norm
+
+rng = np.random.default_rng(0)
+REQUESTS_PER_HOUR = 100_000
+OLD_ERROR, NEW_ERROR = 0.010, 0.030          # the new model has a bug that triples its error rate
+baseline_errors = rng.binomial(REQUESTS_PER_HOUR, OLD_ERROR)    # yesterday's hour, old model
+
+def clearly_worse(errors, n):
+    # one-sided two-proportion z-test against the old model's baseline hour
+    p = (errors + baseline_errors) / (n + REQUESTS_PER_HOUR)
+    se = np.sqrt(p * (1 - p) * (1 / n + 1 / REQUESTS_PER_HOUR))
+    z = (errors / n - baseline_errors / REQUESTS_PER_HOUR) / se
+    return 1 - norm.cdf(z) &lt; 0.01
+
+def rollout(stages):
+    extra_bad = 0
+    for hour, share in enumerate(stages, start=1):
+        n_new = int(REQUESTS_PER_HOUR * share)                 # requests served by the new model
+        errors = rng.binomial(n_new, NEW_ERROR)
+        extra_bad += round(n_new * (NEW_ERROR - OLD_ERROR))    # errors the old model would not have made
+        if clearly_worse(errors, n_new):
+            return hour, share, extra_bad                      # automatic rollback
+    return None, 1.0, extra_bad
+
+for name, stages in [("big-bang release", [1.00]),
+                     ("canary release", [0.01, 0.05, 0.25, 0.50, 1.00])]:
+    hour, share, extra_bad = rollout(stages)
+    print(f"{name:&lt;17} rolled back after hour {hour}, at {share:.0%} of traffic; "
+          f"about {extra_bad:,} extra bad predictions reached users")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>big-bang release  rolled back after hour 1, at 100% of traffic; about 2,000 extra bad predictions reached users
+canary release    rolled back after hour 1, at 1% of traffic; about 20 extra bad predictions reached users</code></pre>
+
+<p>The same bug was caught after the same hour in both cases, but the canary limited the damage to about 20 bad predictions instead of about 2,000, a hundred times fewer. In practice, many rollouts combine both ideas: a canary first, to catch anything broken, then a properly sized A/B test once the new model is known to be safe.</p>
+
+<h3>Interleaving experiments</h3>
+
+<p>For rankings and recommendations, there&rsquo;s a more efficient option. Instead of showing different users different models, show <em>each</em> user a single list that mixes results from both models, then see whose items they click. A popular method is <strong>team-draft interleaving</strong>: like captains picking teams, the two models take turns adding their highest-ranked item not already in the list, with a coin flip deciding who picks first each round. Each click is credited to the model that contributed that item.</p>
+
+<figure>
+  <svg viewBox="0 0 840 290" role="img" aria-label="Team-draft interleaving. Model A ranks items P, Q, R, S. Model B ranks Q, T, P, U. They take turns picking their best item not yet chosen: A picks P, B picks Q, B picks T, A picks R. The user sees one combined list: P, Q, T, R. The user clicks T, which credits model B." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <text x="90" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#2346D6">Model A ranks</text>
+    <text x="750" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#D63A2F">Model B ranks</text>
+    <g font-size="13" font-weight="700" text-anchor="middle">
+      <rect x="40" y="36" width="100" height="34" rx="8" fill="#E8EDFF" stroke="#B9C7FF"/><text x="90" y="58" fill="#1B1F3B">1. P</text>
+      <rect x="40" y="80" width="100" height="34" rx="8" fill="#E8EDFF" stroke="#B9C7FF"/><text x="90" y="102" fill="#1B1F3B">2. Q</text>
+      <rect x="40" y="124" width="100" height="34" rx="8" fill="#E8EDFF" stroke="#B9C7FF"/><text x="90" y="146" fill="#1B1F3B">3. R</text>
+      <rect x="40" y="168" width="100" height="34" rx="8" fill="#E8EDFF" stroke="#B9C7FF"/><text x="90" y="190" fill="#1B1F3B">4. S</text>
+      <rect x="700" y="36" width="100" height="34" rx="8" fill="#FFE9E6" stroke="#FFB4AA"/><text x="750" y="58" fill="#1B1F3B">1. Q</text>
+      <rect x="700" y="80" width="100" height="34" rx="8" fill="#FFE9E6" stroke="#FFB4AA"/><text x="750" y="102" fill="#1B1F3B">2. T</text>
+      <rect x="700" y="124" width="100" height="34" rx="8" fill="#FFE9E6" stroke="#FFB4AA"/><text x="750" y="146" fill="#1B1F3B">3. P</text>
+      <rect x="700" y="168" width="100" height="34" rx="8" fill="#FFE9E6" stroke="#FFB4AA"/><text x="750" y="190" fill="#1B1F3B">4. U</text>
+    </g>
+    <text x="420" y="22" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">What the user sees</text>
+    <g font-size="13" font-weight="700">
+      <rect x="320" y="36" width="200" height="34" rx="8" fill="#2346D6"/><text x="336" y="58" fill="#fff">P</text><text x="504" y="58" text-anchor="end" font-size="11" fill="#C9D3FF">round 1: A picks</text>
+      <rect x="320" y="80" width="200" height="34" rx="8" fill="#D63A2F"/><text x="336" y="102" fill="#fff">Q</text><text x="504" y="102" text-anchor="end" font-size="11" fill="#FFE9E6">round 1: B picks</text>
+      <rect x="320" y="124" width="200" height="34" rx="8" fill="#D63A2F"/><text x="336" y="146" fill="#fff">T</text><text x="504" y="146" text-anchor="end" font-size="11" fill="#FFE9E6">round 2: B picks first</text>
+      <rect x="320" y="168" width="200" height="34" rx="8" fill="#2346D6"/><text x="336" y="190" fill="#fff">R</text><text x="504" y="190" text-anchor="end" font-size="11" fill="#C9D3FF">round 2: A picks</text>
+    </g>
+    <circle cx="540" cy="141" r="10" fill="#FFC53D"/><text x="540" y="146" text-anchor="middle" font-size="12" font-weight="700" fill="#1B1F3B">&#10003;</text>
+    <text x="560" y="137" font-size="11" font-weight="700" fill="#8A5A00">user clicks T</text>
+    <text x="560" y="153" font-size="11" fill="#8A5A00">credit: model B</text>
+    <text x="420" y="236" text-anchor="middle" font-size="12" fill="#2A2F4F">Round 2: B&rsquo;s Q is already listed, so it takes T; A&rsquo;s P and Q are taken, so it takes R.</text>
+    <text x="420" y="262" text-anchor="middle" font-size="12" fill="#5A6080">Over many users, the model whose items earn more clicks wins.</text>
+  </svg>
+  <figcaption>Both models compete for the same user&rsquo;s attention in the same list, so differences between users no longer blur the comparison. Items and order are illustrative.</figcaption>
+</figure>
+
+<p>Why is this more efficient? In an A/B test, model A&rsquo;s group and model B&rsquo;s group contain different people, and people vary enormously: some click a lot, some barely at all. That variation buries small differences between models. With interleaving, every user compares both models directly, so those differences between people cancel out. This simulation gives each approach the same number of users and checks how often it picks the truly better model:</p>
+
+<pre><code>import numpy as np
+
+rng = np.random.default_rng(0)
+N_ITEMS, K = 30, 10
+examine = 1 / np.arange(1, K + 1) ** 0.7          # users look at top positions more (position bias)
+
+def rankings():
+    relevance = rng.random(N_ITEMS)                 # how good each item truly is for this user
+    rank_a = np.argsort(-(relevance + rng.normal(0, 0.45, N_ITEMS)))[:K]   # model A: noisier
+    rank_b = np.argsort(-(relevance + rng.normal(0, 0.35, N_ITEMS)))[:K]   # model B: truly better
+    return relevance, rank_a, rank_b
+
+def clicks(shown, relevance, propensity):
+    p = np.clip(propensity * examine[:len(shown)] * relevance[shown] ** 2, 0, 1)
+    return rng.random(len(shown)) &lt; p
+
+def team_draft(rank_a, rank_b):
+    # Team-draft interleaving: models take turns (random order each round) picking their best unpicked item
+    shown, team = [], []
+    ia = ib = 0
+    while len(shown) &lt; K:
+        for side in rng.permutation(["A", "B"]):
+            ranking, i = (rank_a, ia) if side == "A" else (rank_b, ib)
+            while ranking[i] in shown:
+                i += 1
+            shown.append(ranking[i]); team.append(side)
+            if side == "A": ia = i
+            else: ib = i
+            if len(shown) == K:
+                break
+    return np.array(shown), np.array(team)
+
+def ab_test(n_users):
+    totals = {"A": [], "B": []}
+    for u in range(n_users):
+        propensity = rng.lognormal(0, 1)            # some users click a lot, some barely at all
+        relevance, rank_a, rank_b = rankings()
+        side = "A" if u % 2 == 0 else "B"
+        totals[side].append(clicks(rank_a if side == "A" else rank_b, relevance, propensity).sum())
+    return np.mean(totals["B"]) &gt; np.mean(totals["A"])
+
+def interleaving(n_users):
+    wins_a = wins_b = 0
+    for _ in range(n_users):
+        propensity = rng.lognormal(0, 1)
+        relevance, rank_a, rank_b = rankings()
+        shown, team = team_draft(rank_a, rank_b)
+        c = clicks(shown, relevance, propensity)
+        a, b = c[team == "A"].sum(), c[team == "B"].sum()
+        wins_a += a &gt; b
+        wins_b += b &gt; a
+    return wins_b &gt; wins_a
+
+print("users in experiment   picked the better model (out of 200 repeated experiments)")
+for n in [100, 400, 1_600]:
+    ab = np.mean([ab_test(n) for _ in range(200)])
+    il = np.mean([interleaving(n) for _ in range(200)])
+    print(f"{n:&gt;6,}                A/B test {ab:5.0%}    interleaving {il:5.0%}")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>users in experiment   picked the better model (out of 200 repeated experiments)
+   100                A/B test   58%    interleaving   81%
+   400                A/B test   78%    interleaving   95%
+ 1,600                A/B test   94%    interleaving  100%</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 260" role="img" aria-label="How often each method picked the truly better model, out of 200 repeated experiments. With 100 users: A/B test 58 percent, interleaving 81 percent. With 400 users: 78 versus 95 percent. With 1,600 users: 94 versus 100 percent." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <rect x="560" y="10" width="14" height="14" rx="3" fill="#A9BCFF"/><text x="580" y="22" font-size="12" fill="#2A2F4F">A/B test</text>
+    <rect x="660" y="10" width="14" height="14" rx="3" fill="#7A4BD8"/><text x="680" y="22" font-size="12" fill="#2A2F4F">interleaving</text>
+    <line x1="80" y1="130.0" x2="800" y2="130.0" stroke="#E2E5F1"/><text x="72" y="134.0" text-anchor="end" font-size="11" fill="#5A6080">50%</text>
+    <line x1="80" y1="50.0" x2="800" y2="50.0" stroke="#E2E5F1"/><text x="72" y="54.0" text-anchor="end" font-size="11" fill="#5A6080">100%</text>
+    <line x1="80" y1="130.0" x2="800" y2="130.0" stroke="#D63A2F" stroke-dasharray="5 4"/>
+    <text x="800" y="124.0" text-anchor="end" font-size="11" fill="#D63A2F">coin flip</text>
+    <line x1="80" y1="210" x2="800" y2="210" stroke="#5A6080"/>
+    <rect x="130" y="117.2" width="64" height="92.8" rx="4" fill="#A9BCFF"/>
+    <rect x="206" y="80.4" width="64" height="129.6" rx="4" fill="#7A4BD8"/>
+    <text x="162" y="111.2" text-anchor="middle" font-size="12" font-weight="700" fill="#2346D6">58%</text>
+    <text x="238" y="74.4" text-anchor="middle" font-size="12" font-weight="700" fill="#7A4BD8">81%</text>
+    <text x="200" y="232" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">100 users</text>
+    <rect x="360" y="85.2" width="64" height="124.8" rx="4" fill="#A9BCFF"/>
+    <rect x="436" y="58.0" width="64" height="152.0" rx="4" fill="#7A4BD8"/>
+    <text x="392" y="79.2" text-anchor="middle" font-size="12" font-weight="700" fill="#2346D6">78%</text>
+    <text x="468" y="52.0" text-anchor="middle" font-size="12" font-weight="700" fill="#7A4BD8">95%</text>
+    <text x="430" y="232" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">400 users</text>
+    <rect x="590" y="59.6" width="64" height="150.4" rx="4" fill="#A9BCFF"/>
+    <rect x="666" y="50.0" width="64" height="160.0" rx="4" fill="#7A4BD8"/>
+    <text x="622" y="53.6" text-anchor="middle" font-size="12" font-weight="700" fill="#2346D6">94%</text>
+    <text x="698" y="44.0" text-anchor="middle" font-size="12" font-weight="700" fill="#7A4BD8">100%</text>
+    <text x="660" y="232" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">1,600 users</text>
+    <text x="440" y="254" text-anchor="middle" font-size="11" fill="#5A6080">share of 200 simulated experiments that picked the truly better model</text>
+    </svg>
+  <figcaption>With 100 users, the A/B test is barely better than a coin flip; interleaving gets it right 81% of the time. Data from the code above.</figcaption>
+</figure>
+
+<p>Companies report large gains in practice. DoorDash&rsquo;s engineering team summarized reports that interleaving is roughly 10 to 100 times or more as sensitive as A/B testing at companies including Netflix, Airbnb, and Amazon, and measured 34 to 109 times in its own experiments.<details class="note"><summary>6</summary><span class="note-body">DoorDash Engineering, &ldquo;DoorDash Experimentation with Interleaving Designs.&rdquo; The post lists reported sensitivity gains (Netflix about 100x, Airbnb about 50&ndash;100x, Amazon about 60x, Etsy about 10&ndash;50x) and its own results of about 34x to 109x across five experiments with vanilla interleaving.</span></details> The catch: interleaving tells you which model users <em>prefer</em>, but not the effect on overall business metrics such as total revenue or retention, because no user experiences either model on its own. Teams often use interleaving to quickly narrow many candidates down, then confirm the winner with an A/B test.</p>
+
+<h3>Bandits</h3>
+
+<p>A standard A/B test fixes the traffic split for the whole experiment. If one model is clearly worse by day two, it still gets its full share until the test ends, and every user sent to it is a lost opportunity. <strong>Bandit algorithms</strong> adjust the split as results come in, sending more traffic to models that are doing well while still giving others enough chances to prove themselves.</p>
+
+<p>This is the <em>exploration versus exploitation</em> trade-off from Article 8&rsquo;s feedback loops: exploit what currently looks best, but keep exploring in case early results were luck. A popular, simple method is <strong>Thompson sampling</strong>: for each user, draw a plausible success rate for each model from what&rsquo;s been observed so far, and serve whichever model drew the highest.<details class="note"><summary>7</summary><span class="note-body">Thompson sampling dates back to Thompson, W.R. (1933), &ldquo;On the Likelihood That One Unknown Probability Exceeds Another in View of the Evidence of Two Samples,&rdquo; Biometrika 25. Chapelle, O. and Li, L. (2011), &ldquo;An Empirical Evaluation of Thompson Sampling,&rdquo; NeurIPS 2011, showed its strong practical performance for online applications such as ad display.</span></details> Models that are clearly worse get drawn less and less often.</p>
+
+<pre><code>import numpy as np
+
+true_rates = np.array([0.040, 0.045, 0.050])   # three candidate models; the third is truly best
+N_USERS, N_RUNS = 30_000, 50
+
+def fixed_split(rng):
+    choice = rng.integers(0, 3, N_USERS)          # classic A/B/C test: equal traffic to everyone
+    converted = rng.random(N_USERS) &lt; true_rates[choice]
+    return converted.sum(), np.mean(choice == 2)
+
+def thompson_sampling(rng):
+    wins, losses = np.ones(3), np.ones(3)         # Beta(1, 1) prior belief about each model
+    total, best_share = 0, 0
+    for _ in range(N_USERS):
+        guess = rng.beta(wins, losses)             # sample a plausible rate for each model...
+        arm = int(np.argmax(guess))                # ...and serve the one that looks best right now
+        converted = rng.random() &lt; true_rates[arm]
+        wins[arm] += converted
+        losses[arm] += 1 - converted
+        total += converted
+        best_share += arm == 2
+    return total, best_share / N_USERS
+
+rng = np.random.default_rng(0)
+ideal = N_USERS * true_rates.max()
+for name, method in [("fixed 3-way split", fixed_split), ("Thompson sampling", thompson_sampling)]:
+    runs = [method(rng) for _ in range(N_RUNS)]
+    conv = np.mean([r[0] for r in runs]); share = np.mean([r[1] for r in runs])
+    print(f"{name:&lt;18} {conv:6.0f} conversions ({ideal - conv:4.0f} fewer than always serving the best), "
+          f"{share:.0%} of traffic to the best model")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>fixed 3-way split    1348 conversions ( 152 fewer than always serving the best), 33% of traffic to the best model
+Thompson sampling    1447 conversions (  53 fewer than always serving the best), 71% of traffic to the best model</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 290" role="img" aria-label="Share of traffic each model receives under Thompson sampling, averaged over 50 runs, across 30,000 users. Early on, traffic is spread roughly evenly. Over time, model C, the truly best, rises to over 80 percent, model B falls to about 14 percent, and model A to about 3 percent. A fixed A/B/C test would keep each at 33 percent throughout." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <polygon points="91.7,173.0 115.0,185.4 138.3,196.6 161.7,199.4 185.0,201.8 208.3,205.4 231.7,207.6 255.0,211.6 278.3,210.6 301.7,211.0 325.0,212.0 348.3,210.4 371.7,211.6 395.0,214.6 418.3,217.2 441.7,217.8 465.0,219.2 488.3,220.8 511.7,221.2 535.0,222.0 558.3,223.2 581.7,223.2 605.0,223.6 628.3,224.0 651.7,224.2 675.0,224.0 698.3,224.4 721.7,224.0 745.0,224.4 768.3,224.2 768.3,230.0 745.0,230.0 721.7,230.0 698.3,230.0 675.0,230.0 651.7,230.0 628.3,230.0 605.0,230.0 581.7,230.0 558.3,230.0 535.0,230.0 511.7,230.0 488.3,230.0 465.0,230.0 441.7,230.0 418.3,230.0 395.0,230.0 371.7,230.0 348.3,230.0 325.0,230.0 301.7,230.0 278.3,230.0 255.0,230.0 231.7,230.0 208.3,230.0 185.0,230.0 161.7,230.0 138.3,230.0 115.0,230.0 91.7,230.0" fill="#CDD2E6"/>
+    <polygon points="91.7,104.6 115.0,117.4 138.3,129.2 161.7,134.8 185.0,139.6 208.3,145.4 231.7,152.2 255.0,159.6 278.3,161.8 301.7,163.2 325.0,168.2 348.3,169.0 371.7,170.8 395.0,176.0 418.3,180.2 441.7,179.6 465.0,180.6 488.3,183.4 511.7,185.4 535.0,186.6 558.3,188.8 581.7,191.0 605.0,190.8 628.3,192.2 651.7,193.0 675.0,194.8 698.3,197.0 721.7,197.8 745.0,197.4 768.3,195.4 768.3,224.2 745.0,224.4 721.7,224.0 698.3,224.4 675.0,224.0 651.7,224.2 628.3,224.0 605.0,223.6 581.7,223.2 558.3,223.2 535.0,222.0 511.7,221.2 488.3,220.8 465.0,219.2 441.7,217.8 418.3,217.2 395.0,214.6 371.7,211.6 348.3,210.4 325.0,212.0 301.7,211.0 278.3,210.6 255.0,211.6 231.7,207.6 208.3,205.4 185.0,201.8 161.7,199.4 138.3,196.6 115.0,185.4 91.7,173.0" fill="#A9BCFF"/>
+    <polygon points="91.7,30.0 115.0,30.0 138.3,30.0 161.7,30.0 185.0,30.0 208.3,30.0 231.7,30.0 255.0,30.0 278.3,30.0 301.7,30.0 325.0,30.0 348.3,30.0 371.7,30.0 395.0,30.0 418.3,30.0 441.7,30.0 465.0,30.0 488.3,30.0 511.7,30.0 535.0,30.0 558.3,30.0 581.7,30.0 605.0,30.0 628.3,30.0 651.7,30.0 675.0,30.0 698.3,30.0 721.7,30.0 745.0,30.0 768.3,30.0 768.3,195.4 745.0,197.4 721.7,197.8 698.3,197.0 675.0,194.8 651.7,193.0 628.3,192.2 605.0,190.8 581.7,191.0 558.3,188.8 535.0,186.6 511.7,185.4 488.3,183.4 465.0,180.6 441.7,179.6 418.3,180.2 395.0,176.0 371.7,170.8 348.3,169.0 325.0,168.2 301.7,163.2 278.3,161.8 255.0,159.6 231.7,152.2 208.3,145.4 185.0,139.6 161.7,134.8 138.3,129.2 115.0,117.4 91.7,104.6" fill="#12B886"/>
+    <line x1="80" y1="163.3" x2="780" y2="163.3" stroke="#1B1F3B" stroke-dasharray="6 4"/>
+    <line x1="80" y1="96.7" x2="780" y2="96.7" stroke="#1B1F3B" stroke-dasharray="6 4"/>
+    <text x="92" y="89.7" font-size="11" font-weight="700" fill="#fff">dashed lines: a fixed 3-way split (33% each)</text>
+    <text x="560" y="72" font-size="13" font-weight="700" fill="#fff">C (5.0%), the best model</text>
+    <line x1="80" y1="230" x2="780" y2="230" stroke="#5A6080"/>
+    <text x="80.0" y="248" text-anchor="middle" font-size="11" fill="#5A6080">0</text>
+    <text x="313.3" y="248" text-anchor="middle" font-size="11" fill="#5A6080">10k</text>
+    <text x="546.7" y="248" text-anchor="middle" font-size="11" fill="#5A6080">20k</text>
+    <text x="780.0" y="248" text-anchor="middle" font-size="11" fill="#5A6080">30k users</text>
+    <g font-size="11" fill="#5A6080" text-anchor="end"><text x="72" y="234">0%</text><text x="72" y="134">50%</text><text x="72" y="34">100%</text></g>
+    <rect x="200" y="262" width="12" height="12" fill="#CDD2E6"/><text x="218" y="273" font-size="11" fill="#2A2F4F">A (4.0%)</text>
+    <rect x="300" y="262" width="12" height="12" fill="#A9BCFF"/><text x="318" y="273" font-size="11" fill="#2A2F4F">B (4.5%)</text>
+    <rect x="400" y="262" width="12" height="12" fill="#12B886"/><text x="418" y="273" font-size="11" fill="#2A2F4F">C (5.0%)</text>
+    <text x="500" y="273" font-size="11" fill="#5A6080">share of each 1,000-user slice, 50-run average</text>
+    </svg>
+  <figcaption>Thompson sampling starts out spreading traffic evenly, then shifts it toward the best model as evidence builds. The fixed split (dashed lines) keeps sending two-thirds of users to worse models until the end. Averages from the code above.</figcaption>
+</figure>
+
+<p>Over 30,000 users, the bandit lost about 53 conversions compared with an oracle that always served the best model, while the fixed three-way split lost about 152. It reached the right answer while wasting far less traffic on worse options.</p>
+
+<p>Bandits aren&rsquo;t free, though. They need online prediction, short feedback loops (to update beliefs quickly, the outcome must arrive soon after the prediction), and infrastructure to track each model&rsquo;s performance and route traffic in real time. They&rsquo;re also harder to analyze statistically than a fixed A/B test. That&rsquo;s why most teams still use A/B tests for routine comparisons, reserving bandits for cases with many candidates or a high cost of serving bad options, such as ad creatives or headline testing. <em>Contextual bandits</em>, which choose per user based on their features, are also used inside recommenders themselves to decide when to explore new items.</p>
+
+<h3>Choosing a method</h3>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Method</th><th>Risk to users</th><th>Measures user response?</th><th>Traffic needed</th><th>Best for</th></tr></thead>
+  <tbody>
+    <tr><td>Shadow deployment</td><td>None</td><td>No</td><td>Any (but doubles serving cost)</td><td>Catching bugs, latency, and odd predictions under real load</td></tr>
+    <tr><td>A/B test</td><td>Moderate (fixed share)</td><td>Yes, including business metrics</td><td>High for small effects</td><td>Deciding whether a model really is better</td></tr>
+    <tr><td>Canary release</td><td>Low (starts tiny)</td><td>Partly (health checks)</td><td>Low at first</td><td>Rolling out safely; limiting damage from bad models</td></tr>
+    <tr><td>Interleaving</td><td>Low</td><td>Preference only</td><td>Far lower than A/B</td><td>Comparing ranking or recommendation models quickly</td></tr>
+    <tr><td>Bandits</td><td>Low (bad options fade)</td><td>Yes</td><td>Lower than A/B</td><td>Many candidates, high cost of serving a bad one</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Whatever the method, decide in advance what you&rsquo;re testing, which metric decides it, and what result would count as success. A test run without a clear hypothesis tends to end with someone finding a metric that happens to look good.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Putting it together: updating a fraud model</h2>
+
+<p>Here&rsquo;s how these ideas combine for a payments company:</p>
+
+<div class="stage-sequence">
+  <div class="stage-item"><div class="stage-node">1</div><div class="stage-content"><div class="stage-label">Measure the value of freshness</div><p>The team is at Stage 2: a nightly from-scratch retrain. A freshness experiment shows a model trained on week-old data catches noticeably less fraud than one trained on yesterday&rsquo;s, because fraudsters adapt quickly. That justifies investing in faster updates.</p></div></div>
+  <div class="stage-item"><div class="stage-node">2</div><div class="stage-content"><div class="stage-label">Face the label bottleneck</div><p>Confirmed fraud labels come from chargebacks, which often take weeks to arrive. No pipeline can speed that up. So the team adds faster, noisier labels for recent transactions: analyst reviews and weak-supervision rules (Article 4), accepting lower label quality in exchange for freshness.</p></div></div>
+  <div class="stage-item"><div class="stage-node">3</div><div class="stage-content"><div class="stage-label">Match updates to the algorithm</div><p>The main model is gradient-boosted trees, which can&rsquo;t revise existing splits incrementally. It stays on a from-scratch retrain every few hours over a recent window. A smaller neural network that reads real-time behavior signals moves to Stage 3, fine-tuning from its last checkpoint every hour with replay of older data to avoid forgetting.</p></div></div>
+  <div class="stage-item"><div class="stage-node">4</div><div class="stage-content"><div class="stage-label">Gate every update</div><p>Each new version must pass the automated offline suite (baselines, slices by merchant type and region, calibration, behavioral tests) and a backtest on the latest hour of data. Updates that change fraud scores sharply for any segment are held for human review, which also guards against poisoning.</p></div></div>
+  <div class="stage-item"><div class="stage-node">5</div><div class="stage-content"><div class="stage-label">Shadow, then canary</div><p>Major versions run in shadow mode for 48 hours to check latency and prediction differences on live traffic. They then go out as a canary at 2% of traffic, with alerts (Article 8) that roll back automatically if false declines or fraud losses rise.</p></div></div>
+  <div class="stage-item"><div class="stage-node">6</div><div class="stage-content"><div class="stage-label">Confirm with an A/B test</div><p>Once the canary is clean, traffic ramps to a 50/50 A/B test, sized in advance to detect the smallest improvement worth having and run for at least two full weeks, judged on fraud losses and false-decline rate.</p></div></div>
+</div>
+
+<p>Fast, safe updates turned out to depend on almost every earlier article: labeling strategy, feature pipelines, model choice, offline evaluation, and monitoring. Continual learning isn&rsquo;t a single technique; it&rsquo;s what a mature ML system makes possible.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Key takeaways</h2>
+
+<ul>
+  <li>Continual learning means updating models regularly in micro-batches, with each update competing as a challenger against the current champion. It&rsquo;s mostly an infrastructure problem.</li>
+  <li>Stateful training (fine-tuning from the last checkpoint) is far cheaper than stateless retraining and keeps up with drift well, but it suits data changes, not new features or architectures. Use replay to avoid catastrophic forgetting.</li>
+  <li>Measure the value of fresh data before choosing an update frequency. Continual learning pays off most for sudden shifts, rare high-stakes events, and continuously changing users.</li>
+  <li>The main obstacles are fresh labels (limited by feedback loop length), evaluation (including data poisoning), and algorithms that can&rsquo;t update incrementally, including feature computations.</li>
+  <li>Teams usually move from manual retraining to scheduled retraining, then stateful training, then event-triggered continual learning. Not every system needs the last stage.</li>
+  <li>Offline evaluation is necessary but not enough. Shadow deployments catch bugs risk-free, A/B tests measure real impact but need lots of traffic, canaries limit damage, interleaving compares rankers with far fewer users, and bandits waste less traffic on poor options.</li>
+</ul>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<p><strong>Next:</strong> Article 10 looks at the infrastructure that makes all of this possible: storage and compute, development environments, resource management and schedulers, ML platforms (model stores, feature stores, deployment services), and how to decide what to build versus buy.</p>
+
+<div class="end-mark" aria-hidden="true"><span></span></div>
+
+<div class="sources">
+  <div class="sources-label">Sources</div>
+  <ol>
+    <li>McCloskey, M. and Cohen, N.J. (1989). &ldquo;Catastrophic Interference in Connectionist Networks.&rdquo; Psychology of Learning and Motivation 24.</li>
+    <li>Egg, A. (2021). &ldquo;Online Learning for Recommendations at Grubhub.&rdquo; arXiv:2107.07106.</li>
+    <li>Coverage of Microsoft&rsquo;s Tay chatbot, March 2016 (e.g. TechCrunch, IEEE Spectrum).</li>
+    <li>Domingos, P. and Hulten, G. (2000). &ldquo;Mining High-Speed Data Streams.&rdquo; KDD 2000.</li>
+    <li>Kohavi, R., Tang, D. and Xu, Y. (2020). <em>Trustworthy Online Controlled Experiments.</em> Cambridge University Press.</li>
+    <li>DoorDash Engineering. &ldquo;DoorDash Experimentation with Interleaving Designs.&rdquo;</li>
+    <li>Chapelle, O. and Li, L. (2011). &ldquo;An Empirical Evaluation of Thompson Sampling.&rdquo; NeurIPS 2011.</li>
+    <li>Huyen, C. (2022). <em>Designing Machine Learning Systems</em>, Chapter 9. O&rsquo;Reilly Media.</li>
+  </ol>
+</div>
+
+<div class="post-footer">
+  <p>Machine Learning Systems, Article 9 of 11. Based on <em>Designing Machine Learning Systems</em> by Chip Huyen (O&rsquo;Reilly, 2022). Code outputs shown in this article were produced by running the code.</p>
+</div>
+
+</article>
+</body>
+</html>

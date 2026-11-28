@@ -1,0 +1,1069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML Infrastructure | Machine Learning Systems</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page: #F6F7FC;
+    --card: #FFFFFF;
+    --ink: #1B1F3B;
+    --ink-soft: #2A2F4F;
+    --ink-muted: #5A6080;
+    --blue: #2346D6;
+    --blue-tint: #E8EDFF;
+    --coral: #FF5A4E;
+    --coral-dark: #D63A2F;
+    --coral-tint: #FFE9E6;
+    --sun: #FFC53D;
+    --sun-tint: #FFF4D6;
+    --mint: #12B886;
+    --mint-dark: #087A57;
+    --mint-tint: #E3F8EF;
+    --violet: #7A4BD8;
+    --violet-tint: #F0EAFF;
+    --line: #E2E5F1;
+    --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', 'Menlo', 'Courier New', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--serif);
+    font-size: 20px;
+    line-height: 1.8;
+    color: var(--ink);
+    background: var(--page);
+    padding: 2.5rem 1rem 4rem;
+  }
+
+  .post { max-width: 884px; margin: 0 auto; counter-reset: section; }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--blue);
+    color: #fff;
+    border-radius: 22px;
+    padding: 2.6rem 2.6rem 2.4rem;
+    margin-bottom: 2.8rem;
+  }
+  .hero::before, .hero::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .hero::before { width: 260px; height: 260px; right: -70px; top: -90px; background: var(--coral); }
+  .hero::after { width: 150px; height: 150px; right: 120px; bottom: -80px; background: var(--sun); }
+  .hero > * { position: relative; z-index: 1; }
+  .hero .dot-mint {
+    position: absolute; z-index: 0;
+    width: 64px; height: 64px; border-radius: 50%;
+    right: 40px; bottom: 34px;
+    background: var(--mint);
+  }
+
+  .series-label {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--sun);
+    border-radius: 999px;
+    padding: 0.32rem 0.9rem;
+    margin-bottom: 1.2rem;
+  }
+
+  h1 {
+    font-family: var(--display);
+    font-size: 2.9rem;
+    line-height: 1.1;
+    font-weight: 800;
+    margin-bottom: 0.8rem;
+    letter-spacing: -0.02em;
+    max-width: 18ch;
+  }
+
+  .subtitle {
+    font-size: 1.15rem;
+    color: #E3E8FF;
+    line-height: 1.6;
+    max-width: 52ch;
+  }
+
+  /* Section break: three coloured dots */
+  .brk { display: flex; justify-content: center; gap: 10px; margin: 3rem 0; }
+  .brk span { width: 9px; height: 9px; border-radius: 50%; background: var(--blue); }
+  .brk::before, .brk::after { content: ''; width: 9px; height: 9px; border-radius: 50%; }
+  .brk::before { background: var(--coral); }
+  .brk::after { background: var(--sun); }
+  .brk { flex-direction: row; }
+  .brk span { order: 1; }
+  .brk::after { order: 2; }
+
+  /* Section headings with numbered colour chips */
+  h2 {
+    font-family: var(--display);
+    font-size: 1.8rem;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    margin: 0 0 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    counter-increment: section;
+  }
+  h2::before {
+    content: counter(section, decimal-leading-zero);
+    flex: 0 0 auto;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--blue);
+    border-radius: 10px;
+    padding: 0.3rem 0.55rem;
+    letter-spacing: 0;
+  }
+  h2:nth-of-type(4n+2)::before { background: var(--coral-dark); }
+  h2:nth-of-type(4n+3)::before { background: var(--mint-dark); }
+  h2:nth-of-type(4n+4)::before { background: var(--violet); }
+
+  h3 {
+    font-family: var(--display);
+    font-size: 1.28rem;
+    font-weight: 700;
+    margin: 2rem 0 0.7rem;
+    color: var(--ink);
+  }
+
+  p { margin-bottom: 1.3rem; }
+
+  .lede::first-letter {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 3.7em;
+    line-height: 0.8;
+    float: left;
+    padding-right: 0.1em;
+    padding-top: 0.05em;
+    color: var(--coral-dark);
+  }
+
+  ul, ol { margin: 0.6rem 0 1.3rem 1.5rem; }
+  li { margin-bottom: 0.55rem; }
+  li::marker { color: var(--blue); font-weight: 700; }
+
+  strong { font-weight: 700; color: var(--ink); }
+  a { color: var(--blue); }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.82em;
+    background: var(--violet-tint);
+    color: #4B2A9E;
+    padding: 0.12em 0.42em;
+    border-radius: 5px;
+  }
+
+  pre {
+    background: #1B1F3B;
+    border-radius: 14px;
+    padding: 1.15rem 1.3rem;
+    overflow-x: auto;
+    margin: 1.2rem 0 1.5rem;
+    font-size: 0.8rem;
+    line-height: 1.65;
+    border-top: 4px solid var(--violet);
+  }
+  pre code { background: none; padding: 0; font-size: inherit; color: #E6E9FA; }
+  .out-label {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--mint-dark);
+    margin: -0.6rem 0 0.4rem;
+  }
+  pre.output { background: var(--mint-tint); border-top: 4px solid var(--mint); }
+  pre.output code { color: #0B3D2E; }
+
+  .callout {
+    background: var(--sun-tint);
+    border: 2px solid var(--sun);
+    border-radius: 16px;
+    padding: 1.1rem 1.3rem 1.1rem 3.2rem;
+    margin: 1.8rem 0;
+    font-size: 0.97rem;
+    position: relative;
+  }
+  .callout::before {
+    content: '!';
+    position: absolute;
+    left: 1rem; top: 1.05rem;
+    width: 1.5rem; height: 1.5rem;
+    border-radius: 50%;
+    background: var(--sun);
+    color: var(--ink);
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 0.95rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .callout p:last-child { margin-bottom: 0; }
+
+  .terms {
+    background: var(--violet-tint);
+    border-radius: 16px;
+    padding: 1.1rem 1.3rem 0.5rem;
+    margin: 1.7rem 0;
+    font-size: 0.96rem;
+  }
+  .terms .terms-label { font-family: var(--mono); font-size: 0.78rem; font-weight: 600; color: var(--violet); margin-bottom: 0.5rem; }
+  .terms dt { font-family: var(--display); font-weight: 700; }
+  .terms dd { margin: 0 0 0.8rem 0; color: var(--ink-soft); }
+
+  .table-wrap { overflow-x: auto; margin: 1.3rem 0 1.8rem; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; line-height: 1.55; }
+  th {
+    background: var(--blue);
+    color: #fff;
+    font-family: var(--display);
+    padding: 0.7rem 0.9rem;
+    text-align: left;
+    font-weight: 700;
+  }
+  td { padding: 0.65rem 0.9rem; border-top: 1px solid var(--line); vertical-align: top; }
+  tr:nth-child(even) td { background: #F8F9FE; }
+
+  figure {
+    margin: 2.3rem 0;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 1.4rem 1.4rem 1.1rem;
+    box-shadow: 0 6px 20px rgba(35, 70, 214, 0.06);
+  }
+  figure svg { display: block; width: 100%; height: auto; }
+  figcaption {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    margin-top: 0.9rem;
+    padding-top: 0.8rem;
+    border-top: 1px dashed var(--line);
+    line-height: 1.6;
+  }
+
+  /* Timeline */
+  .stage-sequence { position: relative; margin: 1.3rem 0 0.6rem; }
+  .stage-sequence::before {
+    content: '';
+    position: absolute;
+    left: 20px; top: 10px; bottom: 10px;
+    width: 3px;
+    border-radius: 2px;
+    background: linear-gradient(var(--blue), var(--coral), var(--sun), var(--mint));
+  }
+  .stage-item { position: relative; display: flex; align-items: flex-start; gap: 1.1rem; margin-bottom: 1rem; }
+  .stage-node {
+    position: relative; z-index: 1;
+    flex: 0 0 42px; width: 42px; height: 42px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #fff;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 0.85rem;
+    display: flex; align-items: center; justify-content: center;
+    border: 3px solid var(--page);
+  }
+  .stage-item:nth-child(4n+2) .stage-node { background: var(--coral-dark); }
+  .stage-item:nth-child(4n+3) .stage-node { background: var(--mint-dark); }
+  .stage-item:nth-child(4n+4) .stage-node { background: var(--violet); }
+  .stage-content {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    margin-top: 0.1rem;
+  }
+  .stage-content .stage-label { font-family: var(--display); font-size: 0.98rem; font-weight: 700; color: var(--ink); margin-bottom: 0.35rem; }
+  .stage-content p { margin-bottom: 0; font-size: 0.97rem; }
+
+  /* Inline expandable footnotes */
+  .note { display: inline; }
+  .note summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 0.66em;
+    font-weight: 600;
+    color: #fff;
+    background: var(--blue);
+    border-radius: 999px;
+    min-width: 1.45em;
+    height: 1.45em;
+    padding: 0 0.3em;
+    margin-left: 0.15em;
+    vertical-align: 0.35em;
+    list-style: none;
+  }
+  .note summary::-webkit-details-marker { display: none; }
+  .note summary::marker { content: ""; }
+  .note[open] summary { background: var(--ink-muted); }
+  .note summary:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+  .note .note-body {
+    display: block;
+    margin: 0.7rem 0 1rem;
+    padding: 0.9rem 1.1rem;
+    background: var(--blue-tint);
+    border-radius: 12px;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+
+  .sources { margin-top: 3.2rem; padding: 1.4rem 1.5rem; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+  .sources .sources-label { font-family: var(--display); font-size: 1rem; font-weight: 700; color: var(--blue); margin-bottom: 0.7rem; }
+  .sources ol { margin: 0 0 0 1.2rem; padding: 0; }
+  .sources li { font-family: var(--mono); font-size: 0.76rem; color: var(--ink-muted); line-height: 1.6; margin-bottom: 0.45rem; }
+
+  .post-footer {
+    margin-top: 2rem; padding-top: 1.3rem; border-top: 1px solid var(--line);
+    font-family: var(--mono); font-size: 0.78rem; color: var(--ink-muted);
+  }
+
+  .end-mark { display: flex; justify-content: center; gap: 8px; margin-top: 2.6rem; }
+  .end-mark span { width: 12px; height: 12px; background: var(--blue); border-radius: 3px; transform: rotate(45deg); }
+
+  @media (max-width: 600px) {
+    body { font-size: 17px; padding: 1.5rem 0.9rem 3rem; }
+    .hero { padding: 1.8rem 1.4rem 1.7rem; border-radius: 16px; }
+    .hero::before { width: 160px; height: 160px; right: -60px; top: -60px; }
+    .hero::after, .hero .dot-mint { display: none; }
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.4rem; }
+    figure { padding: 1rem 0.8rem 0.9rem; border-radius: 14px; }
+    .lede::first-letter { font-size: 3em; }
+    pre { font-size: 0.72rem; }
+  }
+  /* Requirement / concept cards */
+  .card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem 0 1.8rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-top: 5px solid var(--blue); border-radius: 16px; padding: 1.05rem 1.2rem 1.1rem; }
+  .card:nth-child(4n+2) { border-top-color: var(--coral); }
+  .card:nth-child(4n+3) { border-top-color: var(--mint); }
+  .card:nth-child(4n+4) { border-top-color: var(--violet); }
+  .card h4 { font-family: var(--display); font-size: 1.08rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .card .q { font-family: var(--mono); font-size: 0.74rem; color: var(--ink-muted); margin-bottom: 0.45rem; }
+  .card p { font-size: 0.93rem; line-height: 1.65; margin: 0; color: var(--ink-soft); }
+  @media (max-width: 600px) { .card-grid { grid-template-columns: 1fr; } }
+
+</style>
+</head>
+<body>
+<article class="post">
+<div class="hero">
+  <span class="dot-mint" aria-hidden="true"></span>
+  <p class="series-label">Machine Learning Systems, Article 10 of 11</p>
+  <h1>ML infrastructure and tooling</h1>
+  <p class="subtitle">The layers underneath every production ML system: storage and compute, development environments, workflow management, and shared ML platforms, plus how to decide what to build and what to buy.</p>
+</div>
+
+<p class="lede">Every technique in this series so far needs somewhere to run. Feature stores, shadow deployments, continual learning, distributed training: each assumes there are machines to compute on, places to keep data and models, a way to run multi-step jobs reliably, and an environment where engineers can actually do their work. That &ldquo;somewhere&rdquo; is infrastructure. When it&rsquo;s good, nobody notices it. When it&rsquo;s missing or badly chosen, every other piece of ML work becomes slower, more fragile, and more expensive.</p>
+
+<p>If Articles 1 to 9 were about <em>what</em> to do, this one is about <em>what you build it on</em>. In this article you will learn:</p>
+
+<ul>
+  <li>how much infrastructure a company actually needs, and why the answer depends on scale</li>
+  <li>what matters in storage and compute, and when owning hardware beats renting it</li>
+  <li>why the development environment deserves more investment than it usually gets, and how containers carry it into production</li>
+  <li>how cron, schedulers, orchestrators, and workflow tools like Airflow differ</li>
+  <li>what an ML platform contains: deployment services, model stores, and feature stores</li>
+  <li>how to make build-versus-buy decisions</li>
+</ul>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>How much infrastructure do you need?</h2>
+
+<p>A common mistake, especially for engineers coming from research or courses, is to assume there&rsquo;s one correct &ldquo;ML stack&rdquo; every serious company should run. In reality, the right amount of infrastructure depends almost entirely on scale.</p>
+
+<figure>
+  <svg viewBox="0 0 840 220" role="img" aria-label="A spectrum of infrastructure needs. Left: a prototype or one-off analysis needs almost nothing, a notebook on a laptop. Middle, where most companies are: generalized infrastructure supporting a handful of common ML applications at reasonable scale, mostly built from standard tools. Right: a few giant companies running thousands of models on huge data, with highly customized, often in-house infrastructure." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs><linearGradient id="g10a" x1="0" x2="1"><stop offset="0" stop-color="#E3F8EF"/><stop offset="0.5" stop-color="#E8EDFF"/><stop offset="1" stop-color="#F0EAFF"/></linearGradient></defs>
+    <rect x="20" y="80" width="800" height="30" rx="15" fill="url(#g10a)" stroke="#CDD2E6"/>
+    <rect x="280" y="74" width="300" height="42" rx="21" fill="none" stroke="#2346D6" stroke-width="2.5" stroke-dasharray="6 4"/>
+    <text x="430" y="62" text-anchor="middle" font-size="13" font-weight="700" fill="#2346D6">most companies are here</text>
+    <g font-size="13" font-weight="700" text-anchor="middle">
+      <text x="110" y="40" fill="#087A57">Prototype</text>
+      <text x="430" y="40" fill="#2346D6">Generalized infrastructure</text>
+      <text x="740" y="40" fill="#7A4BD8">Hyperscale</text>
+    </g>
+    <g font-size="11" text-anchor="middle" fill="#2A2F4F">
+      <text x="110" y="140">notebook on a laptop,</text><text x="110" y="156">one model, few users</text>
+      <text x="430" y="140">a handful of common ML applications</text><text x="430" y="156">at real but reasonable scale, mostly standard tools</text>
+      <text x="740" y="140">thousands of models, huge data,</text><text x="740" y="156">custom tools built in-house</text>
+    </g>
+    <text x="420" y="200" text-anchor="middle" font-size="12" fill="#5A6080">over-building for the right end is as costly a mistake as under-building for the left</text>
+  </svg>
+  <figcaption>The question isn&rsquo;t &ldquo;what does Google run?&rdquo; but &ldquo;where are we on this line, and where will we be in a year?&rdquo;</figcaption>
+</figure>
+
+<p>At one end, a prototype or one-off analysis needs almost nothing: a notebook on a laptop is fine. At the other end, a handful of companies running thousands of models over enormous datasets build highly specialized infrastructure, often inventing tools that later become open source because nothing suitable existed. Most companies sit in the middle. They need <strong>generalized infrastructure</strong>: robust enough to run several common ML applications (recommendations, fraud detection, forecasting, search) at real scale, assembled mostly from standard, well-supported tools.</p>
+
+<p>Before adopting any tool in this article, ask honestly where your company sits on that line. A 50-person startup with two models in production that builds Google-style infrastructure wastes months it can&rsquo;t afford. A 300-person company whose ML team still deploys by copying model files onto servers by hand is losing just as much, more slowly.</p>
+
+<p>Generalized ML infrastructure is usually described in four layers. We&rsquo;ll go through each.</p>
+
+<figure>
+  <svg viewBox="0 0 840 300" role="img" aria-label="Four infrastructure layers. At the bottom, storage and compute: where data lives and code runs. Above it, resource management: scheduling and orchestrating multi-step jobs. Above that, the ML platform: shared tools for deploying models, storing models, and managing features. Alongside all of them, the development environment where engineers write and test code." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <rect x="20" y="210" width="600" height="70" rx="12" fill="#FFF4D6" stroke="#FFD978"/>
+    <text x="40" y="240" font-size="14" font-weight="700" fill="#8A5A00">1. Storage and compute</text>
+    <text x="40" y="262" font-size="12" fill="#2A2F4F">data lakes and warehouses, CPUs, GPUs, cloud or own data center</text>
+    <rect x="20" y="120" width="600" height="70" rx="12" fill="#E8EDFF" stroke="#B9C7FF"/>
+    <text x="40" y="150" font-size="14" font-weight="700" fill="#2346D6">2. Resource management</text>
+    <text x="40" y="172" font-size="12" fill="#2A2F4F">when and where jobs run: cron, schedulers, orchestrators, Airflow and friends</text>
+    <rect x="20" y="30" width="600" height="70" rx="12" fill="#E3F8EF" stroke="#9FE3C7"/>
+    <text x="40" y="60" font-size="14" font-weight="700" fill="#087A57">3. ML platform</text>
+    <text x="40" y="82" font-size="12" fill="#2A2F4F">shared tools for every team: model deployment, model store, feature store</text>
+    <rect x="640" y="30" width="180" height="250" rx="12" fill="#F0EAFF" stroke="#CDB8F5"/>
+    <text x="730" y="130" text-anchor="middle" font-size="14" font-weight="700" fill="#7A4BD8">4. Development</text>
+    <text x="730" y="150" text-anchor="middle" font-size="14" font-weight="700" fill="#7A4BD8">environment</text>
+    <text x="730" y="176" text-anchor="middle" font-size="11" fill="#2A2F4F">where engineers write,</text>
+    <text x="730" y="192" text-anchor="middle" font-size="11" fill="#2A2F4F">test, and ship code that</text>
+    <text x="730" y="208" text-anchor="middle" font-size="11" fill="#2A2F4F">uses all the other layers</text>
+  </svg>
+  <figcaption>Each layer builds on the one below it. The development environment sits beside them all, because engineers touch every layer from there.</figcaption>
+</figure>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Layer 1: Storage and compute</h2>
+
+<h3>Storage</h3>
+
+<p>Storage is where data is collected and kept: the data lakes, data warehouses, and databases covered in Article 3. The good news is that storage has become heavily <strong>commoditized</strong>. Few companies build their own. They use cloud object storage such as Amazon S3 or Google Cloud Storage for raw files, and managed warehouses such as Snowflake, BigQuery, or Redshift for structured, queryable data. Storage has also become cheap: the hard decisions are mostly about organization (Article 3&rsquo;s data models and formats), access control, and keeping costs from creeping up as data accumulates.</p>
+
+<h3>Compute: FLOPS aren&rsquo;t the whole story</h3>
+
+<p>Compute is the processing power that runs your jobs: data pipelines, training runs, and serving. Hardware is often marketed by peak <strong>FLOPS</strong> (floating-point operations per second). But peak FLOPS is a ceiling, not what your workload will achieve. Many ML operations are limited not by how fast the chip can do arithmetic, but by how fast it can move data in and out of memory. Here&rsquo;s the same CPU running two operations:</p>
+
+<pre><code>import time
+import numpy as np
+
+def achieved_gflops(fn, flops, repeats=5):
+    fn()                                        # warm up
+    start = time.perf_counter()
+    for _ in range(repeats):
+        fn()
+    seconds = (time.perf_counter() - start) / repeats
+    return flops / seconds / 1e9
+
+rng = np.random.default_rng(0)
+n = 2_048
+A, B = rng.random((n, n), dtype=np.float32), rng.random((n, n), dtype=np.float32)
+x, y = rng.random(50_000_000, dtype=np.float32), rng.random(50_000_000, dtype=np.float32)
+
+# Matrix multiply: about 2*n^3 operations on 3 matrices of 16 MB each -&gt; lots of math per byte moved
+matmul = achieved_gflops(lambda: A @ B, 2 * n**3)
+# Element-wise add: 1 operation per 12 bytes read and written -&gt; the CPU mostly waits on memory
+add = achieved_gflops(lambda: np.add(x, y, out=x), x.size)
+
+print(f"matrix multiply: {matmul:7.1f} GFLOPS achieved")
+print(f"element-wise add: {add:6.1f} GFLOPS achieved  (same CPU, {matmul / add:.0f}x lower)")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>matrix multiply:   150.2 GFLOPS achieved
+element-wise add:    1.8 GFLOPS achieved  (same CPU, 84x lower)</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 210" role="img" aria-label="On the same CPU, matrix multiplication achieved 150 GFLOPS, while element-wise addition achieved only 1.8 GFLOPS, because addition spends its time waiting on memory rather than computing." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <text x="20" y="22" font-size="12" font-weight="700" fill="#5A6080">ACHIEVED GFLOPS ON THE SAME CPU</text>
+    <text x="210" y="62" text-anchor="end" font-size="13" font-weight="700" fill="#1B1F3B">matrix multiply</text>
+    <rect x="225" y="42" width="520" height="32" rx="6" fill="#2346D6"/><text x="753" y="64" font-size="13" font-weight="700" fill="#2346D6">150</text>
+    <text x="210" y="112" text-anchor="end" font-size="13" font-weight="700" fill="#1B1F3B">element-wise add</text>
+    <rect x="225" y="92" width="6.2" height="32" rx="3" fill="#FF5A4E"/><text x="239.2" y="114" font-size="13" font-weight="700" fill="#D63A2F">1.8</text>
+    <text x="225" y="160" font-size="12" fill="#2A2F4F"><tspan font-weight="700" fill="#2346D6">compute-bound:</tspan> lots of arithmetic per byte loaded, so the math units stay busy</text>
+    <text x="225" y="182" font-size="12" fill="#2A2F4F"><tspan font-weight="700" fill="#D63A2F">memory-bound:</tspan> one addition per 12 bytes moved, so the chip waits on memory</text>
+    </svg>
+  <figcaption>The chip didn&rsquo;t change; the workload did. Data from the code above (exact numbers depend on the machine).</figcaption>
+</figure>
+
+<p>Matrix multiplication does a lot of arithmetic on each number it loads, so the math units stay busy. Element-wise addition does one operation for every 12 bytes moved, so the chip spends most of its time waiting for memory. The useful number is the <em>utilization</em> of the hardware: what fraction of the advertised peak your actual workload achieves.</p>
+
+<p>Memory capacity matters just as much, because a model that doesn&rsquo;t fit simply can&rsquo;t run on that device. A rough rule of thumb for how much memory it takes just to hold a model&rsquo;s numbers:</p>
+
+<pre><code># Rough memory needed just to hold a model (activations and batch data come on top)
+BYTES_PER_PARAM = {
+    "serve 16-bit": 2,
+    "serve 8-bit": 1,
+    "train (Adam)": 16,   # 16-bit weights + gradients, 32-bit master copy, two 32-bit Adam states
+}
+print(f"{'parameters':&lt;12}" + "".join(f"{task:&gt;15}" for task in BYTES_PER_PARAM))
+for params in [100e6, 1e9, 7e9, 70e9]:
+    cells = "".join(f"{params * b / 1e9:&gt;12,.1f} GB" for b in BYTES_PER_PARAM.values())
+    print(f"{params / 1e9:&gt;9.1f}B  {cells}")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>parameters     serve 16-bit    serve 8-bit   train (Adam)
+      0.1B           0.2 GB         0.1 GB         1.6 GB
+      1.0B           2.0 GB         1.0 GB        16.0 GB
+      7.0B          14.0 GB         7.0 GB       112.0 GB
+     70.0B         140.0 GB        70.0 GB     1,120.0 GB</code></pre>
+
+<p>A 7-billion-parameter model only just fits on a single 16 GB GPU for serving with 16-bit weights (leaving little room for anything else), but training it with the Adam optimizer needs roughly 112 GB before counting activations, so training needs several large GPUs or memory-saving techniques (Articles 6 and 7). When choosing compute, ask concrete questions: does it have enough memory for this model and batch size? Enough memory bandwidth for these operations? Enough cores to parallelize this data pipeline? A headline FLOPS figure answers none of them.</p>
+
+<h3>Public cloud or your own data center?</h3>
+
+<p>This is one of the most expensive infrastructure decisions a growing company makes, and the right answer changes over time.</p>
+
+<p><strong>The case for cloud is elasticity.</strong> ML compute is bursty. You may need 64 GPUs for three days to train a model, then almost none for weeks. In the cloud you rent capacity for the burst and pay nothing afterward. You can also try new hardware without buying it, and scale up instantly when a product takes off. Cloud providers also sell <em>spot</em> or <em>preemptible</em> instances: spare capacity at a steep discount that can be taken back at short notice, which suits training jobs that save checkpoints often (Article 6) and can resume after an interruption.</p>
+
+<p><strong>The case against cloud is cost at scale.</strong> Renting is priced attractively for occasional use. For large, steady workloads, you keep paying for the provider&rsquo;s convenience and profit margin long after you&rsquo;d have paid off the hardware. A simple model shows the shape of the decision (the prices are illustrative assumptions; plug in real quotes for your own analysis):</p>
+
+<pre><code># Illustrative assumptions, not real price quotes: plug in your own numbers
+CLOUD_PER_GPU_HOUR = 2.50        # on-demand rental price for one GPU
+OWNED_SERVER_COST = 200_000      # 8-GPU server, bought outright
+OWNED_LIFETIME_YEARS = 3         # depreciated over three years
+OWNED_RUNNING_PER_YEAR = 30_000  # power, cooling, space, and staff time for that server
+GPUS = 8
+HOURS_PER_YEAR = 24 * 365
+
+owned_per_year = OWNED_SERVER_COST / OWNED_LIFETIME_YEARS + OWNED_RUNNING_PER_YEAR
+for utilization in [0.10, 0.25, 0.50, 0.75, 1.00]:
+    gpu_hours = GPUS * HOURS_PER_YEAR * utilization
+    cloud = gpu_hours * CLOUD_PER_GPU_HOUR
+    cheaper = "cloud" if cloud &lt; owned_per_year else "owned"
+    print(f"GPUs busy {utilization:4.0%} of the time: cloud ${cloud:&gt;9,.0f}/yr vs owned ${owned_per_year:,.0f}/yr -&gt; {cheaper} is cheaper")
+
+break_even = owned_per_year / (GPUS * HOURS_PER_YEAR * CLOUD_PER_GPU_HOUR)
+print(f"break-even utilization: {break_even:.0%}")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>GPUs busy  10% of the time: cloud $   17,520/yr vs owned $96,667/yr -&gt; cloud is cheaper
+GPUs busy  25% of the time: cloud $   43,800/yr vs owned $96,667/yr -&gt; cloud is cheaper
+GPUs busy  50% of the time: cloud $   87,600/yr vs owned $96,667/yr -&gt; cloud is cheaper
+GPUs busy  75% of the time: cloud $  131,400/yr vs owned $96,667/yr -&gt; owned is cheaper
+GPUs busy 100% of the time: cloud $  175,200/yr vs owned $96,667/yr -&gt; owned is cheaper
+break-even utilization: 55%</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 290" role="img" aria-label="Yearly cost against how busy the GPUs are. Renting from the cloud grows in a straight line with use, from zero to about 175,000 dollars at full use. Owning costs about 97,000 dollars a year no matter how much it is used. The lines cross at about 55 percent utilization: below that, cloud is cheaper; above it, owning is cheaper." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <line x1="90" y1="182.5" x2="780" y2="182.5" stroke="#E2E5F1"/><text x="82" y="186.5" text-anchor="end" font-size="11" fill="#5A6080">$50k</text>
+    <line x1="90" y1="135.0" x2="780" y2="135.0" stroke="#E2E5F1"/><text x="82" y="139.0" text-anchor="end" font-size="11" fill="#5A6080">$100k</text>
+    <line x1="90" y1="87.5" x2="780" y2="87.5" stroke="#E2E5F1"/><text x="82" y="91.5" text-anchor="end" font-size="11" fill="#5A6080">$150k</text>
+    <line x1="90" y1="40.0" x2="780" y2="40.0" stroke="#E2E5F1"/><text x="82" y="44.0" text-anchor="end" font-size="11" fill="#5A6080">$200k</text>
+    <line x1="90" y1="230" x2="780" y2="230" stroke="#5A6080"/><line x1="90" y1="30" x2="90" y2="230" stroke="#5A6080"/>
+    <text x="90.0" y="248" text-anchor="middle" font-size="11" fill="#5A6080">0%</text>
+    <text x="262.5" y="248" text-anchor="middle" font-size="11" fill="#5A6080">25%</text>
+    <text x="435.0" y="248" text-anchor="middle" font-size="11" fill="#5A6080">50%</text>
+    <text x="607.5" y="248" text-anchor="middle" font-size="11" fill="#5A6080">75%</text>
+    <text x="780.0" y="248" text-anchor="middle" font-size="11" fill="#5A6080">100%</text>
+    <text x="435" y="270" text-anchor="middle" font-size="12" fill="#5A6080">share of the time the GPUs are busy</text>
+    <rect x="90" y="30" width="380.7" height="200" fill="#E8EDFF" opacity="0.5"/>
+    <rect x="470.7" y="30" width="309.3" height="200" fill="#E3F8EF" opacity="0.5"/>
+    <line x1="90" y1="230.0" x2="780" y2="63.6" stroke="#2346D6" stroke-width="3"/>
+    <line x1="90" y1="138.2" x2="780" y2="138.2" stroke="#087A57" stroke-width="3"/>
+    <circle cx="470.7" cy="138.2" r="6" fill="#1B1F3B"/>
+    <text x="480.7" y="160.2" font-size="12" font-weight="700" fill="#1B1F3B">break-even: 55% busy</text>
+    <text x="120" y="56" font-size="12" font-weight="700" fill="#2346D6">cloud is cheaper here</text>
+    <text x="482.7" y="56" font-size="12" font-weight="700" fill="#087A57">owning is cheaper here</text>
+    <text x="700" y="81.6" text-anchor="end" font-size="12" font-weight="700" fill="#2346D6">rent: pay per hour</text>
+    <text x="120" y="130.2" font-size="12" font-weight="700" fill="#087A57">own: fixed yearly cost</text>
+    </svg>
+  <figcaption>Renting grows with usage; owning costs the same whether hardware is busy or idle. With these assumptions, owning wins once the GPUs are busy more than about 55% of the time. Numbers from the code above.</figcaption>
+</figure>
+
+<p>Real comparisons are messier (owning needs staff, space, and spare capacity for peaks, and cloud prices can be negotiated down with long-term commitments), but the shape holds: cloud wins for bursty or unpredictable use, owning wins for big, steady use. That&rsquo;s why some large companies practice <strong>cloud repatriation</strong>, moving steady workloads back to their own hardware. The best-known example is Dropbox, which moved most user file storage off Amazon S3 onto its own infrastructure and reported cutting operating costs by about $74.6 million over two years.<details class="note"><summary>1</summary><span class="note-body">Dropbox&rsquo;s 2018 IPO filing (Form S-1), as reported by GeekWire and others: about $39.5 million saved in 2016 and a further $35.1 million in 2017 after moving users away from AWS S3 onto custom-built infrastructure.</span></details> A widely discussed 2021 analysis by the venture firm Andreessen Horowitz argued that for many large software companies, cloud bills had grown to around half of their cost of revenue, and estimated that repatriation can cut the cost of equivalent workloads to between a third and a half of the cloud bill.<details class="note"><summary>2</summary><span class="note-body">Wang, S. and Casado, M. (2021). &ldquo;The Cost of Cloud, a Trillion Dollar Paradox.&rdquo; Andreessen Horowitz. Committed cloud spend averaged about 50% of cost of revenue across the public software companies they benchmarked; their rule of thumb is that repatriation results in one-third to one-half the cost of running equivalent workloads in the cloud.</span></details></p>
+
+<p>For most companies in the middle of the spectrum, cloud is still the sensible default. Many end up with a mix: steady workloads on owned or reserved capacity, bursts in the cloud.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Layer 2: The development environment</h2>
+
+<p>The development environment is where engineers write code, run experiments, and interact with production: their editor or IDE, notebook server, Python environment, library versions, Git setup, and the continuous integration (CI) pipeline that tests their changes. It&rsquo;s one of the most consistently <strong>underinvested</strong> layers in the industry, even though every engineer uses it every hour of every day. Small improvements here multiply across the whole team.</p>
+
+<h3>Standardize it</h3>
+
+<p>A surprising number of time-consuming &ldquo;bugs&rdquo; in ML projects aren&rsquo;t bugs in the model or data at all. They come from two people (or a laptop and a server) running different library versions, operating systems, or configurations. A model that gives slightly different results on a colleague&rsquo;s machine, or a pipeline that works locally but fails in production, can eat days. The fix is to stop letting every engineer maintain their own setup:</p>
+
+<ul>
+  <li><strong>Pin dependencies.</strong> Record exact package versions in a lock file and install from it everywhere.</li>
+  <li><strong>Share one environment definition.</strong> Many teams now use cloud development environments (cloud-hosted IDEs or shared development machines) built from the same, version-controlled definition, so everyone works in an identical setup. A side benefit: new team members are productive on day one instead of spending it installing things.</li>
+  <li><strong>Treat notebooks with care.</strong> Notebooks are excellent for exploration, but cells can be run out of order, leaving hidden state that nobody can reproduce. Tools such as nbdime (for diffing notebooks) and Papermill (for running notebooks with parameters as part of a pipeline) help. Code that will run in production usually belongs in regular, tested modules.</li>
+</ul>
+
+<h3>From development to production: containers</h3>
+
+<p>Production differs from a laptop in an important way. Production machines are <strong>stateless</strong>: any instance can be destroyed and replaced at any moment, because nothing important is stored on it. And they <strong>scale dynamically</strong>: the number of running instances grows and shrinks with traffic. So you constantly need to start fresh machines that have exactly the right code, libraries, and configuration, automatically.</p>
+
+<p><strong>Containers</strong> solve this. A <em>Dockerfile</em> is a recipe that describes an environment step by step. Building it produces an <em>image</em>: a frozen, versioned snapshot of that environment. Running the image produces a <em>container</em>, and the same image can be run on a laptop, a test server, or a thousand production machines with the same result. Docker is the standard tool. Here&rsquo;s a minimal Dockerfile for a model-serving service (a configuration file, shown for illustration rather than run here):</p>
+
+<pre><code># Start from an official, pinned Python base image
+FROM python:3.12-slim
+
+WORKDIR /app
+
+# Install exact dependency versions first (this layer is cached between builds)
+COPY requirements.lock .
+RUN pip install --no-cache-dir -r requirements.lock
+
+# Add the serving code and the model file
+COPY serve.py model/ ./
+
+# Run the prediction API (like the FastAPI service from Article 7)
+CMD ["uvicorn", "serve:app", "--host", "0.0.0.0", "--port", "8000"]</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 250" role="img" aria-label="A Dockerfile recipe is built once into a versioned image stored in a registry. The same image runs as containers on a laptop, a test server, and many production machines. Kubernetes starts, stops, and scales the production containers, replacing any that fail." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs><marker id="m10a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker></defs>
+    <rect x="20" y="90" width="130" height="60" rx="10" fill="#F4F5FB" stroke="#CDD2E6"/><text x="85" y="116" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">Dockerfile</text><text x="85" y="134" text-anchor="middle" font-size="11" fill="#5A6080">the recipe</text>
+    <rect x="200" y="90" width="150" height="60" rx="10" fill="#2346D6"/><text x="275" y="116" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">image v1.4</text><text x="275" y="134" text-anchor="middle" font-size="11" fill="#C9D3FF">built once, stored</text>
+    <line x1="150" y1="120" x2="198" y2="120" stroke="#5A6080" stroke-width="1.5" marker-end="url(#m10a)"/>
+    <text x="174" y="110" text-anchor="middle" font-size="10" fill="#5A6080">build</text>
+    <g font-size="11" font-weight="700" text-anchor="middle">
+      <rect x="420" y="20" width="120" height="40" rx="8" fill="#E8EDFF" stroke="#B9C7FF"/><text x="480" y="45" fill="#2346D6">laptop</text>
+      <rect x="420" y="70" width="120" height="40" rx="8" fill="#E8EDFF" stroke="#B9C7FF"/><text x="480" y="95" fill="#2346D6">test server</text>
+    </g>
+    <rect x="410" y="130" width="410" height="100" rx="12" fill="#E3F8EF" stroke="#9FE3C7"/>
+    <text x="430" y="152" font-size="12" font-weight="700" fill="#087A57">production cluster, managed by Kubernetes</text>
+    <g fill="#12B886"><rect x="430" y="166" width="62" height="40" rx="6"/><rect x="500" y="166" width="62" height="40" rx="6"/><rect x="570" y="166" width="62" height="40" rx="6"/><rect x="640" y="166" width="62" height="40" rx="6"/></g>
+    <rect x="710" y="166" width="62" height="40" rx="6" fill="none" stroke="#12B886" stroke-width="2" stroke-dasharray="4 3"/>
+    <g font-size="10" font-weight="700" fill="#fff" text-anchor="middle"><text x="461" y="190">v1.4</text><text x="531" y="190">v1.4</text><text x="601" y="190">v1.4</text><text x="671" y="190">v1.4</text></g>
+    <text x="741" y="190" text-anchor="middle" font-size="10" font-weight="700" fill="#087A57">+1</text>
+    <text x="430" y="222" font-size="11" fill="#2A2F4F">scales up with traffic, replaces failed containers</text>
+    <g stroke="#5A6080" stroke-width="1.5" fill="none">
+      <path d="M350,110 C380,70 390,45 418,40" marker-end="url(#m10a)"/>
+      <path d="M350,115 C380,100 395,92 418,90" marker-end="url(#m10a)"/>
+      <path d="M350,130 C380,150 390,170 428,180" marker-end="url(#m10a)"/>
+    </g>
+    <text x="385" y="160" font-size="10" fill="#5A6080">run</text>
+  </svg>
+  <figcaption>Build once, run anywhere: the same image runs identically on every machine, which is what makes safe rollouts and rollbacks (Article 9) practical.</figcaption>
+</figure>
+
+<p>Running one container is easy. Running hundreds across many machines, restarting failed ones, scaling with traffic, and routing requests to them is a harder problem. For a single machine, Docker Compose can start a few related containers together. Across many machines, <strong>Kubernetes</strong> is the de facto standard.<details class="note"><summary>3</summary><span class="note-body">Google open-sourced Kubernetes in 2014, drawing on its experience with an internal cluster manager called Borg. See Verma, A. et al. (2015), &ldquo;Large-scale cluster management at Google with Borg,&rdquo; EuroSys 2015.</span></details> Most ML engineers won&rsquo;t configure Kubernetes deeply, but it sits underneath many ML tools, so it&rsquo;s worth knowing what it does.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Layer 3: Resource management</h2>
+
+<p>ML work is rarely one job. A nightly training workflow might extract data, validate it, compute features, train, evaluate, and deploy, each step depending on the ones before it. This structure is a <strong>directed acyclic graph (DAG)</strong>: steps are nodes, arrows show dependencies, and &ldquo;acyclic&rdquo; means there are no loops, so there&rsquo;s always a valid order to run things in. Resource management is about running these graphs reliably and using compute efficiently.</p>
+
+<h3>Cron, schedulers, and orchestrators</h3>
+
+<p><strong>Cron</strong>, the classic Unix tool, runs a job at fixed times: &ldquo;every day at 2:00.&rdquo; It knows nothing about dependencies. If extraction is scheduled for 2:00 and training for 3:00, and extraction runs late one night, training starts anyway, on missing or half-written data.</p>
+
+<figure>
+  <svg viewBox="0 0 840 230" role="img" aria-label="Cron versus dependency-aware scheduling. With cron, extraction scheduled at 2:00 runs late until 3:20, but training starts at 3:00 anyway, on incomplete data. With a scheduler that understands dependencies, training waits until extraction succeeds at 3:20, then starts." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <g font-size="11" fill="#5A6080" text-anchor="middle"><text x="120" y="210">2:00</text><text x="320" y="210">3:00</text><text x="520" y="210">4:00</text><text x="720" y="210">5:00</text></g>
+    <g stroke="#E2E5F1"><line x1="120" y1="30" x2="120" y2="196"/><line x1="320" y1="30" x2="320" y2="196"/><line x1="520" y1="30" x2="520" y2="196"/><line x1="720" y1="30" x2="720" y2="196"/></g>
+    <text x="20" y="26" font-size="13" font-weight="700" fill="#D63A2F">Cron: fixed clock times</text>
+    <rect x="120" y="40" width="267" height="30" rx="6" fill="#FFC53D"/><text x="130" y="60" font-size="11" font-weight="700" fill="#1B1F3B">extract (slow tonight: until 3:20)</text>
+    <rect x="320" y="78" width="240" height="30" rx="6" fill="#FF5A4E"/><text x="330" y="98" font-size="11" font-weight="700" fill="#fff">train starts at 3:00 regardless</text>
+    <text x="570" y="98" font-size="11" font-weight="700" fill="#D63A2F">&#9888; trained on half the data</text>
+    <text x="20" y="136" font-size="13" font-weight="700" fill="#087A57">Scheduler: waits for dependencies</text>
+    <rect x="120" y="148" width="267" height="30" rx="6" fill="#FFC53D"/><text x="130" y="168" font-size="11" font-weight="700" fill="#1B1F3B">extract (until 3:20)</text>
+    <rect x="387" y="148" width="240" height="30" rx="6" fill="#12B886"/><text x="397" y="168" font-size="11" font-weight="700" fill="#fff">train starts when extract succeeds</text>
+  </svg>
+  <figcaption>Cron triggers on the clock. A dependency-aware scheduler triggers on the state of upstream work.</figcaption>
+</figure>
+
+<p><strong>Schedulers</strong> understand dependencies: they run a job only when its upstream jobs have succeeded, retry jobs that fail, and decide what resources each job needs (say, 4 CPUs and one GPU). Slurm, widely used on research computing clusters, and Google&rsquo;s internal Borg are well-known examples.</p>
+
+<p><strong>Orchestrators</strong> focus on <em>where</em> those resources come from: provisioning machines, placing containers on them, adding capacity when the queue grows and releasing it afterwards. Kubernetes is the standard example.</p>
+
+<p>In practice the line blurs. Schedulers often run on top of orchestrators, and many tools do some of both. A useful shorthand: schedulers decide <em>when</em> and <em>in what order</em> work happens; orchestrators decide <em>where</em> it runs.</p>
+
+<p>The core of a dependency-aware scheduler fits in a few lines. This one runs a training DAG in a valid order, retries failures, and refuses to run steps whose inputs failed:</p>
+
+<pre><code>from graphlib import TopologicalSorter
+
+# A nightly training workflow as a DAG: each step lists the steps it depends on
+dag = {
+    "extract":    [],
+    "validate":   ["extract"],
+    "features":   ["validate"],
+    "train":      ["features"],
+    "evaluate":   ["train"],
+    "report":     ["features"],
+    "deploy":     ["evaluate"],
+}
+
+def run(dag, failing_step=None, max_retries=2):
+    done, skipped = [], []
+    for step in TopologicalSorter(dag).static_order():   # an order that respects every dependency
+        if any(dep not in done for dep in dag[step]):
+            skipped.append(step)                          # an upstream step failed: don't run on bad inputs
+            continue
+        attempt = 0
+        while attempt &lt;= max_retries:                     # retry transient failures
+            attempt += 1
+            ok = step != failing_step                     # stand-in for actually running the step
+            if ok:
+                break
+        if ok:
+            done.append(step)
+        else:
+            print(f"  {step} failed after {attempt} attempts")
+    print("  ran:    ", " -&gt; ".join(done))
+    print("  skipped:", ", ".join(skipped) or "none")
+
+print("normal night:")
+run(dag)
+print("validation fails (say, today's extract has 40% missing values):")
+run(dag, failing_step="validate")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>normal night:
+  ran:     extract -&gt; validate -&gt; features -&gt; train -&gt; report -&gt; evaluate -&gt; deploy
+  skipped: none
+validation fails (say, today's extract has 40% missing values):
+  validate failed after 3 attempts
+  ran:     extract
+  skipped: features, train, report, evaluate, deploy</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 220" role="img" aria-label="The training DAG: extract leads to validate, which leads to features. Features leads to both train and report. Train leads to evaluate, then deploy. When validate fails, every step downstream of it is skipped." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs><marker id="m10b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker></defs>
+    <g font-size="12" font-weight="700" text-anchor="middle">
+      <rect x="20" y="70" width="95" height="40" rx="10" fill="#12B886"/><text x="67" y="95" fill="#fff">extract</text>
+      <rect x="140" y="70" width="95" height="40" rx="10" fill="#FF5A4E"/><text x="187" y="95" fill="#fff">validate &#10007;</text>
+      <rect x="260" y="70" width="95" height="40" rx="10" fill="#F4F5FB" stroke="#CDD2E6" stroke-dasharray="4 3"/><text x="307" y="95" fill="#5A6080">features</text>
+      <rect x="390" y="30" width="95" height="40" rx="10" fill="#F4F5FB" stroke="#CDD2E6" stroke-dasharray="4 3"/><text x="437" y="55" fill="#5A6080">train</text>
+      <rect x="390" y="110" width="95" height="40" rx="10" fill="#F4F5FB" stroke="#CDD2E6" stroke-dasharray="4 3"/><text x="437" y="135" fill="#5A6080">report</text>
+      <rect x="520" y="30" width="95" height="40" rx="10" fill="#F4F5FB" stroke="#CDD2E6" stroke-dasharray="4 3"/><text x="567" y="55" fill="#5A6080">evaluate</text>
+      <rect x="650" y="30" width="95" height="40" rx="10" fill="#F4F5FB" stroke="#CDD2E6" stroke-dasharray="4 3"/><text x="697" y="55" fill="#5A6080">deploy</text>
+    </g>
+    <g stroke="#5A6080" stroke-width="1.5"><line x1="115" y1="90" x2="138" y2="90" marker-end="url(#m10b)"/><line x1="235" y1="90" x2="258" y2="90" marker-end="url(#m10b)"/><line x1="355" y1="84" x2="388" y2="56" marker-end="url(#m10b)"/><line x1="355" y1="96" x2="388" y2="124" marker-end="url(#m10b)"/><line x1="485" y1="50" x2="518" y2="50" marker-end="url(#m10b)"/><line x1="615" y1="50" x2="648" y2="50" marker-end="url(#m10b)"/></g>
+    <text x="187" y="134" text-anchor="middle" font-size="11" fill="#D63A2F">retried 3 times</text>
+    <text x="560" y="135" font-size="11" fill="#5A6080">dashed: skipped, because an</text>
+    <text x="560" y="151" font-size="11" fill="#5A6080">upstream step failed</text>
+    <text x="420" y="198" text-anchor="middle" font-size="12" fill="#2A2F4F">a bad extract never reaches a trained, deployed model</text>
+  </svg>
+  <figcaption>The DAG from the code above, on the night validation fails. Stopping downstream steps is a feature: nothing gets trained or deployed on bad data.</figcaption>
+</figure>
+
+<h3>Workflow tools for data science</h3>
+
+<p>A family of tools combines scheduling and orchestration in forms designed for data and ML pipelines. You define the steps and their dependencies (usually in Python), and the tool handles running, retrying, logging, and monitoring them. They differ mainly in how flexible their workflows are and how closely they tie to Kubernetes:</p>
+
+<div class="table-wrap">
+<table>
+  <thead><tr><th>Tool</th><th>Origin</th><th>Character</th></tr></thead>
+  <tbody>
+    <tr><td>Airflow</td><td>Airbnb, 2014</td><td>The most widely adopted. Workflows defined in Python. Early versions were criticized for static, hard-to-parameterize DAGs; newer versions added dynamic task mapping and a simpler Python API.</td></tr>
+    <tr><td>Prefect</td><td>Prefect, 2018</td><td>Built as a more flexible take on Airflow&rsquo;s ideas: parameterized, dynamic workflows written as ordinary Python.</td></tr>
+    <tr><td>Argo Workflows</td><td>Applatix (now Intuit), 2017</td><td>Kubernetes-native: every step runs in its own container. Workflows are usually written in YAML.</td></tr>
+    <tr><td>Kubeflow Pipelines</td><td>Google, 2018</td><td>ML-focused pipelines on Kubernetes, written in Python, with components for training and serving.</td></tr>
+    <tr><td>Metaflow</td><td>Netflix, open-sourced 2019</td><td>Designed around data scientists&rsquo; workflow: the same Python code runs locally and at scale in the cloud, with built-in versioning of data and artifacts.</td></tr>
+  </tbody>
+</table>
+</div>
+
+<p>Which to pick depends mostly on your team. If you already run Kubernetes and have engineers who know it, Argo or Kubeflow fit naturally. If data scientists will write most of the pipelines themselves, tools that let the same Python code run locally and in production, such as Metaflow or Prefect, reduce friction. Airflow&rsquo;s large community and ecosystem make it a safe, common default. Almost any of them beats a patchwork of cron jobs once you have more than a few multi-step pipelines.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Layer 4: The ML platform</h2>
+
+<p>When a company has one ML team and one model, that team builds whatever it needs. Once there are several teams and dozens of models, a pattern appears: every team rebuilds the same machinery (deployment scripts, model storage, feature pipelines), each slightly differently, each with its own bugs. An <strong>ML platform</strong> is the shared set of tools that solves these common problems once, for everyone. Uber&rsquo;s Michelangelo, mentioned in Article 7, is a well-known in-house example. Three components come up in almost every platform.</p>
+
+<figure>
+  <svg viewBox="0 0 840 240" role="img" aria-label="Several product teams, for search, fraud and recommendations, all use the same shared ML platform. The platform has three components: a feature store that serves consistent features for training and serving, a model store that records every model version with its full lineage, and a deployment service that turns any registered model into a monitored prediction endpoint." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs><marker id="m10c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker></defs>
+    <g font-size="12" font-weight="700" text-anchor="middle">
+      <rect x="120" y="20" width="160" height="40" rx="10" fill="#1B1F3B"/><text x="200" y="45" fill="#fff">search team</text>
+      <rect x="340" y="20" width="160" height="40" rx="10" fill="#1B1F3B"/><text x="420" y="45" fill="#fff">fraud team</text>
+      <rect x="560" y="20" width="160" height="40" rx="10" fill="#1B1F3B"/><text x="640" y="45" fill="#fff">recommendations team</text>
+    </g>
+    <g stroke="#5A6080" stroke-width="1.5"><line x1="200" y1="60" x2="200" y2="88" marker-end="url(#m10c)"/><line x1="420" y1="60" x2="420" y2="88" marker-end="url(#m10c)"/><line x1="640" y1="60" x2="640" y2="88" marker-end="url(#m10c)"/></g>
+    <rect x="20" y="90" width="800" height="140" rx="14" fill="#F9FAFE" stroke="#CDD2E6"/>
+    <text x="40" y="114" font-size="13" font-weight="700" fill="#5A6080">SHARED ML PLATFORM</text>
+    <rect x="40" y="126" width="240" height="90" rx="12" fill="#E3F8EF" stroke="#9FE3C7"/>
+    <text x="160" y="152" text-anchor="middle" font-size="14" font-weight="700" fill="#087A57">Feature store</text>
+    <text x="160" y="174" text-anchor="middle" font-size="11" fill="#2A2F4F">one definition per feature,</text>
+    <text x="160" y="190" text-anchor="middle" font-size="11" fill="#2A2F4F">same values in training and serving</text>
+    <rect x="300" y="126" width="240" height="90" rx="12" fill="#E8EDFF" stroke="#B9C7FF"/>
+    <text x="420" y="152" text-anchor="middle" font-size="14" font-weight="700" fill="#2346D6">Model store</text>
+    <text x="420" y="174" text-anchor="middle" font-size="11" fill="#2A2F4F">every model version with its code,</text>
+    <text x="420" y="190" text-anchor="middle" font-size="11" fill="#2A2F4F">data, dependencies, and metrics</text>
+    <rect x="560" y="126" width="240" height="90" rx="12" fill="#F0EAFF" stroke="#CDB8F5"/>
+    <text x="680" y="152" text-anchor="middle" font-size="14" font-weight="700" fill="#7A4BD8">Deployment service</text>
+    <text x="680" y="174" text-anchor="middle" font-size="11" fill="#2A2F4F">any registered model becomes a</text>
+    <text x="680" y="190" text-anchor="middle" font-size="11" fill="#2A2F4F">monitored endpoint or batch job</text>
+  </svg>
+  <figcaption>The platform turns problems every team would solve separately into problems solved once. Team names are illustrative.</figcaption>
+</figure>
+
+<h3>Model deployment</h3>
+
+<p>A deployment service takes a trained model, packages it with its dependencies (usually as a container), pushes it to production, and exposes it as an endpoint for online prediction or as a batch prediction job (Article 7). Managed cloud services such as Amazon SageMaker, Google Vertex AI, and Azure Machine Learning provide this, as do open-source tools such as Seldon, BentoML, and KServe. Good deployment services also support the production testing methods from Article 9, such as shadow deployments and canary releases, so every team gets safe rollouts without building them.</p>
+
+<h3>Model store</h3>
+
+<p>&ldquo;Storing a model&rdquo; sounds like saving a weights file somewhere. That&rsquo;s nowhere near enough when something goes wrong months later and you need to know exactly what&rsquo;s running in production. A proper model store records:</p>
+
+<div class="card-grid">
+  <div class="card"><h4>Definition and parameters</h4><p>The model&rsquo;s architecture or code, plus the trained weights themselves.</p></div>
+  <div class="card"><h4>Dependencies</h4><p>Exact library versions and the environment the model needs, so it can be loaded and run identically later.</p></div>
+  <div class="card"><h4>Lineage</h4><p>Which code commit, which data version, and which parent model (for stateful training, Article 9) produced it.</p></div>
+  <div class="card"><h4>Signature and metrics</h4><p>The input and output schema it expects, its evaluation results, and who approved it for production.</p></div>
+</div>
+
+<p>MLflow (Article 6) includes a model registry that does much of this. Here&rsquo;s a model logged with its input schema, an example input, and lineage tags, registered as version 1, and loaded back from the registry:</p>
+
+<pre><code>import os
+import mlflow
+from mlflow.models import infer_signature
+from sklearn.datasets import make_classification
+from sklearn.linear_model import LogisticRegression
+
+mlflow.set_tracking_uri("sqlite:///mlflow.db")
+mlflow.set_experiment("churn-model")
+
+X, y = make_classification(n_samples=2_000, n_features=5, random_state=0)
+model = LogisticRegression().fit(X, y)
+
+with mlflow.start_run() as run:
+    mlflow.set_tags({"data_version": "churn_2026_11_20.parquet@a7b5", "code_version": "git:4f2a9c1"})
+    info = mlflow.sklearn.log_model(
+        model, name="model",
+        signature=infer_signature(X, model.predict(X)),      # expected input and output schema
+        input_example=X[:2],
+        registered_model_name="churn-classifier",            # adds a new version in the registry
+    )
+
+# What actually got stored alongside the weights
+local = mlflow.artifacts.download_artifacts(info.model_uri)
+print("stored files:", sorted(os.listdir(local)))
+print("requirements.txt:", open(os.path.join(local, "requirements.txt")).read().split())
+
+# Anyone can now load "version 1" without knowing how it was trained
+loaded = mlflow.pyfunc.load_model("models:/churn-classifier/1")
+print("predictions from the registry copy:", loaded.predict(X[:5]))</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>stored files: ['MLmodel', 'conda.yaml', 'input_example.json', 'model.skops', 'python_env.yaml', 'requirements.txt', 'serving_input_example.json']
+requirements.txt: ['mlflow==3.18.0', 'pandas==3.0.5', 'psutil==7.2.2', 'pytest==9.1.1', 'scikit-learn==1.9.1', 'skops==0.16.0', 'torch==2.15.0']
+predictions from the registry copy: [0 1 0 1 1]</code></pre>
+
+<p>The model file (<code>model.skops</code>, a safer alternative to Python&rsquo;s pickle format) is one of seven stored files. The others describe the environment, the input format, and how to load it. Notice the inferred <code>requirements.txt</code>: MLflow guessed dependencies from the environment and included <code>pytest</code> and <code>torch</code>, which this model doesn&rsquo;t need. Automatic capture is a good start, but someone should review it, because an inflated dependency list makes serving images bigger and slower to build. Any service can now ask for &ldquo;churn-classifier version 1&rdquo; and get exactly this model, with its full history attached.</p>
+
+<h3>Feature store</h3>
+
+<p>&ldquo;Feature store&rdquo; may be the most loosely used term in ML infrastructure, because different products do different things under the same name. Most aim to solve three problems:</p>
+
+<ol>
+  <li><strong>Feature sharing and discovery.</strong> Without a shared catalog, three teams can each build &ldquo;average order value over 30 days,&rdquo; each defined slightly differently. A feature store lets teams find, reuse, and trust features others have built.</li>
+  <li><strong>Storing expensive computations.</strong> Features that require large joins or long aggregations are computed once, stored, and reused, instead of being recomputed by every model that needs them.</li>
+  <li><strong>Consistency between training and serving.</strong> The most important one. A feature store holds one definition of each feature and computes it the same way for training data and for live predictions, eliminating the training-serving skew seen in Articles 3, 7, and 8.</li>
+</ol>
+
+<figure>
+  <svg viewBox="0 0 840 260" role="img" aria-label="A feature store. One feature definition is computed from batch and streaming data. Results go to an offline store holding full history, used to build training sets with point-in-time correct joins, and to an online store holding the latest value for each entity, used for low-latency lookups during serving." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs><marker id="m10d" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker></defs>
+    <g font-size="12" font-weight="700" text-anchor="middle">
+      <rect x="20" y="50" width="130" height="44" rx="10" fill="#F4F5FB" stroke="#CDD2E6"/><text x="85" y="77" fill="#1B1F3B">batch data</text>
+      <rect x="20" y="140" width="130" height="44" rx="10" fill="#F4F5FB" stroke="#CDD2E6"/><text x="85" y="167" fill="#1B1F3B">streaming events</text>
+    </g>
+    <rect x="200" y="80" width="170" height="74" rx="12" fill="#087A57"/>
+    <text x="285" y="108" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">one feature</text>
+    <text x="285" y="126" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">definition</text>
+    <text x="285" y="144" text-anchor="middle" font-size="10" fill="#E3F8EF">orders_last_30d</text>
+    <rect x="430" y="30" width="190" height="70" rx="12" fill="#E8EDFF" stroke="#B9C7FF"/>
+    <text x="525" y="56" text-anchor="middle" font-size="13" font-weight="700" fill="#2346D6">offline store</text>
+    <text x="525" y="76" text-anchor="middle" font-size="11" fill="#2A2F4F">full history of values</text>
+    <text x="525" y="91" text-anchor="middle" font-size="11" fill="#2A2F4F">(warehouse, files)</text>
+    <rect x="430" y="140" width="190" height="70" rx="12" fill="#FFF4D6" stroke="#FFD978"/>
+    <text x="525" y="166" text-anchor="middle" font-size="13" font-weight="700" fill="#8A5A00">online store</text>
+    <text x="525" y="186" text-anchor="middle" font-size="11" fill="#2A2F4F">latest value per customer</text>
+    <text x="525" y="201" text-anchor="middle" font-size="11" fill="#2A2F4F">(fast key-value database)</text>
+    <rect x="670" y="30" width="150" height="70" rx="12" fill="#2346D6"/>
+    <text x="745" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">training sets</text>
+    <text x="745" y="78" text-anchor="middle" font-size="10" fill="#C9D3FF">point-in-time joins</text>
+    <rect x="670" y="140" width="150" height="70" rx="12" fill="#B57800"/>
+    <text x="745" y="168" text-anchor="middle" font-size="12" font-weight="700" fill="#fff">live predictions</text>
+    <text x="745" y="188" text-anchor="middle" font-size="10" fill="#FFF4D6">millisecond lookups</text>
+    <g stroke="#5A6080" stroke-width="1.5" fill="none">
+      <line x1="150" y1="72" x2="198" y2="100" marker-end="url(#m10d)"/><line x1="150" y1="162" x2="198" y2="134" marker-end="url(#m10d)"/>
+      <line x1="370" y1="105" x2="428" y2="68" marker-end="url(#m10d)"/><line x1="370" y1="130" x2="428" y2="172" marker-end="url(#m10d)"/>
+      <line x1="620" y1="65" x2="668" y2="65" marker-end="url(#m10d)"/><line x1="620" y1="175" x2="668" y2="175" marker-end="url(#m10d)"/>
+    </g>
+    <text x="420" y="244" text-anchor="middle" font-size="12" fill="#5A6080">same definition, two stores: history for training, latest values for serving</text>
+  </svg>
+  <figcaption>Most feature stores pair an offline store (history, for training) with an online store (latest values, for fast serving), both fed by the same feature definitions.</figcaption>
+</figure>
+
+<p>A fourth job, less obvious but just as important, is building <strong>point-in-time correct</strong> training data. When you build a training row for an event, you must use feature values as they were <em>at that moment</em>, not as they are today. Otherwise you leak the future into training, exactly the data leakage problem from Article 5. Here&rsquo;s the mistake and the fix:</p>
+
+<pre><code>import pandas as pd
+
+# Feature values over time, as a feature store would record them
+features = pd.DataFrame({
+    "customer": ["c1", "c1", "c1", "c2", "c2"],
+    "updated_at": pd.to_datetime(["2026-03-01", "2026-03-10", "2026-03-20", "2026-03-05", "2026-03-18"]),
+    "orders_last_30d": [2, 5, 9, 1, 0],
+}).sort_values("updated_at")
+
+# Training labels: did the customer churn? Each label belongs to a moment in time
+labels = pd.DataFrame({
+    "customer": ["c1", "c2"],
+    "event_time": pd.to_datetime(["2026-03-12", "2026-03-08"]),
+    "churned": [0, 1],
+}).sort_values("event_time")
+
+# Wrong: join the latest feature value, which may come from after the event
+latest = features.groupby("customer").tail(1)[["customer", "orders_last_30d"]]
+naive = labels.merge(latest, on="customer")
+
+# Right: point-in-time join, using the last value known at each event's moment
+correct = pd.merge_asof(labels, features, left_on="event_time", right_on="updated_at", by="customer")
+
+print("naive join (leaks the future):")
+print(naive[["customer", "event_time", "orders_last_30d", "churned"]].to_string(index=False))
+print("\npoint-in-time join:")
+print(correct[["customer", "event_time", "updated_at", "orders_last_30d", "churned"]].to_string(index=False))</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>naive join (leaks the future):
+customer event_time  orders_last_30d  churned
+      c2 2026-03-08                0        1
+      c1 2026-03-12                9        0
+
+point-in-time join:
+customer event_time updated_at  orders_last_30d  churned
+      c2 2026-03-08 2026-03-05                1        1
+      c1 2026-03-12 2026-03-10                5        0</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 220" role="img" aria-label="Timeline for customer c2. Orders in the last 30 days was 1 on March 5. The customer churned on March 8. On March 18 the feature was updated to 0, because the customer had left. A naive join uses the March 18 value of 0, information from after the churn. A point-in-time join uses the March 5 value of 1, the last value known on March 8." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <line x1="60" y1="110" x2="800" y2="110" stroke="#5A6080" stroke-width="2"/>
+    <g font-size="11" fill="#5A6080" text-anchor="middle"><text x="60" y="132">Mar 1</text><text x="300" y="132">Mar 10</text><text x="540" y="132">Mar 20</text><text x="800" y="132">Mar 30</text></g>
+    <circle cx="167" cy="110" r="8" fill="#087A57"/>
+    <text x="167" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#087A57">Mar 5: feature = 1</text>
+    <circle cx="247" cy="110" r="9" fill="#1B1F3B"/>
+    <text x="238" y="152" text-anchor="end" font-size="12" font-weight="700" fill="#1B1F3B">Mar 8: c2 churns</text>
+    <text x="238" y="168" text-anchor="end" font-size="11" fill="#5A6080">the training example&rsquo;s moment</text>
+    <circle cx="513" cy="110" r="8" fill="#D63A2F"/>
+    <text x="513" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#D63A2F">Mar 18: feature = 0</text>
+    <text x="513" y="96" text-anchor="middle" font-size="11" fill="#D63A2F">(because c2 already left)</text>
+    <path d="M247,60 C247,40 167,40 167,64" fill="none" stroke="#087A57" stroke-width="2"/>
+    <text x="207" y="34" text-anchor="middle" font-size="11" font-weight="700" fill="#087A57">point-in-time: uses 1 &#10003;</text>
+    <path d="M255,118 C320,200 470,200 510,122" fill="none" stroke="#D63A2F" stroke-width="2" stroke-dasharray="5 4"/>
+    <text x="640" y="190" font-size="11" font-weight="700" fill="#D63A2F">naive join: uses 0, from the future &#10007;</text>
+  </svg>
+  <figcaption>The naive join makes it look as if customers with zero recent orders churn, when really their orders dropped to zero <em>because</em> they churned. Feature stores do point-in-time joins automatically. Values from the code above.</figcaption>
+</figure>
+
+<p>Feast, an open-source feature store originally created by Gojek and Google Cloud, and commercial products such as Tecton and the feature stores built into cloud ML platforms all provide these capabilities to different degrees. For any company with several models sharing features, a feature store is one of the highest-value platform investments, precisely because it removes an entire category of silent bugs.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Build vs. buy</h2>
+
+<p>For almost every piece of infrastructure in this article, a team faces the same question: build it in-house, or adopt an existing product or open-source tool? Three factors usually decide it.</p>
+
+<ul>
+  <li><strong>Company stage.</strong> Early on, engineering time is the scarcest resource. Buying (or adopting open source) lets a small team ship. At large scale, vendor tools may not fit, and licensing costs that grow with usage can exceed the cost of a team building its own.</li>
+  <li><strong>Competitive advantage.</strong> If a piece of infrastructure is part of what makes your product better than competitors&rsquo; (say, a real-time feature pipeline for an ad platform where milliseconds mean money), owning it can be worth the cost. If it&rsquo;s undifferentiated plumbing, such as storing model files, building it yourself mostly creates maintenance work.</li>
+  <li><strong>Maturity of the available tools.</strong> Where mature, widely used tools exist, adopting them is usually lower risk. Where tools are immature or don&rsquo;t cover your use case, building may be the only option.</li>
+</ul>
+
+<figure>
+  <svg viewBox="0 0 840 290" role="img" aria-label="A two-by-two grid. Horizontal axis: how mature the available tools are. Vertical axis: whether it is a competitive advantage. Commodity and mature tools: buy or adopt open source, for example storage, orchestration and experiment tracking. Commodity and immature tools: adopt the best option and wrap it so it can be swapped later. Differentiating and mature tools: build on top of existing tools, customizing the parts that matter. Differentiating and immature tools: build in-house." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <rect x="110" y="20" width="350" height="110" rx="12" fill="#FFE9E6" stroke="#FFB4AA"/>
+    <rect x="470" y="20" width="350" height="110" rx="12" fill="#F0EAFF" stroke="#CDB8F5"/>
+    <rect x="110" y="140" width="350" height="110" rx="12" fill="#FFF4D6" stroke="#FFD978"/>
+    <rect x="470" y="140" width="350" height="110" rx="12" fill="#E3F8EF" stroke="#9FE3C7"/>
+    <text x="285" y="58" text-anchor="middle" font-size="15" font-weight="700" fill="#D63A2F">Build in-house</text>
+    <text x="285" y="82" text-anchor="middle" font-size="12" fill="#2A2F4F">it&rsquo;s core to your product and</text>
+    <text x="285" y="100" text-anchor="middle" font-size="12" fill="#2A2F4F">nothing suitable exists yet</text>
+    <text x="645" y="58" text-anchor="middle" font-size="15" font-weight="700" fill="#7A4BD8">Build on top</text>
+    <text x="645" y="82" text-anchor="middle" font-size="12" fill="#2A2F4F">adopt a mature base, customize</text>
+    <text x="645" y="100" text-anchor="middle" font-size="12" fill="#2A2F4F">the parts that set you apart</text>
+    <text x="285" y="178" text-anchor="middle" font-size="15" font-weight="700" fill="#B57800">Adopt, but wrap it</text>
+    <text x="285" y="202" text-anchor="middle" font-size="12" fill="#2A2F4F">use the best current option behind</text>
+    <text x="285" y="220" text-anchor="middle" font-size="12" fill="#2A2F4F">your own interface, so it&rsquo;s swappable</text>
+    <text x="645" y="178" text-anchor="middle" font-size="15" font-weight="700" fill="#087A57">Buy or adopt open source</text>
+    <text x="645" y="202" text-anchor="middle" font-size="12" fill="#2A2F4F">e.g. storage, orchestration,</text>
+    <text x="645" y="220" text-anchor="middle" font-size="12" fill="#2A2F4F">experiment tracking</text>
+    <text x="465" y="278" text-anchor="middle" font-size="12" font-weight="700" fill="#5A6080">maturity of available tools &#8594;</text>
+    <text x="26" y="135" text-anchor="middle" font-size="12" font-weight="700" fill="#5A6080" transform="rotate(-90 26 135)">competitive advantage &#8594;</text>
+    <g font-size="11" fill="#5A6080"><text x="285" y="266" text-anchor="middle">immature</text><text x="645" y="266" text-anchor="middle">mature</text><text x="100" y="78" text-anchor="end">core</text><text x="100" y="198" text-anchor="end">commodity</text></g>
+  </svg>
+  <figcaption>Most infrastructure lands in the bottom right. Build only where the product depends on it and the market can&rsquo;t supply it yet.</figcaption>
+</figure>
+
+<p>Two more things to weigh. Buying isn&rsquo;t free: vendor tools still need integration work, someone to operate them, and a plan for what happens if the vendor changes pricing or disappears. And building isn&rsquo;t a one-time cost: in-house tools need maintenance and documentation for as long as they exist, often long after the engineers who wrote them have moved on. Revisit these decisions as the company grows; a sensible &ldquo;buy&rdquo; at 20 people can become a sensible &ldquo;build&rdquo; at 2,000.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Putting it together: infrastructure for a growing ML team</h2>
+
+<p>Here&rsquo;s how a company&rsquo;s infrastructure typically grows with its ML practice:</p>
+
+<div class="stage-sequence">
+  <div class="stage-item"><div class="stage-node">1</div><div class="stage-content"><div class="stage-label">Two people, one model</div><p>Models are trained in notebooks and served by a small API on one cloud machine. That&rsquo;s appropriate: building more now would slow them down.</p></div></div>
+  <div class="stage-item"><div class="stage-node">2</div><div class="stage-content"><div class="stage-label">Storage and compute</div><p>Data moves into cloud object storage and a managed warehouse. Training runs on rented GPUs, often spot instances with frequent checkpoints, paid for only while training.</p></div></div>
+  <div class="stage-item"><div class="stage-node">3</div><div class="stage-content"><div class="stage-label">Development environment</div><p>At around ten engineers, &ldquo;works on my machine&rdquo; problems start eating real time. The team pins dependencies, builds a shared container image, and uses it for development, CI, and production alike.</p></div></div>
+  <div class="stage-item"><div class="stage-node">4</div><div class="stage-content"><div class="stage-label">Resource management</div><p>Several multi-step pipelines now run nightly. A fragile set of cron jobs is replaced with Airflow DAGs that understand dependencies, retry failures, and stop downstream steps when validation fails.</p></div></div>
+  <div class="stage-item"><div class="stage-node">5</div><div class="stage-content"><div class="stage-label">Feature store first</div><p>Five models now compute overlapping customer features with slightly different definitions, causing occasional training-serving skew incidents and a leakage bug found in a churn model. A feature store with point-in-time joins becomes the highest-value platform investment.</p></div></div>
+  <div class="stage-item"><div class="stage-node">6</div><div class="stage-content"><div class="stage-label">Model store and deployment service</div><p>As retraining becomes automated (Article 9&rsquo;s Stage 2 and 3), the team adopts a model registry and a standard deployment service with built-in shadow and canary support, replacing per-team deployment scripts.</p></div></div>
+  <div class="stage-item"><div class="stage-node">7</div><div class="stage-content"><div class="stage-label">Build where it counts</div><p>Almost everything is adopted rather than built. The one exception: a low-latency real-time feature pipeline central to the product&rsquo;s advantage, where no vendor meets the latency requirement. That&rsquo;s built in-house, deliberately.</p></div></div>
+</div>
+
+<p>Notice the order: each investment was made when a real, recurring pain justified it, not because a larger company had it. Infrastructure that arrives just before you need it is a gift; infrastructure that arrives years early is a tax.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Key takeaways</h2>
+
+<ul>
+  <li>The right amount of infrastructure depends on scale. Most companies need generalized infrastructure built mostly from standard tools, not hyperscale custom systems.</li>
+  <li>Storage is largely commoditized. For compute, look past peak FLOPS to achieved utilization, memory capacity, and bandwidth for your actual workload.</li>
+  <li>Cloud suits bursty and unpredictable workloads; owned hardware can win for large, steady ones, which is why some companies repatriate workloads.</li>
+  <li>The development environment is chronically underinvested. Standardize it, pin dependencies, and use containers so the same environment runs in development and production; Kubernetes manages containers at scale.</li>
+  <li>ML pipelines are DAGs. Cron only knows the clock; schedulers handle dependencies and retries; orchestrators provide resources. Workflow tools like Airflow, Prefect, Argo, Kubeflow, and Metaflow package these for data teams.</li>
+  <li>An ML platform shares deployment, model storage (with full lineage, not just weights), and feature stores (sharing, precomputation, training-serving consistency, point-in-time correctness) across teams.</li>
+  <li>Decide build versus buy by company stage, competitive advantage, and tool maturity, and revisit the decision as you grow.</li>
+</ul>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<p><strong>Next:</strong> The final article turns to the human side of ML systems: designing user experiences around probabilistic predictions, how to structure ML teams and divide work between data scientists, ML engineers, and platform engineers, and how to build ML systems responsibly.</p>
+
+<div class="end-mark" aria-hidden="true"><span></span></div>
+
+<div class="sources">
+  <div class="sources-label">Sources</div>
+  <ol>
+    <li>Dropbox Form S-1 (2018); GeekWire, &ldquo;Dropbox saved almost $75 million over two years by building its own tech infrastructure.&rdquo;</li>
+    <li>Wang, S. and Casado, M. (2021). &ldquo;The Cost of Cloud, a Trillion Dollar Paradox.&rdquo; Andreessen Horowitz.</li>
+    <li>Verma, A. et al. (2015). &ldquo;Large-scale cluster management at Google with Borg.&rdquo; EuroSys 2015.</li>
+    <li>Huyen, C. (2022). <em>Designing Machine Learning Systems</em>, Chapter 10. O&rsquo;Reilly Media.</li>
+  </ol>
+</div>
+
+<div class="post-footer">
+  <p>Machine Learning Systems, Article 10 of 11. Based on <em>Designing Machine Learning Systems</em> by Chip Huyen (O&rsquo;Reilly, 2022). Code outputs shown in this article were produced by running the code; the Dockerfile is shown for illustration.</p>
+</div>
+
+</article>
+</body>
+</html>

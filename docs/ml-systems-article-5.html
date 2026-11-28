@@ -1,0 +1,1180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Feature Engineering | Machine Learning Systems</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700;12..96,800&family=IBM+Plex+Mono:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;0,8..60,700;1,8..60,400&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --page: #F6F7FC;
+    --card: #FFFFFF;
+    --ink: #1B1F3B;
+    --ink-soft: #2A2F4F;
+    --ink-muted: #5A6080;
+    --blue: #2346D6;
+    --blue-tint: #E8EDFF;
+    --coral: #FF5A4E;
+    --coral-dark: #D63A2F;
+    --coral-tint: #FFE9E6;
+    --sun: #FFC53D;
+    --sun-tint: #FFF4D6;
+    --mint: #12B886;
+    --mint-dark: #087A57;
+    --mint-tint: #E3F8EF;
+    --violet: #7A4BD8;
+    --violet-tint: #F0EAFF;
+    --line: #E2E5F1;
+    --serif: 'Source Serif 4', Georgia, 'Times New Roman', serif;
+    --display: 'Bricolage Grotesque', 'Segoe UI', system-ui, sans-serif;
+    --mono: 'IBM Plex Mono', 'Menlo', 'Courier New', monospace;
+  }
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    font-family: var(--serif);
+    font-size: 20px;
+    line-height: 1.8;
+    color: var(--ink);
+    background: var(--page);
+    padding: 2.5rem 1rem 4rem;
+  }
+
+  .post { max-width: 884px; margin: 0 auto; counter-reset: section; }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: var(--blue);
+    color: #fff;
+    border-radius: 22px;
+    padding: 2.6rem 2.6rem 2.4rem;
+    margin-bottom: 2.8rem;
+  }
+  .hero::before, .hero::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+  }
+  .hero::before { width: 260px; height: 260px; right: -70px; top: -90px; background: var(--coral); }
+  .hero::after { width: 150px; height: 150px; right: 120px; bottom: -80px; background: var(--sun); }
+  .hero > * { position: relative; z-index: 1; }
+  .hero .dot-mint {
+    position: absolute; z-index: 0;
+    width: 64px; height: 64px; border-radius: 50%;
+    right: 40px; bottom: 34px;
+    background: var(--mint);
+  }
+
+  .series-label {
+    display: inline-block;
+    font-family: var(--mono);
+    font-size: 0.72rem;
+    font-weight: 600;
+    color: var(--ink);
+    background: var(--sun);
+    border-radius: 999px;
+    padding: 0.32rem 0.9rem;
+    margin-bottom: 1.2rem;
+  }
+
+  h1 {
+    font-family: var(--display);
+    font-size: 2.9rem;
+    line-height: 1.1;
+    font-weight: 800;
+    margin-bottom: 0.8rem;
+    letter-spacing: -0.02em;
+    max-width: 18ch;
+  }
+
+  .subtitle {
+    font-size: 1.15rem;
+    color: #E3E8FF;
+    line-height: 1.6;
+    max-width: 52ch;
+  }
+
+  /* Section break: three coloured dots */
+  .brk { display: flex; justify-content: center; gap: 10px; margin: 3rem 0; }
+  .brk span { width: 9px; height: 9px; border-radius: 50%; background: var(--blue); }
+  .brk::before, .brk::after { content: ''; width: 9px; height: 9px; border-radius: 50%; }
+  .brk::before { background: var(--coral); }
+  .brk::after { background: var(--sun); }
+  .brk { flex-direction: row; }
+  .brk span { order: 1; }
+  .brk::after { order: 2; }
+
+  /* Section headings with numbered colour chips */
+  h2 {
+    font-family: var(--display);
+    font-size: 1.8rem;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.01em;
+    margin: 0 0 1.2rem;
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    counter-increment: section;
+  }
+  h2::before {
+    content: counter(section, decimal-leading-zero);
+    flex: 0 0 auto;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: #fff;
+    background: var(--blue);
+    border-radius: 10px;
+    padding: 0.3rem 0.55rem;
+    letter-spacing: 0;
+  }
+  h2:nth-of-type(4n+2)::before { background: var(--coral-dark); }
+  h2:nth-of-type(4n+3)::before { background: var(--mint-dark); }
+  h2:nth-of-type(4n+4)::before { background: var(--violet); }
+
+  h3 {
+    font-family: var(--display);
+    font-size: 1.28rem;
+    font-weight: 700;
+    margin: 2rem 0 0.7rem;
+    color: var(--ink);
+  }
+
+  p { margin-bottom: 1.3rem; }
+
+  .lede::first-letter {
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 3.7em;
+    line-height: 0.8;
+    float: left;
+    padding-right: 0.1em;
+    padding-top: 0.05em;
+    color: var(--coral-dark);
+  }
+
+  ul, ol { margin: 0.6rem 0 1.3rem 1.5rem; }
+  li { margin-bottom: 0.55rem; }
+  li::marker { color: var(--blue); font-weight: 700; }
+
+  strong { font-weight: 700; color: var(--ink); }
+  a { color: var(--blue); }
+
+  code {
+    font-family: var(--mono);
+    font-size: 0.82em;
+    background: var(--violet-tint);
+    color: #4B2A9E;
+    padding: 0.12em 0.42em;
+    border-radius: 5px;
+  }
+
+  pre {
+    background: #1B1F3B;
+    border-radius: 14px;
+    padding: 1.15rem 1.3rem;
+    overflow-x: auto;
+    margin: 1.2rem 0 1.5rem;
+    font-size: 0.8rem;
+    line-height: 1.65;
+    border-top: 4px solid var(--violet);
+  }
+  pre code { background: none; padding: 0; font-size: inherit; color: #E6E9FA; }
+  .out-label {
+    font-family: var(--mono);
+    font-size: 0.74rem;
+    font-weight: 600;
+    color: var(--mint-dark);
+    margin: -0.6rem 0 0.4rem;
+  }
+  pre.output { background: var(--mint-tint); border-top: 4px solid var(--mint); }
+  pre.output code { color: #0B3D2E; }
+
+  .callout {
+    background: var(--sun-tint);
+    border: 2px solid var(--sun);
+    border-radius: 16px;
+    padding: 1.1rem 1.3rem 1.1rem 3.2rem;
+    margin: 1.8rem 0;
+    font-size: 0.97rem;
+    position: relative;
+  }
+  .callout::before {
+    content: '!';
+    position: absolute;
+    left: 1rem; top: 1.05rem;
+    width: 1.5rem; height: 1.5rem;
+    border-radius: 50%;
+    background: var(--sun);
+    color: var(--ink);
+    font-family: var(--display);
+    font-weight: 800;
+    font-size: 0.95rem;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .callout p:last-child { margin-bottom: 0; }
+
+  .terms {
+    background: var(--violet-tint);
+    border-radius: 16px;
+    padding: 1.1rem 1.3rem 0.5rem;
+    margin: 1.7rem 0;
+    font-size: 0.96rem;
+  }
+  .terms .terms-label { font-family: var(--mono); font-size: 0.78rem; font-weight: 600; color: var(--violet); margin-bottom: 0.5rem; }
+  .terms dt { font-family: var(--display); font-weight: 700; }
+  .terms dd { margin: 0 0 0.8rem 0; color: var(--ink-soft); }
+
+  .table-wrap { overflow-x: auto; margin: 1.3rem 0 1.8rem; border-radius: 14px; border: 1px solid var(--line); background: var(--card); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.9rem; line-height: 1.55; }
+  th {
+    background: var(--blue);
+    color: #fff;
+    font-family: var(--display);
+    padding: 0.7rem 0.9rem;
+    text-align: left;
+    font-weight: 700;
+  }
+  td { padding: 0.65rem 0.9rem; border-top: 1px solid var(--line); vertical-align: top; }
+  tr:nth-child(even) td { background: #F8F9FE; }
+
+  figure {
+    margin: 2.3rem 0;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 18px;
+    padding: 1.4rem 1.4rem 1.1rem;
+    box-shadow: 0 6px 20px rgba(35, 70, 214, 0.06);
+  }
+  figure svg { display: block; width: 100%; height: auto; }
+  figcaption {
+    font-family: var(--mono);
+    font-size: 0.76rem;
+    color: var(--ink-muted);
+    margin-top: 0.9rem;
+    padding-top: 0.8rem;
+    border-top: 1px dashed var(--line);
+    line-height: 1.6;
+  }
+
+  /* Timeline */
+  .stage-sequence { position: relative; margin: 1.3rem 0 0.6rem; }
+  .stage-sequence::before {
+    content: '';
+    position: absolute;
+    left: 20px; top: 10px; bottom: 10px;
+    width: 3px;
+    border-radius: 2px;
+    background: linear-gradient(var(--blue), var(--coral), var(--sun), var(--mint));
+  }
+  .stage-item { position: relative; display: flex; align-items: flex-start; gap: 1.1rem; margin-bottom: 1rem; }
+  .stage-node {
+    position: relative; z-index: 1;
+    flex: 0 0 42px; width: 42px; height: 42px;
+    border-radius: 50%;
+    background: var(--blue);
+    color: #fff;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 0.85rem;
+    display: flex; align-items: center; justify-content: center;
+    border: 3px solid var(--page);
+  }
+  .stage-item:nth-child(4n+2) .stage-node { background: var(--coral-dark); }
+  .stage-item:nth-child(4n+3) .stage-node { background: var(--mint-dark); }
+  .stage-item:nth-child(4n+4) .stage-node { background: var(--violet); }
+  .stage-content {
+    flex: 1;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 14px;
+    padding: 1rem 1.2rem;
+    margin-top: 0.1rem;
+  }
+  .stage-content .stage-label { font-family: var(--display); font-size: 0.98rem; font-weight: 700; color: var(--ink); margin-bottom: 0.35rem; }
+  .stage-content p { margin-bottom: 0; font-size: 0.97rem; }
+
+  /* Inline expandable footnotes */
+  .note { display: inline; }
+  .note summary {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-family: var(--mono);
+    font-size: 0.66em;
+    font-weight: 600;
+    color: #fff;
+    background: var(--blue);
+    border-radius: 999px;
+    min-width: 1.45em;
+    height: 1.45em;
+    padding: 0 0.3em;
+    margin-left: 0.15em;
+    vertical-align: 0.35em;
+    list-style: none;
+  }
+  .note summary::-webkit-details-marker { display: none; }
+  .note summary::marker { content: ""; }
+  .note[open] summary { background: var(--ink-muted); }
+  .note summary:focus-visible { outline: 3px solid var(--sun); outline-offset: 2px; }
+  .note .note-body {
+    display: block;
+    margin: 0.7rem 0 1rem;
+    padding: 0.9rem 1.1rem;
+    background: var(--blue-tint);
+    border-radius: 12px;
+    font-family: var(--mono);
+    font-size: 0.78rem;
+    line-height: 1.65;
+    color: var(--ink-soft);
+  }
+
+  .sources { margin-top: 3.2rem; padding: 1.4rem 1.5rem; background: var(--card); border: 1px solid var(--line); border-radius: 16px; }
+  .sources .sources-label { font-family: var(--display); font-size: 1rem; font-weight: 700; color: var(--blue); margin-bottom: 0.7rem; }
+  .sources ol { margin: 0 0 0 1.2rem; padding: 0; }
+  .sources li { font-family: var(--mono); font-size: 0.76rem; color: var(--ink-muted); line-height: 1.6; margin-bottom: 0.45rem; }
+
+  .post-footer {
+    margin-top: 2rem; padding-top: 1.3rem; border-top: 1px solid var(--line);
+    font-family: var(--mono); font-size: 0.78rem; color: var(--ink-muted);
+  }
+
+  .end-mark { display: flex; justify-content: center; gap: 8px; margin-top: 2.6rem; }
+  .end-mark span { width: 12px; height: 12px; background: var(--blue); border-radius: 3px; transform: rotate(45deg); }
+
+  @media (max-width: 600px) {
+    body { font-size: 17px; padding: 1.5rem 0.9rem 3rem; }
+    .hero { padding: 1.8rem 1.4rem 1.7rem; border-radius: 16px; }
+    .hero::before { width: 160px; height: 160px; right: -60px; top: -60px; }
+    .hero::after, .hero .dot-mint { display: none; }
+    h1 { font-size: 2rem; }
+    h2 { font-size: 1.4rem; }
+    figure { padding: 1rem 0.8rem 0.9rem; border-radius: 14px; }
+    .lede::first-letter { font-size: 3em; }
+    pre { font-size: 0.72rem; }
+  }
+  /* Requirement / concept cards */
+  .card-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; margin: 1.5rem 0 1.8rem; }
+  .card { background: var(--card); border: 1px solid var(--line); border-top: 5px solid var(--blue); border-radius: 16px; padding: 1.05rem 1.2rem 1.1rem; }
+  .card:nth-child(4n+2) { border-top-color: var(--coral); }
+  .card:nth-child(4n+3) { border-top-color: var(--mint); }
+  .card:nth-child(4n+4) { border-top-color: var(--violet); }
+  .card h4 { font-family: var(--display); font-size: 1.08rem; font-weight: 700; margin-bottom: 0.25rem; }
+  .card .q { font-family: var(--mono); font-size: 0.74rem; color: var(--ink-muted); margin-bottom: 0.45rem; }
+  .card p { font-size: 0.93rem; line-height: 1.65; margin: 0; color: var(--ink-soft); }
+  @media (max-width: 600px) { .card-grid { grid-template-columns: 1fr; } }
+
+</style>
+</head>
+<body>
+<article class="post">
+<div class="hero">
+  <span class="dot-mint" aria-hidden="true"></span>
+  <p class="series-label">Machine Learning Systems, Article 5 of 11</p>
+  <h1>Feature engineering</h1>
+  <p class="subtitle">The standard toolkit for turning raw data into model inputs, the failure that quietly ruins more models than any algorithm choice, and how to tell whether a feature is worth keeping.</p>
+</div>
+
+<p class="lede">Ask people outside the field what makes a model good, and they&rsquo;ll usually say &ldquo;the algorithm.&rdquo; Ask practicing ML engineers, and many will say something closer to: <em>the features.</em> A sophisticated model fed poor features will often lose to a simple model fed good ones. Feature engineering is the detail-heavy work of turning raw data into signal a model can use, and it&rsquo;s where a large share of real-world ML skill lives.</p>
+
+<p>Article 4 covered how to build a training set: what to sample, how to label it, and how to deal with rare classes. This article covers what goes into each row of that training set. In this article you will learn:</p>
+
+<ul>
+  <li>why hand-made features still matter in the age of deep learning</li>
+  <li>the standard toolkit: missing values, scaling, binning, encoding with the hashing trick, feature crosses, and positional embeddings</li>
+  <li>data leakage: what it is, the six common ways it sneaks in, and how to catch it</li>
+  <li>how to judge whether a feature earns its place, using importance and generalization</li>
+</ul>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Learned vs. engineered features</h2>
+
+<p>Deep learning is often described as <em>feature learning</em>. Instead of a person deciding what matters, a neural network learns its own internal representations straight from raw pixels, audio, or text. Before deep learning, a spam filter needed hand-built features: counts of words like &ldquo;free,&rdquo; the number of exclamation marks, whether the sender was in your contacts. A modern text model can learn much of this on its own from the raw message.</p>
+
+<figure>
+  <svg viewBox="0 0 840 250" role="img" aria-label="Two pipelines. Engineered: raw transaction data goes to a person who builds features such as amount relative to the customer's usual spend and minutes since last login, which feed a gradient-boosted tree. Learned: raw pixels or text go straight into a neural network that builds its own internal features in its layers." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs>
+      <marker id="m5a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker>
+    </defs>
+    <text x="20" y="22" font-size="12" font-weight="700" fill="#D63A2F">ENGINEERED (common for tabular data)</text>
+    <rect x="20" y="34" width="150" height="70" rx="12" fill="#F4F5FB" stroke="#CDD2E6"/>
+    <text x="95" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">raw transactions</text>
+    <text x="95" y="82" text-anchor="middle" font-size="11" fill="#5A6080">amount, time, card</text>
+    <line x1="170" y1="69" x2="213" y2="69" stroke="#5A6080" stroke-width="1.6" marker-end="url(#m5a)"/>
+    <rect x="215" y="34" width="330" height="70" rx="12" fill="#FFE9E6" stroke="#FFB4AA"/>
+    <text x="380" y="56" text-anchor="middle" font-size="12" font-weight="700" fill="#D63A2F">a person designs features</text>
+    <text x="380" y="75" text-anchor="middle" font-size="11" fill="#2A2F4F">amount &#247; customer&rsquo;s usual spend</text>
+    <text x="380" y="92" text-anchor="middle" font-size="11" fill="#2A2F4F">minutes since last login, new device?</text>
+    <line x1="545" y1="69" x2="588" y2="69" stroke="#5A6080" stroke-width="1.6" marker-end="url(#m5a)"/>
+    <rect x="590" y="34" width="230" height="70" rx="12" fill="#D63A2F"/>
+    <text x="705" y="64" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">gradient-boosted trees</text>
+    <text x="705" y="82" text-anchor="middle" font-size="11" fill="#FFE9E6">uses only what you give it</text>
+
+    <text x="20" y="146" font-size="12" font-weight="700" fill="#2346D6">LEARNED (common for images, audio, text)</text>
+    <rect x="20" y="158" width="150" height="70" rx="12" fill="#F4F5FB" stroke="#CDD2E6"/>
+    <text x="95" y="188" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">raw pixels or text</text>
+    <text x="95" y="206" text-anchor="middle" font-size="11" fill="#5A6080">no hand-made features</text>
+    <line x1="170" y1="193" x2="213" y2="193" stroke="#5A6080" stroke-width="1.6" marker-end="url(#m5a)"/>
+    <rect x="215" y="158" width="605" height="70" rx="12" fill="#E8EDFF" stroke="#B9C7FF"/>
+    <text x="235" y="180" font-size="12" font-weight="700" fill="#2346D6">neural network: each layer builds features from the last</text>
+    <g font-size="11" font-weight="700" text-anchor="middle">
+      <rect x="235" y="190" width="120" height="26" rx="13" fill="#fff" stroke="#B9C7FF"/><text x="295" y="207" fill="#2346D6">edges</text>
+      <rect x="385" y="190" width="120" height="26" rx="13" fill="#fff" stroke="#B9C7FF"/><text x="445" y="207" fill="#2346D6">shapes</text>
+      <rect x="535" y="190" width="120" height="26" rx="13" fill="#fff" stroke="#B9C7FF"/><text x="595" y="207" fill="#2346D6">objects</text>
+      <rect x="685" y="190" width="120" height="26" rx="13" fill="#2346D6"/><text x="745" y="207" fill="#fff">prediction</text>
+    </g>
+    <g stroke="#5A6080" stroke-width="1.4"><line x1="355" y1="203" x2="383" y2="203" marker-end="url(#m5a)"/><line x1="505" y1="203" x2="533" y2="203" marker-end="url(#m5a)"/><line x1="655" y1="203" x2="683" y2="203" marker-end="url(#m5a)"/></g>
+  </svg>
+  <figcaption>With tabular data, the features you design are all the model has. With images and text, deep networks learn layers of features themselves.</figcaption>
+</figure>
+
+<p>So is feature engineering obsolete? No, and thinking so is a common mistake among people who learned ML mostly through deep learning courses. There are three reasons.</p>
+
+<ol>
+  <li><strong>Much of production ML runs on tabular data with classical models.</strong> Gradient-boosted trees (XGBoost, LightGBM) power a large share of fraud detection, credit scoring, ranking, and ad click prediction. They&rsquo;re fast to train, cheap to serve, easier to explain, and on tabular data they often match or beat neural networks.<details class="note"><summary>1</summary><span class="note-body">Grinsztajn, L., Oyallon, E. and Varoquaux, G. (2022). &ldquo;Why do tree-based models still outperform deep learning on typical tabular data?&rdquo; NeurIPS 2022 Datasets and Benchmarks Track. Across 45 medium-sized tabular datasets, tree-based models remained state of the art.</span></details> These models don&rsquo;t invent features. They only use what you give them.</li>
+  <li><strong>Even deep models benefit from good features.</strong> A recommendation network will usually do better if you give it &ldquo;days since the user&rsquo;s last purchase&rdquo; directly rather than making it rediscover that idea from raw timestamps.</li>
+  <li><strong>Domain knowledge is a shortcut.</strong> A fraud analyst knows that &ldquo;this amount compared with what the customer usually spends&rdquo; matters. A model starting from raw amounts would need a huge amount of data to work that out on its own.</li>
+</ol>
+
+<p>Learned and engineered features work together. Most strong production systems use both.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>The standard feature engineering toolkit</h2>
+
+<p>These techniques sound simple one at a time. The hard part is applying them correctly and <em>identically</em> during training and serving, because a small difference between the two quietly breaks the model. That idea comes up in every section below.</p>
+
+<h3>Handling missing values</h3>
+
+<p>Real data is full of holes. A sensor goes offline, a user skips an optional form field, an upstream system fails to fill a column. Before deciding what to do, ask <em>why</em> the value is missing. There are three kinds of missingness, and they need different treatment:</p>
+
+<div class="card-grid">
+  <div class="card"><h4>Missing not at random (MNAR)</h4><p>The value is missing <em>because of the value itself</em>. People with very high incomes are more likely to leave the income field blank. The gap itself is a clue.</p></div>
+  <div class="card"><h4>Missing at random (MAR)</h4><p>Missingness depends on <em>another observed feature</em>, not on the missing value. If one age group skips the &ldquo;occupation&rdquo; question more often, missingness is explained by age, which you can see.</p></div>
+  <div class="card"><h4>Missing completely at random (MCAR)</h4><p>No pattern at all. A logging bug dropped 1% of values at random. This is the easiest case, and also the rarest in practice.</p></div>
+  <div class="card"><h4>Why it matters</h4><p>Deleting or filling MNAR data naively throws away exactly the signal that explains the gap, and biases everything you compute from what&rsquo;s left.</p></div>
+</div>
+
+<p>Here is MNAR in action. In this simulation, high earners skip the income question far more often than everyone else:</p>
+
+<pre><code>import numpy as np
+
+rng = np.random.default_rng(0)
+income = rng.lognormal(mean=11, sigma=0.5, size=10_000)    # true incomes of 10,000 applicants
+
+# High earners are more likely to skip the income question (missing NOT at random)
+skip_prob = np.where(income &gt; np.percentile(income, 80), 0.6, 0.05)
+missing = rng.random(10_000) &lt; skip_prob
+
+observed = income[~missing]
+print(f"share missing:                      {missing.mean():.1%}")
+print(f"true average income:                {income.mean():,.0f}")
+print(f"average of the answers we have:     {observed.mean():,.0f}")
+print(f"high earners among the missing:     {(income[missing] &gt; np.percentile(income, 80)).mean():.0%}")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>share missing:                      15.6%
+true average income:                67,973
+average of the answers we have:     60,837
+high earners among the missing:     75%</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 170" role="img" aria-label="True average income is 67,973. The average of the answers actually received is 60,837, about 10 percent too low, because 75 percent of the people who skipped the question were high earners." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <text x="20" y="48" font-size="13" font-weight="700" fill="#1B1F3B">true average</text>
+    <rect x="200" y="28" width="510" height="32" rx="6" fill="#2346D6"/>
+    <text x="720" y="50" font-size="13" font-weight="700" fill="#2346D6">67,973</text>
+    <text x="20" y="98" font-size="13" font-weight="700" fill="#1B1F3B">average of answers</text>
+    <rect x="200" y="78" width="456" height="32" rx="6" fill="#FF5A4E"/>
+    <rect x="656" y="78" width="54" height="32" rx="0" fill="#FFE9E6" stroke="#FFB4AA" stroke-dasharray="4 3"/>
+    <text x="720" y="100" font-size="13" font-weight="700" fill="#D63A2F">60,837</text>
+    <text x="683" y="132" text-anchor="middle" font-size="11" font-weight="700" fill="#D63A2F">the missing high earners</text>
+    <text x="200" y="158" font-size="12" fill="#5A6080">Mean imputation would fill every blank with 60,837, making the problem worse, not better.</text>
+  </svg>
+  <figcaption>When missingness depends on the value itself, the data you have is not a fair sample of the data you need. Numbers from the code above.</figcaption>
+</figure>
+
+<p>There are two broad responses to missing data: delete or fill.</p>
+
+<p><strong>Deletion.</strong> <em>Row deletion</em> drops any example with a missing value. If missingness is rare and random, that&rsquo;s fine. If it&rsquo;s MNAR, you delete precisely the examples that would teach the model something (here, the high earners). <em>Column deletion</em> drops a whole feature when too many values are missing. That&rsquo;s reasonable for a nearly empty, low-value column, but risky if the column is only sparse for a meaningful group.</p>
+
+<p><strong>Imputation.</strong> Fill the gap with something. A constant default (0, &ldquo;unknown&rdquo;) is simple, but beware of colliding with real values: filling a missing &ldquo;number of past purchases&rdquo; with 0 makes a loyal customer whose history failed to load look exactly like a brand-new customer. The mean or median is common, but it hides the fact that the value was missing.</p>
+
+<p>A good practical habit is to fill the value <em>and</em> add a separate yes/no column saying it was missing. The model then gets both a usable number and the clue that the field was blank, which for MNAR data is often informative in itself:</p>
+
+<pre><code>import numpy as np
+from sklearn.impute import SimpleImputer
+
+# Income in thousands; NaN = the applicant left it blank
+train_income = np.array([[42.0], [55.0], [np.nan], [61.0], [38.0], [np.nan]])
+new_applicant = np.array([[np.nan], [70.0]])
+
+imputer = SimpleImputer(strategy="median", add_indicator=True)
+imputer.fit(train_income)                    # learn the median from training data only
+
+print("median learned from training data:", imputer.statistics_[0])
+print("transformed new applicants (value, was_missing):")
+print(imputer.transform(new_applicant))</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>median learned from training data: 48.5
+transformed new applicants (value, was_missing):
+[[48.5  1. ]
+ [70.   0. ]]</code></pre>
+
+<div class="callout">
+  <p>Compute imputation values (the median here) from the <strong>training set only</strong>, save them, and apply the same saved values to validation, test, and live production data. Recomputing them on the full dataset leaks information from the test set. Recomputing them on each new batch of production data means the model sees inputs prepared differently from what it trained on. Both are common, silent bugs.</p>
+</div>
+
+<h3>Scaling</h3>
+
+<p>Many models are sensitive to the size of their inputs. If one feature ranges from 0 to 1 and another from 0 to 1,000,000, models trained with gradient descent, and distance-based models like k-nearest neighbors, will be dominated by the big one simply because its numbers are bigger. Tree-based models are the main exception: they split on thresholds, so scale doesn&rsquo;t matter to them.</p>
+
+<p>Three common fixes:</p>
+
+<ul>
+  <li><strong>Min-max scaling</strong> squeezes values into 0 to 1: (x &minus; min) &divide; (max &minus; min).</li>
+  <li><strong>Standardization</strong> shifts values to mean 0 and standard deviation 1: (x &minus; mean) &divide; standard deviation. This is a common default.</li>
+  <li><strong>Log transformation</strong> compresses long-tailed features like income or transaction amounts, where a few huge values dwarf the rest.</li>
+</ul>
+
+<p>Outliers cause trouble for the first two, because the min, max, mean, and standard deviation are all pulled by a single extreme value. <em>Robust scaling</em> uses the median and the interquartile range (the spread of the middle 50% of values) instead, which a few outliers barely move. Here&rsquo;s the difference on ten ordinary values plus one extreme one:</p>
+
+<pre><code>import numpy as np
+
+values = np.array([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 1000], dtype=float)   # one extreme outlier
+
+minmax   = (values - values.min()) / (values.max() - values.min())
+standard = (values - values.mean()) / values.std()
+q1, median, q3 = np.percentile(values, [25, 50, 75])
+robust   = (values - median) / (q3 - q1)
+
+for name, scaled in [("min-max", minmax), ("standardized", standard), ("robust (median/IQR)", robust)]:
+    normal = scaled[:10]
+    print(f"{name:&lt;20} normal values span {normal.min():6.2f} to {normal.max():5.2f}   outlier = {scaled[-1]:.2f}")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>min-max              normal values span   0.00 to  0.01   outlier = 1.00
+standardized         normal values span  -0.33 to -0.30   outlier = 3.16
+robust (median/IQR)  normal values span  -1.00 to  0.80   outlier = 198.80</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 260" role="img" aria-label="Where the ten ordinary values land after each scaling method, on a ruler from minus 1.2 to 1.2. Min-max piles them all at about zero. Standardization piles them around minus 0.3. Robust scaling spreads them evenly from minus 1 to 0.8. The outlier lands off the ruler in every case." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <g font-size="11" fill="#5A6080" text-anchor="middle">
+      <text x="160" y="24">&#8722;1.2</text><text x="310" y="24">&#8722;0.6</text><text x="460" y="24">0</text><text x="610" y="24">0.6</text><text x="760" y="24">1.2</text>
+    </g>
+    <g stroke="#E2E5F1"><line x1="160" y1="32" x2="160" y2="220"/><line x1="310" y1="32" x2="310" y2="220"/><line x1="460" y1="32" x2="460" y2="220"/><line x1="610" y1="32" x2="610" y2="220"/><line x1="760" y1="32" x2="760" y2="220"/></g>
+
+    <text x="20" y="70" font-size="13" font-weight="700" fill="#1B1F3B">min-max</text>
+    <line x1="160" y1="66" x2="760" y2="66" stroke="#CDD2E6" stroke-width="2"/>
+    <g fill="#D63A2F" fill-opacity="0.5"><circle cx="460" cy="66" r="7"/><circle cx="460.5" cy="66" r="7"/><circle cx="461" cy="66" r="7"/><circle cx="461.5" cy="66" r="7"/><circle cx="462" cy="66" r="7"/></g>
+    <text x="474" y="58" font-size="11" font-weight="700" fill="#D63A2F">all 10 piled up</text>
+    <circle cx="710" cy="66" r="7" fill="#fff" stroke="#5A6080" stroke-width="2"/><text x="710" y="90" text-anchor="middle" font-size="11" fill="#5A6080">outlier (1.00)</text>
+
+    <text x="20" y="130" font-size="13" font-weight="700" fill="#1B1F3B">standardized</text>
+    <line x1="160" y1="126" x2="760" y2="126" stroke="#CDD2E6" stroke-width="2"/>
+    <g fill="#B57800" fill-opacity="0.5"><circle cx="377.5" cy="126" r="7"/><circle cx="380" cy="126" r="7"/><circle cx="382.5" cy="126" r="7"/><circle cx="385" cy="126" r="7"/></g>
+    <text x="398" y="118" font-size="11" font-weight="700" fill="#B57800">all 10 piled up</text>
+    <text x="800" y="140" text-anchor="end" font-size="11" fill="#5A6080">outlier at 3.16 &#8594;</text>
+
+    <text x="20" y="190" font-size="13" font-weight="700" fill="#1B1F3B">robust</text>
+    <line x1="160" y1="186" x2="760" y2="186" stroke="#CDD2E6" stroke-width="2"/>
+    <g fill="#087A57"><circle cx="210" cy="186" r="7"/><circle cx="260" cy="186" r="7"/><circle cx="310" cy="186" r="7"/><circle cx="360" cy="186" r="7"/><circle cx="410" cy="186" r="7"/><circle cx="460" cy="186" r="7"/><circle cx="510" cy="186" r="7"/><circle cx="560" cy="186" r="7"/><circle cx="610" cy="186" r="7"/><circle cx="660" cy="186" r="7"/></g>
+    <text x="800" y="210" text-anchor="end" font-size="11" fill="#5A6080">outlier at 198.8 &#8594;</text>
+    <text x="460" y="246" text-anchor="middle" font-size="12" fill="#5A6080">where the ten ordinary values (1 to 10) land after scaling</text>
+  </svg>
+  <figcaption>Min-max and standardization let one outlier squash every normal value into a tiny range. Robust scaling keeps normal values spread out and pushes the outlier far away, where you can clip it or flag it.</figcaption>
+</figure>
+
+<p>Just like imputation values, scaling statistics are computed on the training set and saved. The production pipeline must apply those saved numbers, not recompute them on live traffic.</p>
+
+<h3>Discretization (binning)</h3>
+
+<p>Binning turns a continuous feature into a few buckets: exact age into 18&ndash;25, 26&ndash;35, 36&ndash;50, 51+, or exact income into brackets. With limited data, a simple model can find it easier to learn one number per bucket than a smooth curve across a wide range, especially when the true relationship isn&rsquo;t a straight line.</p>
+
+<figure>
+  <svg viewBox="0 0 840 190" role="img" aria-label="An age line from 18 to 80 split into four bins: 18 to 25, 26 to 35, 36 to 50, and 51 plus. A 25-year-old and a 26-year-old, one year apart, land in different bins. A 26-year-old and a 35-year-old, nine years apart, share a bin." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <rect x="60" y="60" width="87" height="40" fill="#E8EDFF" stroke="#B9C7FF"/>
+    <rect x="147" y="60" width="116" height="40" fill="#E3F8EF" stroke="#9FE3C7"/>
+    <rect x="263" y="60" width="174" height="40" fill="#FFF4D6" stroke="#FFD978"/>
+    <rect x="437" y="60" width="343" height="40" fill="#F0EAFF" stroke="#CDB8F5"/>
+    <g font-size="12" font-weight="700" text-anchor="middle" fill="#1B1F3B">
+      <text x="103" y="85">18&#8211;25</text><text x="205" y="85">26&#8211;35</text><text x="350" y="85">36&#8211;50</text><text x="608" y="85">51+</text>
+    </g>
+    <line x1="60" y1="112" x2="780" y2="112" stroke="#5A6080"/>
+    <g font-size="11" fill="#5A6080" text-anchor="middle"><text x="60" y="128">18</text><text x="263" y="128">36</text><text x="437" y="128">51</text><text x="780" y="128">80</text></g>
+    <circle cx="141" cy="48" r="7" fill="#D63A2F"/><circle cx="153" cy="48" r="7" fill="#D63A2F"/>
+    <text x="147" y="20" text-anchor="middle" font-size="12" font-weight="700" fill="#D63A2F">age 25 vs 26: different bins</text>
+    <circle cx="257" cy="48" r="7" fill="#087A57"/>
+    <path d="M153,40 C180,32 230,32 257,40" fill="none" stroke="#087A57" stroke-width="1.5" stroke-dasharray="4 3"/>
+    <text x="370" y="40" font-size="12" font-weight="700" fill="#087A57">age 26 vs 35: same bin</text>
+    <text x="420" y="164" text-anchor="middle" font-size="12" fill="#5A6080">Bins trade precision for simplicity. Where you put the edges is a modeling decision.</text>
+  </svg>
+  <figcaption>Two people one year apart can be treated very differently, while two people nine years apart are treated the same. Choose bin edges with domain knowledge, not just round numbers.</figcaption>
+</figure>
+
+<p>The cost is lost precision, and the bin edges are a design choice that can change model behavior. Tree models effectively choose their own split points, so binning helps them less; it matters most for linear models and for features where natural categories exist (such as credit score tiers that lenders already use).</p>
+
+<h3>Encoding categorical features and the hashing trick</h3>
+
+<p>Categorical features like brand, product category, or merchant ID must become numbers. One-hot encoding (a column per category) works when the list of categories is fixed and known in advance.</p>
+
+<p>In production, the list is rarely fixed. New brands join a marketplace, new products are added daily, new merchants appear in a payment system. If you one-hot encode the categories seen at training time, a brand-new category has nowhere to go: at best it&rsquo;s silently ignored, at worst the pipeline crashes. Keeping an ever-growing vocabulary list in sync between training and serving is its own maintenance burden.</p>
+
+<p>The <strong>hashing trick</strong> sidesteps this. Run each category through a hash function that turns any string into a number, then take that number modulo the number of buckets you chose. Every category, including ones never seen before, lands in one of a fixed number of buckets, with no vocabulary to maintain.</p>
+
+<figure>
+  <svg viewBox="0 0 840 250" role="img" aria-label="Category names, including a brand-new one, pass through a hash function and land in one of nine fixed buckets. Two different categories, adidas and acme_sport, land in the same bucket, which is a collision." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs>
+      <marker id="m5b" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker>
+    </defs>
+    <g font-size="12" font-weight="700">
+      <rect x="20" y="30" width="150" height="32" rx="16" fill="#E8EDFF" stroke="#B9C7FF"/><text x="95" y="51" text-anchor="middle" fill="#2346D6">nike</text>
+      <rect x="20" y="74" width="150" height="32" rx="16" fill="#E8EDFF" stroke="#B9C7FF"/><text x="95" y="95" text-anchor="middle" fill="#2346D6">adidas</text>
+      <rect x="20" y="118" width="150" height="32" rx="16" fill="#E8EDFF" stroke="#B9C7FF"/><text x="95" y="139" text-anchor="middle" fill="#2346D6">acme_sport</text>
+      <rect x="20" y="162" width="150" height="32" rx="16" fill="#FFF4D6" stroke="#E0A800"/><text x="95" y="183" text-anchor="middle" fill="#8A5A00">brand_new_2026</text>
+    </g>
+    <text x="95" y="216" text-anchor="middle" font-size="11" fill="#8A5A00">never seen in training</text>
+    <rect x="250" y="80" width="140" height="64" rx="12" fill="#1B1F3B"/>
+    <text x="320" y="108" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">hash(name)</text>
+    <text x="320" y="127" text-anchor="middle" font-size="12" fill="#FFC53D">mod 9</text>
+    <g stroke="#5A6080" stroke-width="1.4">
+      <line x1="170" y1="46" x2="248" y2="96" marker-end="url(#m5b)"/><line x1="170" y1="90" x2="248" y2="106" marker-end="url(#m5b)"/>
+      <line x1="170" y1="134" x2="248" y2="118" marker-end="url(#m5b)"/><line x1="170" y1="178" x2="248" y2="130" marker-end="url(#m5b)"/>
+    </g>
+    <g font-size="11" text-anchor="middle" fill="#5A6080">
+      <rect x="450" y="96" width="36" height="36" rx="6" fill="#F4F5FB" stroke="#CDD2E6"/><text x="468" y="150">0</text>
+      <rect x="490" y="96" width="36" height="36" rx="6" fill="#E8EDFF" stroke="#2346D6" stroke-width="2"/><text x="508" y="150">1</text>
+      <rect x="530" y="96" width="36" height="36" rx="6" fill="#F4F5FB" stroke="#CDD2E6"/><text x="548" y="150">2</text>
+      <rect x="570" y="96" width="36" height="36" rx="6" fill="#FFE9E6" stroke="#D63A2F" stroke-width="2"/><text x="588" y="150">3</text>
+      <rect x="610" y="96" width="36" height="36" rx="6" fill="#F4F5FB" stroke="#CDD2E6"/><text x="628" y="150">4</text>
+      <rect x="650" y="96" width="36" height="36" rx="6" fill="#F4F5FB" stroke="#CDD2E6"/><text x="668" y="150">5</text>
+      <rect x="690" y="96" width="36" height="36" rx="6" fill="#F4F5FB" stroke="#CDD2E6"/><text x="708" y="150">6</text>
+      <rect x="730" y="96" width="36" height="36" rx="6" fill="#FFF4D6" stroke="#E0A800" stroke-width="2"/><text x="748" y="150">7</text>
+      <rect x="770" y="96" width="36" height="36" rx="6" fill="#F4F5FB" stroke="#CDD2E6"/><text x="788" y="150">8</text>
+    </g>
+    <text x="620" y="80" text-anchor="middle" font-size="12" font-weight="700" fill="#1B1F3B">fixed number of buckets</text>
+    <line x1="390" y1="112" x2="446" y2="112" stroke="#5A6080" stroke-width="1.6" marker-end="url(#m5b)"/>
+    <text x="508" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="#2346D6">nike</text>
+    <text x="588" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="#D63A2F">adidas + acme_sport</text>
+    <text x="588" y="194" text-anchor="middle" font-size="11" fill="#D63A2F">collision</text>
+    <text x="748" y="176" text-anchor="middle" font-size="11" font-weight="700" fill="#8A5A00">brand_new_2026</text>
+    <text x="748" y="194" text-anchor="middle" font-size="11" fill="#8A5A00">handled, no crash</text>
+  </svg>
+  <figcaption>The hash space never grows, and new categories always have somewhere to go. The price is that two categories can share a bucket. Bucket numbers are illustrative.</figcaption>
+</figure>
+
+<p>The cost is <em>collisions</em>: two categories landing in the same bucket look identical to the model. How often that happens depends on how many buckets you use compared with how many categories you have. Here are 10,000 merchants hashed into different numbers of buckets:</p>
+
+<pre><code>import hashlib
+
+def bucket(category, n_buckets):
+    # a stable hash: the same category always lands in the same bucket
+    digest = hashlib.md5(category.encode()).hexdigest()
+    return int(digest, 16) % n_buckets
+
+merchants = [f"merchant_{i}" for i in range(10_000)]
+
+for n_buckets in [1_000, 10_000, 100_000, 1_000_000]:
+    buckets = [bucket(m, n_buckets) for m in merchants]
+    shared = len(merchants) - len(set(buckets))
+    print(f"{n_buckets:&gt;9,} buckets: {shared:&gt;5,} merchants share a bucket with an earlier one")
+
+print("brand-new merchant goes to bucket", bucket("merchant_never_seen_before", 100_000))</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>    1,000 buckets: 9,000 merchants share a bucket with an earlier one
+   10,000 buckets: 3,625 merchants share a bucket with an earlier one
+  100,000 buckets:   434 merchants share a bucket with an earlier one
+1,000,000 buckets:    49 merchants share a bucket with an earlier one
+brand-new merchant goes to bucket 94161</code></pre>
+
+<p>With 10 times more buckets than categories, fewer than 5% of merchants share a bucket. In practice, collisions often matter less than you&rsquo;d expect, because colliding categories tend to be rare ones the model knows little about anyway. One detail: use a <em>stable</em> hash like the one above. Python&rsquo;s built-in <code>hash()</code> for strings changes between program runs by default, so training and serving would put the same category in different buckets.</p>
+
+<h3>Feature crossing</h3>
+
+<p>A feature cross combines two or more features into one, so the model can learn from their combination. Suppose you&rsquo;re predicting whether someone will buy a house in the next year. &ldquo;Marital status&rdquo; alone is weakly predictive, and so is &ldquo;number of children.&rdquo; Their combination tells a sharper story: a married couple with two children behaves differently from a single person with two children.</p>
+
+<figure>
+  <svg viewBox="0 0 840 230" role="img" aria-label="Two features, marital status with 2 values and number of children with 3 values, are combined into a single crossed feature with 6 values, such as married with 0 children and single with 2 children. With 1,000 values each, the cross would have up to a million values." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <text x="210" y="24" text-anchor="middle" font-size="12" font-weight="700" fill="#5A6080">number of children</text>
+    <g font-size="12" font-weight="700" text-anchor="middle" fill="#1B1F3B">
+      <text x="140" y="50">0</text><text x="225" y="50">1</text><text x="310" y="50">2+</text>
+      <text x="50" y="88" text-anchor="end">single</text><text x="50" y="142" text-anchor="end">married</text>
+    </g>
+    <g font-size="11" font-weight="700" text-anchor="middle">
+      <rect x="100" y="62" width="80" height="44" rx="8" fill="#E8EDFF" stroke="#B9C7FF"/><text x="140" y="89" fill="#2346D6">single_0</text>
+      <rect x="185" y="62" width="80" height="44" rx="8" fill="#E8EDFF" stroke="#B9C7FF"/><text x="225" y="89" fill="#2346D6">single_1</text>
+      <rect x="270" y="62" width="80" height="44" rx="8" fill="#E8EDFF" stroke="#B9C7FF"/><text x="310" y="89" fill="#2346D6">single_2+</text>
+      <rect x="100" y="116" width="80" height="44" rx="8" fill="#E3F8EF" stroke="#9FE3C7"/><text x="140" y="143" fill="#087A57">married_0</text>
+      <rect x="185" y="116" width="80" height="44" rx="8" fill="#E3F8EF" stroke="#9FE3C7"/><text x="225" y="143" fill="#087A57">married_1</text>
+      <rect x="270" y="116" width="80" height="44" rx="8" fill="#087A57"/><text x="310" y="143" fill="#fff">married_2+</text>
+    </g>
+    <text x="225" y="190" text-anchor="middle" font-size="12" fill="#2A2F4F">2 values &#215; 3 values = <tspan font-weight="700">6 crossed values</tspan></text>
+
+    <rect x="420" y="40" width="400" height="66" rx="12" fill="#E3F8EF" stroke="#9FE3C7"/>
+    <text x="440" y="66" font-size="13" font-weight="700" fill="#087A57">The upside</text>
+    <text x="440" y="88" font-size="12" fill="#2A2F4F">a linear model can now learn &ldquo;married with kids&rdquo; directly</text>
+    <rect x="420" y="120" width="400" height="76" rx="12" fill="#FFE9E6" stroke="#FFB4AA"/>
+    <text x="440" y="146" font-size="13" font-weight="700" fill="#D63A2F">The downside</text>
+    <text x="440" y="168" font-size="12" fill="#2A2F4F">1,000 &#215; 1,000 values = up to 1,000,000 combinations,</text>
+    <text x="440" y="186" font-size="12" fill="#2A2F4F">most with few or no training examples</text>
+  </svg>
+  <figcaption>A cross turns a combination into a single feature value the model can learn a weight for. The number of combinations grows by multiplication, so cross selectively.</figcaption>
+</figure>
+
+<p>Crosses matter most for linear models, which can&rsquo;t learn combinations on their own. Tree models can discover some interactions through successive splits, and neural networks learn them internally, but an explicit cross can still help with less data. Because crosses multiply the number of possible values, they are often combined with the hashing trick, and they make overfitting more likely when many combinations have only a handful of examples.</p>
+
+<h3>Positional embeddings</h3>
+
+<p>In sequence data (text, time series, video frames), order carries meaning. &ldquo;The dog bit the man&rdquo; and &ldquo;the man bit the dog&rdquo; contain the same words but mean different things.</p>
+
+<p>Recurrent networks read one item at a time, so order is built in. Transformers look at all items at once and have no built-in sense of order, so position must be added as an extra input: a <em>positional embedding</em>. There are two flavors:</p>
+
+<ul>
+  <li><strong>Learned:</strong> each position (1st, 2nd, 3rd&hellip;) gets its own vector, learned during training like any other weight. Flexible, but only defined up to the longest sequence seen in training.</li>
+  <li><strong>Fixed:</strong> each position is described by a set of sine and cosine waves of different speeds, as in the original Transformer paper.<details class="note"><summary>2</summary><span class="note-body">Vaswani, A. et al. (2017). &ldquo;Attention Is All You Need.&rdquo; NeurIPS 2017. The paper used fixed sine and cosine encodings and noted they may let the model handle sequences longer than those seen in training. Later models such as BERT and GPT-2 used learned position embeddings, and many recent models use other schemes such as rotary embeddings.</span></details> Fast waves tell nearby positions apart; slow waves tell far-apart positions apart. Together they give every position a unique &ldquo;fingerprint.&rdquo;</li>
+</ul>
+
+<figure>
+  <svg viewBox="0 0 840 260" role="img" aria-label="Three sine waves of different speeds plotted over positions 0 to 20. Position 5 and position 12 cut each wave at different heights, so the set of three readings forms a unique fingerprint for each position." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <g font-size="12" font-weight="700" fill="#5A6080">
+      <text x="20" y="59">fast wave</text><text x="20" y="134">medium wave</text><text x="20" y="209">slow wave</text>
+    </g>
+    <g stroke="#E2E5F1"><line x1="110" y1="55" x2="790" y2="55"/><line x1="110" y1="130" x2="790" y2="130"/><line x1="110" y1="205" x2="790" y2="205"/></g>
+    <polyline fill="none" stroke="#2346D6" stroke-width="2.5" points="110.0,55.0 118.5,49.1 127.0,43.5 135.5,38.6 144.0,34.8 152.5,32.2 161.0,31.1 169.5,31.4 178.0,33.2 186.5,36.3 195.0,40.6 203.5,45.8 212.0,51.6 220.5,57.6 229.0,63.4 237.5,68.7 246.0,73.2 254.5,76.5 263.0,78.5 271.5,79.0 280.0,78.0 288.5,75.6 297.0,71.9 305.5,67.2 314.0,61.7 322.5,55.8 331.0,49.8 339.5,44.2 348.0,39.2 356.5,35.2 365.0,32.5 373.5,31.1 382.0,31.3 390.5,32.9 399.0,35.8 407.5,40.0 416.0,45.1 424.5,50.8 433.0,56.8 441.5,62.7 450.0,68.1 458.5,72.6 467.0,76.1 475.5,78.3 484.0,79.0 492.5,78.2 501.0,76.0 509.5,72.5 518.0,67.9 526.5,62.5 535.0,56.6 543.5,50.6 552.0,44.9 560.5,39.8 569.0,35.7 577.5,32.8 586.0,31.2 594.5,31.2 603.0,32.6 611.5,35.4 620.0,39.4 628.5,44.4 637.0,50.0 645.5,56.0 654.0,61.9 662.5,67.4 671.0,72.1 679.5,75.7 688.0,78.1 696.5,79.0 705.0,78.4 713.5,76.4 722.0,73.0 730.5,68.5 739.0,63.2 747.5,57.4 756.0,51.4 764.5,45.6 773.0,40.5 781.5,36.2 790.0,33.1"/>
+    <polyline fill="none" stroke="#7A4BD8" stroke-width="2.5" points="110.0,130.0 118.5,128.0 127.0,126.0 135.5,124.1 144.0,122.1 152.5,120.3 161.0,118.5 169.5,116.8 178.0,115.2 186.5,113.6 195.0,112.2 203.5,111.0 212.0,109.8 220.5,108.8 229.0,107.9 237.5,107.2 246.0,106.7 254.5,106.3 263.0,106.1 271.5,106.0 280.0,106.1 288.5,106.4 297.0,106.8 305.5,107.4 314.0,108.2 322.5,109.1 331.0,110.1 339.5,111.3 348.0,112.6 356.5,114.1 365.0,115.6 373.5,117.3 382.0,119.0 390.5,120.8 399.0,122.7 407.5,124.6 416.0,126.6 424.5,128.6 433.0,130.6 441.5,132.6 450.0,134.6 458.5,136.5 467.0,138.4 475.5,140.3 484.0,142.0 492.5,143.7 501.0,145.3 509.5,146.8 518.0,148.2 526.5,149.4 535.0,150.5 543.5,151.5 552.0,152.3 560.5,153.0 569.0,153.5 577.5,153.8 586.0,154.0 594.5,154.0 603.0,153.8 611.5,153.5 620.0,153.0 628.5,152.4 637.0,151.6 645.5,150.6 654.0,149.5 662.5,148.3 671.0,146.9 679.5,145.5 688.0,143.9 696.5,142.2 705.0,140.4 713.5,138.6 722.0,136.7 730.5,134.8 739.0,132.8 747.5,130.8 756.0,128.8 764.5,126.8 773.0,124.8 781.5,122.9 790.0,121.0"/>
+    <polyline fill="none" stroke="#12B886" stroke-width="2.5" points="110.0,205.0 118.5,204.4 127.0,203.8 135.5,203.2 144.0,202.6 152.5,202.0 161.0,201.4 169.5,200.8 178.0,200.2 186.5,199.6 195.0,199.1 203.5,198.5 212.0,197.9 220.5,197.3 229.0,196.8 237.5,196.2 246.0,195.7 254.5,195.1 263.0,194.6 271.5,194.0 280.0,193.5 288.5,193.0 297.0,192.5 305.5,191.9 314.0,191.4 322.5,191.0 331.0,190.5 339.5,190.0 348.0,189.5 356.5,189.1 365.0,188.6 373.5,188.2 382.0,187.8 390.5,187.4 399.0,187.0 407.5,186.6 416.0,186.2 424.5,185.8 433.0,185.5 441.5,185.1 450.0,184.8 458.5,184.5 467.0,184.2 475.5,183.9 484.0,183.6 492.5,183.3 501.0,183.1 509.5,182.9 518.0,182.6 526.5,182.4 535.0,182.2 543.5,182.0 552.0,181.9 560.5,181.7 569.0,181.6 577.5,181.5 586.0,181.3 594.5,181.3 603.0,181.2 611.5,181.1 620.0,181.1 628.5,181.0 637.0,181.0 645.5,181.0 654.0,181.0 662.5,181.0 671.0,181.1 679.5,181.1 688.0,181.2 696.5,181.3 705.0,181.4 713.5,181.5 722.0,181.6 730.5,181.8 739.0,181.9 747.5,182.1 756.0,182.3 764.5,182.5 773.0,182.7 781.5,182.9 790.0,183.2"/>
+    <line x1="280" y1="22" x2="280" y2="222" stroke="#D63A2F" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <line x1="518" y1="22" x2="518" y2="222" stroke="#D63A2F" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <g fill="#D63A2F"><circle cx="280" cy="78" r="5"/><circle cx="280" cy="106.1" r="5"/><circle cx="280" cy="193.5" r="5"/><circle cx="518" cy="67.9" r="5"/><circle cx="518" cy="148.2" r="5"/><circle cx="518" cy="182.6" r="5"/></g>
+    <text x="280" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#D63A2F">position 5</text>
+    <text x="518" y="16" text-anchor="middle" font-size="12" font-weight="700" fill="#D63A2F">position 12</text>
+    <line x1="110" y1="232" x2="790" y2="232" stroke="#5A6080"/>
+    <g font-size="11" fill="#5A6080" text-anchor="middle"><text x="110" y="248">0</text><text x="280" y="248">5</text><text x="450" y="248">10</text><text x="620" y="248">15</text><text x="790" y="248">20</text></g>
+  </svg>
+  <figcaption>Each position reads off a different combination of heights across the waves. Real models use hundreds of waves; three are shown here with illustrative speeds.</figcaption>
+</figure>
+
+<p>Here is the formula from the paper in a few lines, for an 8-number embedding:</p>
+
+<pre><code>import numpy as np
+
+def positional_encoding(position, d_model=8):
+    # sine and cosine waves of different speeds, as in "Attention Is All You Need"
+    i = np.arange(d_model // 2)
+    angle = position / (10_000 ** (2 * i / d_model))
+    enc = np.empty(d_model)
+    enc[0::2] = np.sin(angle)
+    enc[1::2] = np.cos(angle)
+    return enc
+
+for pos in [0, 1, 2, 50]:
+    print(f"position {pos:&gt;2}:", np.round(positional_encoding(pos), 2))</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>position  0: [0. 1. 0. 1. 0. 1. 0. 1.]
+position  1: [0.84 0.54 0.1  1.   0.01 1.   0.   1.  ]
+position  2: [ 0.91 -0.42  0.2   0.98  0.02  1.    0.    1.  ]
+position 50: [-0.26  0.96 -0.96  0.28  0.48  0.88  0.05  1.  ]</code></pre>
+
+<p>The first numbers in each row change quickly from one position to the next (the fast waves); the last ones barely move until positions are far apart (the slow waves). In practice you rarely write this yourself, since libraries like Hugging Face Transformers include it. The idea carries over to tabular work, though: if order or time matters in your data, make it an explicit feature, because many models won&rsquo;t infer it.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Data leakage: the silent killer of production models</h2>
+
+<p>If you remember one idea from this article, make it this one.</p>
+
+<p><strong>Data leakage</strong> happens when information about the label sneaks into the features in a way that won&rsquo;t be available when the model makes real predictions. The model learns to rely on that information, looks excellent in offline evaluation, and then falls apart in production, where the leaked information doesn&rsquo;t exist. Nothing crashes. The model just quietly cheated during training.</p>
+
+<p>Leakage is one of the most common reasons a model that looked great in a notebook fails in production. Here are the six usual ways it gets in.</p>
+
+<h3>1. Splitting time-correlated data randomly</h3>
+
+<p>Most production data has a time dimension, and most patterns drift over time. If you shuffle before splitting, the training set contains examples from <em>after</em> some test examples. The model effectively sees the future, and the test score tells you how well it fills gaps in the past, not how well it predicts what comes next.</p>
+
+<p>Here&rsquo;s a growing online shop with two years of daily orders. The same model is trained twice: once on a random 80/20 split, once on the first 80% of days with the last 20% held out, which is how it would actually be used:</p>
+
+<pre><code>import numpy as np
+from sklearn.ensemble import RandomForestRegressor
+from sklearn.metrics import mean_absolute_error
+
+# Two years of daily orders for a growing shop: demand rises over time, with a weekly pattern
+rng = np.random.default_rng(0)
+day = np.arange(730)
+weekday = day % 7
+orders = 200 + 0.4 * day + 30 * (weekday &gt;= 5) + rng.normal(0, 10, size=730)
+X = np.column_stack([day, weekday])
+
+def evaluate(train_idx, test_idx):
+    model = RandomForestRegressor(n_estimators=200, random_state=0)
+    model.fit(X[train_idx], orders[train_idx])
+    return mean_absolute_error(orders[test_idx], model.predict(X[test_idx]))
+
+shuffled = rng.permutation(730)
+random_err = evaluate(shuffled[:584], shuffled[584:])      # random 80/20 split
+time_err   = evaluate(day[:584], day[584:])                # first 80% of days train, last 20% test
+
+print(f"random split:        average error {random_err:5.1f} orders per day")
+print(f"chronological split: average error {time_err:5.1f} orders per day")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>random split:        average error   9.5 orders per day
+chronological split: average error  30.2 orders per day</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 240" role="img" aria-label="Twenty-four months of data. In a random split, test months are scattered among training months, so the model is tested on gaps it can fill from neighbors: error 9.5 orders per day. In a chronological split, the model trains on the first 19 months and is tested on the last 5: error 30.2, about three times worse, and the honest number." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <rect x="560" y="10" width="14" height="14" rx="3" fill="#2346D6"/><text x="580" y="22" font-size="12" fill="#2A2F4F">train</text>
+    <rect x="640" y="10" width="14" height="14" rx="3" fill="#FF5A4E"/><text x="660" y="22" font-size="12" fill="#2A2F4F">test</text>
+    <text x="20" y="22" font-size="13" font-weight="700" fill="#1B1F3B">Random split</text>
+    <g>
+      <rect x="20" y="34" width="26" height="34" rx="4" fill="#2346D6"/><rect x="50" y="34" width="26" height="34" rx="4" fill="#2346D6"/><rect x="80" y="34" width="26" height="34" rx="4" fill="#FF5A4E"/><rect x="110" y="34" width="26" height="34" rx="4" fill="#2346D6"/><rect x="140" y="34" width="26" height="34" rx="4" fill="#2346D6"/><rect x="170" y="34" width="26" height="34" rx="4" fill="#2346D6"/><rect x="200" y="34" width="26" height="34" rx="4" fill="#FF5A4E"/><rect x="230" y="34" width="26" height="34" rx="4" fill="#2346D6"/><rect x="260" y="34" width="26" height="34" rx="4" fill="#2346D6"/><rect x="290" y="34" width="26" height="34" rx="4" fill="#2346D6"/><rect x="320" y="34" width="26" height="34" rx="4" fill="#FF5A4E"/><rect x="350" y="34" width="26" height="34" rx="4" fill="#2346D6"/><rect x="380" y="34" width="26" height="34" rx="4" fill="#2346D6"/><rect x="410" y="34" width="26" height="34" rx="4" fill="#2346D6"/><rect x="440" y="34" width="26" height="34" rx="4" fill="#2346D6"/><rect x="470" y="34" width="26" height="34" rx="4" fill="#FF5A4E"/><rect x="500" y="34" width="26" height="34" rx="4" fill="#2346D6"/><rect x="530" y="34" width="26" height="34" rx="4" fill="#2346D6"/><rect x="560" y="34" width="26" height="34" rx="4" fill="#2346D6"/><rect x="590" y="34" width="26" height="34" rx="4" fill="#2346D6"/><rect x="620" y="34" width="26" height="34" rx="4" fill="#FF5A4E"/><rect x="650" y="34" width="26" height="34" rx="4" fill="#2346D6"/><rect x="680" y="34" width="26" height="34" rx="4" fill="#2346D6"/><rect x="710" y="34" width="26" height="34" rx="4" fill="#2346D6"/>
+    </g>
+    <text x="748" y="57" font-size="13" font-weight="700" fill="#D63A2F">error 9.5</text>
+    <text x="20" y="88" font-size="12" fill="#D63A2F">&#9888; each test month is surrounded by training months, including later ones</text>
+
+    <text x="20" y="128" font-size="13" font-weight="700" fill="#1B1F3B">Chronological split</text>
+    <g fill="#2346D6">
+      <rect x="20" y="140" width="26" height="34" rx="4"/><rect x="50" y="140" width="26" height="34" rx="4"/><rect x="80" y="140" width="26" height="34" rx="4"/><rect x="110" y="140" width="26" height="34" rx="4"/><rect x="140" y="140" width="26" height="34" rx="4"/><rect x="170" y="140" width="26" height="34" rx="4"/><rect x="200" y="140" width="26" height="34" rx="4"/><rect x="230" y="140" width="26" height="34" rx="4"/><rect x="260" y="140" width="26" height="34" rx="4"/><rect x="290" y="140" width="26" height="34" rx="4"/><rect x="320" y="140" width="26" height="34" rx="4"/><rect x="350" y="140" width="26" height="34" rx="4"/><rect x="380" y="140" width="26" height="34" rx="4"/><rect x="410" y="140" width="26" height="34" rx="4"/><rect x="440" y="140" width="26" height="34" rx="4"/><rect x="470" y="140" width="26" height="34" rx="4"/><rect x="500" y="140" width="26" height="34" rx="4"/><rect x="530" y="140" width="26" height="34" rx="4"/><rect x="560" y="140" width="26" height="34" rx="4"/>
+    </g>
+    <g fill="#FF5A4E"><rect x="590" y="140" width="26" height="34" rx="4"/><rect x="620" y="140" width="26" height="34" rx="4"/><rect x="650" y="140" width="26" height="34" rx="4"/><rect x="680" y="140" width="26" height="34" rx="4"/><rect x="710" y="140" width="26" height="34" rx="4"/></g>
+    <text x="748" y="163" font-size="13" font-weight="700" fill="#087A57">error 30.2</text>
+    <text x="20" y="194" font-size="12" fill="#087A57">&#10003; train on the past, test on the future: the same situation as production</text>
+    <line x1="20" y1="214" x2="736" y2="214" stroke="#5A6080"/>
+    <text x="20" y="232" font-size="11" fill="#5A6080">month 1</text>
+    <text x="736" y="232" text-anchor="end" font-size="11" fill="#5A6080">month 24</text>
+  </svg>
+  <figcaption>The random split makes the model look three times better than it really is. Error numbers come from the code above; month blocks are a simplified picture of the day-level split.</figcaption>
+</figure>
+
+<p>The random split isn&rsquo;t just optimistic. It&rsquo;s measuring the wrong task. In production, the model always predicts the future. So split by time: train on earlier data, validate and test on later data.</p>
+
+<h3>2. Scaling before splitting</h3>
+
+<p>If you compute the mean and standard deviation over the whole dataset and then split, the training data has been transformed using statistics that include the test set. Information about the test data has leaked into training. Split first, compute statistics on the training split, and apply them unchanged to the others. In scikit-learn, putting the scaler inside a <code>Pipeline</code> makes this automatic during cross-validation.</p>
+
+<h3>3. Filling missing values with statistics from the test split</h3>
+
+<p>This is the same mistake as above, applied to imputation. Filling blanks with the mean of the whole dataset uses test-set information. Use training-set statistics only.</p>
+
+<h3>4. Poor handling of duplicates</h3>
+
+<p>If the same or nearly the same example appears in both the training and test sets, the model can simply memorize it, and the test score rewards memorization. Duplicates are more common than people expect: scraped web data, re-uploaded images, repeated customer records, and oversampling done before splitting (Article 4&rsquo;s warning) all create them. Deduplicate before splitting, and check for near-duplicates, not just exact copies.</p>
+
+<h3>5. Group leakage</h3>
+
+<p>Sometimes several examples belong to the same underlying entity: multiple X-rays from one patient, multiple sessions from one user, multiple photos of one product. If those land in different splits, the model can learn to recognize the <em>entity</em> rather than the pattern you care about. A pneumonia model might recognize one patient&rsquo;s rib shape in the test set because it saw that patient&rsquo;s other scans in training.</p>
+
+<figure>
+  <svg viewBox="0 0 840 220" role="img" aria-label="Wrong: patient A's three X-rays are split, two in training and one in test, so the model can recognize patient A. Right: split by patient, with all of patient A and B in training and all of patient C in test." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <text x="20" y="24" font-size="13" font-weight="700" fill="#D63A2F">&#10007; Split by X-ray</text>
+    <rect x="20" y="38" width="240" height="140" rx="12" fill="#E8EDFF" stroke="#B9C7FF"/>
+    <text x="140" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#2346D6">train</text>
+    <rect x="280" y="38" width="120" height="140" rx="12" fill="#FFE9E6" stroke="#FFB4AA"/>
+    <text x="340" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#D63A2F">test</text>
+    <g font-size="12" font-weight="700" text-anchor="middle">
+      <rect x="40" y="72" width="60" height="40" rx="8" fill="#7A4BD8"/><text x="70" y="97" fill="#fff">A1</text>
+      <rect x="110" y="72" width="60" height="40" rx="8" fill="#7A4BD8"/><text x="140" y="97" fill="#fff">A2</text>
+      <rect x="180" y="72" width="60" height="40" rx="8" fill="#12B886"/><text x="210" y="97" fill="#fff">B1</text>
+      <rect x="40" y="122" width="60" height="40" rx="8" fill="#12B886"/><text x="70" y="147" fill="#fff">B2</text>
+      <rect x="310" y="72" width="60" height="40" rx="8" fill="#7A4BD8" stroke="#D63A2F" stroke-width="3"/><text x="340" y="97" fill="#fff">A3</text>
+      <rect x="310" y="122" width="60" height="40" rx="8" fill="#FFC53D"/><text x="340" y="147" fill="#1B1F3B">C1</text>
+    </g>
+    <text x="210" y="202" text-anchor="middle" font-size="12" fill="#D63A2F">patient A is in both: the model can just recognize them</text>
+
+    <text x="440" y="24" font-size="13" font-weight="700" fill="#087A57">&#10003; Split by patient</text>
+    <rect x="440" y="38" width="240" height="140" rx="12" fill="#E8EDFF" stroke="#B9C7FF"/>
+    <text x="560" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#2346D6">train</text>
+    <rect x="700" y="38" width="120" height="140" rx="12" fill="#FFE9E6" stroke="#FFB4AA"/>
+    <text x="760" y="58" text-anchor="middle" font-size="12" font-weight="700" fill="#D63A2F">test</text>
+    <g font-size="12" font-weight="700" text-anchor="middle">
+      <rect x="460" y="72" width="60" height="40" rx="8" fill="#7A4BD8"/><text x="490" y="97" fill="#fff">A1</text>
+      <rect x="530" y="72" width="60" height="40" rx="8" fill="#7A4BD8"/><text x="560" y="97" fill="#fff">A2</text>
+      <rect x="600" y="72" width="60" height="40" rx="8" fill="#7A4BD8"/><text x="630" y="97" fill="#fff">A3</text>
+      <rect x="460" y="122" width="60" height="40" rx="8" fill="#12B886"/><text x="490" y="147" fill="#fff">B1</text>
+      <rect x="530" y="122" width="60" height="40" rx="8" fill="#12B886"/><text x="560" y="147" fill="#fff">B2</text>
+      <rect x="730" y="72" width="60" height="40" rx="8" fill="#FFC53D"/><text x="760" y="97" fill="#1B1F3B">C1</text>
+    </g>
+    <text x="630" y="202" text-anchor="middle" font-size="12" fill="#087A57">test patients are complete strangers to the model</text>
+  </svg>
+  <figcaption>Split by the entity (patient, user, household, device), not by row. scikit-learn&rsquo;s GroupKFold and GroupShuffleSplit do this for you.</figcaption>
+</figure>
+
+<h3>6. Leakage from the data-generation process</h3>
+
+<p>This is the hardest kind to spot, because the leak is baked into how the data was collected. Suppose patients with suspected serious illness are sent to a hospital with a particular scanner. Scans from that machine look subtly different, and the model learns &ldquo;this scanner means sick&rdquo; rather than anything about the disease.</p>
+
+<p>The COVID-19 pandemic produced a striking real-world example. Researchers rushed to build models that detected COVID from chest X-rays and CT scans. A 2021 review of 62 such studies concluded that none of the models were ready for clinical use, citing serious flaws in data and methods.<details class="note"><summary>3</summary><span class="note-body">Roberts, M. et al. (2021). &ldquo;Common pitfalls and recommendations for using machine learning to detect and prognosticate for COVID-19 using chest radiographs and CT scans.&rdquo; Nature Machine Intelligence 3, 199&ndash;217.</span></details> One recurring problem: some datasets used chest scans of children as the &ldquo;non-COVID&rdquo; examples and adults as the &ldquo;COVID&rdquo; ones, so models learned to tell children from adults. A separate study found that models often keyed on shortcuts such as text markers burned into the images and how the patient was positioned (patients who were very ill were more often scanned lying down), and that their performance dropped sharply, roughly by half, on X-rays from new hospitals.<details class="note"><summary>4</summary><span class="note-body">DeGrave, A.J., Janizek, J.D. and Lee, S.-I. (2021). &ldquo;AI for radiographic COVID-19 detection selects shortcuts over signal.&rdquo; Nature Machine Intelligence 3, 610&ndash;619. See also the University of Washington news release of June 1, 2021.</span></details></p>
+
+<figure>
+  <svg viewBox="0 0 840 230" role="img" aria-label="What the model was supposed to learn: chest X-ray to lung patterns to COVID or not. What many models actually learned: chest X-ray to shortcuts such as text markers, patient lying down, or child versus adult, which revealed which source or hospital the image came from, and therefore the label." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <defs>
+      <marker id="m5c" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#5A6080"/></marker>
+    </defs>
+    <rect x="20" y="78" width="140" height="70" rx="12" fill="#1B1F3B"/>
+    <text x="90" y="108" text-anchor="middle" font-size="13" font-weight="700" fill="#fff">chest X-ray</text>
+    <text x="90" y="128" text-anchor="middle" font-size="11" fill="#C9CEEA">input image</text>
+    <text x="220" y="30" font-size="12" font-weight="700" fill="#087A57">WHAT WE WANTED</text>
+    <rect x="220" y="40" width="300" height="50" rx="12" fill="#E3F8EF" stroke="#9FE3C7"/>
+    <text x="370" y="70" text-anchor="middle" font-size="13" font-weight="700" fill="#087A57">patterns in the lungs</text>
+    <text x="220" y="136" font-size="12" font-weight="700" fill="#D63A2F">WHAT MANY MODELS LEARNED</text>
+    <rect x="220" y="146" width="300" height="70" rx="12" fill="#FFE9E6" stroke="#FFB4AA"/>
+    <text x="370" y="170" text-anchor="middle" font-size="12" font-weight="700" fill="#D63A2F">text markers, lying vs. standing,</text>
+    <text x="370" y="188" text-anchor="middle" font-size="12" font-weight="700" fill="#D63A2F">child vs. adult</text>
+    <text x="370" y="206" text-anchor="middle" font-size="11" fill="#5A6080">clues about which hospital or dataset</text>
+    <rect x="600" y="78" width="220" height="70" rx="12" fill="#F4F5FB" stroke="#CDD2E6"/>
+    <text x="710" y="108" text-anchor="middle" font-size="13" font-weight="700" fill="#1B1F3B">&ldquo;COVID&rdquo; / &ldquo;not COVID&rdquo;</text>
+    <text x="710" y="128" text-anchor="middle" font-size="11" fill="#5A6080">prediction</text>
+    <g stroke-width="1.8" fill="none">
+      <path d="M160,100 C185,80 195,68 218,66" stroke="#087A57" marker-end="url(#m5c)"/>
+      <path d="M520,65 C560,70 575,90 598,104" stroke="#087A57" marker-end="url(#m5c)"/>
+      <path d="M160,126 C185,150 195,175 218,178" stroke="#D63A2F" marker-end="url(#m5c)"/>
+      <path d="M520,180 C560,170 575,140 598,124" stroke="#D63A2F" marker-end="url(#m5c)"/>
+    </g>
+  </svg>
+  <figcaption>Both paths give high scores on the original test set. Only the top one survives a new hospital. When the label is linked to how or where data was collected, the model may learn the collection process instead of the problem.</figcaption>
+</figure>
+
+<p>The defense is to understand how your data was generated, ideally with help from people who know the domain. Ask: could anything about <em>how</em> or <em>where</em> this example was collected reveal its label?</p>
+
+<h3>A leak in plain sight: features from the future</h3>
+
+<p>A closely related trap is a feature whose value is only known <em>after</em> the thing you&rsquo;re predicting. Imagine a loan default model with a column called &ldquo;days since last payment reminder.&rdquo; Reminders are only sent after a payment is already late, so this column is essentially the label in disguise.</p>
+
+<figure>
+  <svg viewBox="0 0 840 200" role="img" aria-label="A timeline for one loan. Day 0: application, the moment the model must predict. Day 30: payment due and missed. Day 35: reminder sent, the first moment days since reminder has a value. Day 90: loan declared in default. The feature only exists after the borrower is already in trouble, so at prediction time it is always empty." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <line x1="60" y1="100" x2="790" y2="100" stroke="#5A6080" stroke-width="2"/>
+    <rect x="60" y="88" width="215" height="24" fill="#E3F8EF"/>
+    <rect x="275" y="88" width="515" height="24" fill="#FFE9E6"/>
+    <g font-size="11" text-anchor="middle" fill="#5A6080"><text x="60" y="132">day 0</text><text x="275" y="132">day 30</text><text x="310" y="150">day 35</text><text x="700" y="132">day 90</text></g>
+    <circle cx="60" cy="100" r="9" fill="#2346D6"/>
+    <text x="60" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#2346D6">application</text>
+    <text x="60" y="80" text-anchor="middle" font-size="11" fill="#2346D6">model predicts here</text>
+    <circle cx="275" cy="100" r="7" fill="#B57800"/>
+    <text x="250" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#B57800">payment missed</text>
+    <circle cx="310" cy="100" r="7" fill="#D63A2F"/>
+    <text x="400" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#D63A2F">reminder sent</text>
+    <text x="400" y="80" text-anchor="middle" font-size="11" fill="#D63A2F">feature first has a value</text>
+    <circle cx="700" cy="100" r="9" fill="#1B1F3B"/>
+    <text x="700" y="64" text-anchor="middle" font-size="12" font-weight="700" fill="#1B1F3B">default</text>
+    <text x="700" y="80" text-anchor="middle" font-size="11" fill="#1B1F3B">the label</text>
+    <text x="167" y="180" text-anchor="middle" font-size="12" font-weight="700" fill="#087A57">known at prediction time</text>
+    <text x="540" y="180" text-anchor="middle" font-size="12" font-weight="700" fill="#D63A2F">only known after trouble starts: off limits as a feature</text>
+  </svg>
+  <figcaption>For every feature, ask: would this value exist, with this meaning, at the exact moment the model has to predict? If not, it&rsquo;s a leak.</figcaption>
+</figure>
+
+<h3>Detection: how to catch leakage</h3>
+
+<p>Leakage rarely announces itself. It shows up as results that are suspiciously good. Some habits that catch it:</p>
+
+<ul>
+  <li><strong>Treat great results as a red flag.</strong> A single feature that predicts loan default almost perfectly on its own is something to investigate, not celebrate. Look hard at any feature with an unusually strong link to the label that you can&rsquo;t explain.</li>
+  <li><strong>Check feature importance.</strong> If one feature dominates and you can&rsquo;t explain why it should, find out how it was built. The next section shows this on the loan example.</li>
+  <li><strong>Run ablation studies.</strong> Remove a suspicious feature (or group of features) and retrain. A huge drop means the model depended heavily on it, so check whether it should be allowed to.</li>
+  <li><strong>Watch new features closely.</strong> If adding one new feature causes a big jump in performance, either it&rsquo;s a great feature or it leaks. Find out which before shipping.</li>
+  <li><strong>Protect the test set.</strong> Use the validation set for all tuning, feature selection, and &ldquo;one more look&rdquo; decisions. Touch the test set once, at the end. Every decision made by looking at test results leaks a little of the test set into your model.</li>
+</ul>
+
+<div class="callout">
+  <p>When a model&rsquo;s offline performance looks too good to be true, the first hypothesis shouldn&rsquo;t be &ldquo;we built a great model.&rdquo; It should be &ldquo;we have a leak somewhere.&rdquo; Experienced engineers are more suspicious of excellent results than of mediocre ones.</p>
+</div>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Engineering good features: knowing when to stop</h2>
+
+<p>Once you know the toolkit, it&rsquo;s tempting to keep adding features. More information should mean a better model, right? Not necessarily. Every feature has costs:</p>
+
+<ul>
+  <li><strong>More overfitting risk</strong>, especially with limited data, because the model has more chances to latch onto patterns that exist only by chance in the training set.</li>
+  <li><strong>More leakage risk</strong>, because every feature is one more place for label information to slip in.</li>
+  <li><strong>Higher serving latency and cost</strong>, because every feature has to be computed for every prediction. A feature that needs a slow database join or an external API call adds real milliseconds.</li>
+  <li><strong>More technical debt</strong>, because every feature is a pipeline someone must build, monitor, and keep identical between training and serving, indefinitely. If a source column changes, every feature built from it needs updating.</li>
+</ul>
+
+<p>Removing a feature that adds little can make a model simpler, cheaper, and more robust, sometimes even more accurate. To decide what to keep, judge each feature on two separate questions: how much does it help, and will that help last?</p>
+
+<h3>Feature importance</h3>
+
+<p>Feature importance measures how much a feature contributes to the model&rsquo;s predictions. There are several ways to measure it:</p>
+
+<ul>
+  <li><strong>Built-in importance.</strong> Tree models like XGBoost and random forests report how much each feature improved their splits. It&rsquo;s free to compute but can be biased toward features with many distinct values.</li>
+  <li><strong>Permutation importance.</strong> Shuffle one feature&rsquo;s values in the test set and see how much performance drops. If shuffling a feature barely matters, the model isn&rsquo;t really using it. This works with any model.</li>
+  <li><strong>SHAP.</strong> SHAP (SHapley Additive exPlanations) borrows Shapley values from game theory to split each prediction fairly among the features that produced it.<details class="note"><summary>5</summary><span class="note-body">Lundberg, S.M. and Lee, S.-I. (2017). &ldquo;A Unified Approach to Interpreting Model Predictions.&rdquo; NeurIPS 2017. Shapley values come from cooperative game theory (Shapley, 1953). The shap Python library implements fast versions for tree models.</span></details> Its strength is that it works at two levels: across the whole dataset (&ldquo;debt-to-income ratio matters most overall&rdquo;) and for a single prediction (&ldquo;this application was rejected mainly because of its debt-to-income ratio&rdquo;). That makes it useful for debugging individual wrong predictions and for explaining decisions to auditors or regulators.</li>
+</ul>
+
+<p>Feature importance is also one of the best leak detectors. Here is the loan default model from earlier, trained on synthetic data with the leaky &ldquo;days since reminder&rdquo; column included:</p>
+
+<pre><code>import numpy as np
+from sklearn.ensemble import GradientBoostingClassifier
+from sklearn.inspection import permutation_importance
+from sklearn.metrics import roc_auc_score
+from sklearn.model_selection import train_test_split
+
+rng = np.random.default_rng(0)
+n = 20_000
+debt_to_income = rng.uniform(0.05, 0.6, n)
+credit_score   = rng.normal(680, 60, n)
+income         = rng.lognormal(11, 0.4, n)
+risk = 3 * debt_to_income - (credit_score - 680) / 60 - 3.2
+default = rng.random(n) &lt; 1 / (1 + np.exp(-risk))
+
+# Reminders are only sent AFTER a payment is late, so this column quietly encodes the label
+days_since_reminder = np.where(default &amp; (rng.random(n) &lt; 0.9), rng.integers(1, 60, n), 0)
+
+features = ["debt_to_income", "credit_score", "income", "days_since_reminder"]
+X = np.column_stack([debt_to_income, credit_score, income, days_since_reminder])
+X_tr, X_te, y_tr, y_te = train_test_split(X, default, test_size=0.3, random_state=0, stratify=default)
+
+def fit_and_score(cols):
+    model = GradientBoostingClassifier(random_state=0).fit(X_tr[:, cols], y_tr)
+    return model, roc_auc_score(y_te, model.predict_proba(X_te[:, cols])[:, 1])
+
+leaky_model, leaky_auc = fit_and_score([0, 1, 2, 3])
+_, honest_auc = fit_and_score([0, 1, 2])
+print(f"default rate: {default.mean():.1%}")
+print(f"ROC AUC with the reminder feature:    {leaky_auc:.3f}")
+print(f"ROC AUC without the reminder feature: {honest_auc:.3f}")
+
+imp = permutation_importance(leaky_model, X_te, y_te, scoring="roc_auc", n_repeats=5, random_state=0)
+print("drop in AUC when each feature is shuffled:")
+for name, drop in sorted(zip(features, np.round(imp.importances_mean, 3) + 0.0), key=lambda t: -t[1]):
+    print(f"  {name:&lt;20} {drop:.3f}")</code></pre>
+
+<p class="out-label">Output</p>
+<pre class="output"><code>default rate: 14.1%
+ROC AUC with the reminder feature:    0.974
+ROC AUC without the reminder feature: 0.762
+drop in AUC when each feature is shuffled:
+  days_since_reminder  0.282
+  credit_score         0.021
+  debt_to_income       0.004
+  income               0.000</code></pre>
+
+<figure>
+  <svg viewBox="0 0 840 220" role="img" aria-label="Permutation importance bars. Days since reminder: 0.282, far larger than everything else. Credit score: 0.021. Debt to income: 0.004. Income: 0.000." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <text x="20" y="22" font-size="12" font-weight="700" fill="#5A6080">DROP IN ROC AUC WHEN THE FEATURE IS SHUFFLED</text>
+    <g font-size="13" font-weight="700" text-anchor="end" fill="#1B1F3B">
+      <text x="205" y="64">days_since_reminder</text><text x="205" y="108">credit_score</text><text x="205" y="152">debt_to_income</text><text x="205" y="196">income</text>
+    </g>
+    <rect x="220" y="44" width="507.6" height="30" rx="6" fill="#D63A2F"/>
+    <text x="736" y="64" font-size="13" font-weight="700" fill="#D63A2F">0.282</text>
+    <rect x="220" y="88" width="37.8" height="30" rx="6" fill="#2346D6"/>
+    <text x="266" y="108" font-size="13" font-weight="700" fill="#2346D6">0.021</text>
+    <rect x="220" y="132" width="7.2" height="30" rx="3" fill="#2346D6"/>
+    <text x="236" y="152" font-size="13" font-weight="700" fill="#2346D6">0.004</text>
+    <line x1="220" y1="176" x2="220" y2="206" stroke="#2346D6" stroke-width="2"/>
+    <text x="230" y="196" font-size="13" font-weight="700" fill="#5A6080">0.000</text>
+    <text x="520" y="120" font-size="12" fill="#2A2F4F">One feature carrying almost all the weight,</text>
+    <text x="520" y="138" font-size="12" fill="#2A2F4F">with no clear reason why, is a leak until</text>
+    <text x="520" y="156" font-size="12" fill="#2A2F4F">proven otherwise.</text>
+  </svg>
+  <figcaption>The leaky feature dwarfs every legitimate one. Numbers from the code above.</figcaption>
+</figure>
+
+<p>With the leak, the model scores 0.974 ROC AUC. Without it, 0.762. The second number is the honest one: at application time, no reminder has ever been sent, so in production the leaky model would be working with a column that is always zero and would perform far worse than its test score promised.</p>
+
+<p>Feature importance also drifts. A feature that mattered six months ago may matter much less now as user behavior changes. Re-checking importance regularly is part of monitoring, not just a one-time step in development.</p>
+
+<h3>Feature generalization</h3>
+
+<p>A feature can be important on today&rsquo;s training data and still be a liability if it won&rsquo;t hold up on future data. Two checks help:</p>
+
+<p><strong>Coverage.</strong> What share of examples actually have a value for this feature? A feature filled in for only 1% of rows can&rsquo;t help much on the other 99%. Watch for coverage that differs between training and production: if a feature is present for 90% of training rows but 20% of live traffic (say, because an upstream source changed), the model is relying on something it rarely gets. Also ask <em>why</em> coverage is low: if a field is only filled by users who completed an optional profile step, it may really be measuring &ldquo;engaged user&rdquo; rather than what its name says.</p>
+
+<p><strong>Distribution.</strong> Compare the feature&rsquo;s values in training data with recent or production data. If they look very different, the patterns the model learned may not hold. For example, a feature like &ldquo;number of credit inquiries in the last 6 months&rdquo; trained on data from a calm economy may behave quite differently during a downturn. Checking this before deployment catches problems that would otherwise surface months later as falling performance.</p>
+
+<p>There&rsquo;s also a trade-off between <strong>generalization and specificity</strong>. For predicting taxi demand, a feature like IS_RUSH_HOUR (yes/no) generalizes well and is easy for a model to learn from, but HOUR_OF_DAY is more specific and lets the model learn finer patterns, such as the late-night rush when bars close. Neither is always right; the best choice depends on how much data you have and how stable the pattern is.</p>
+
+<figure>
+  <svg viewBox="0 0 840 330" role="img" aria-label="A two-by-two grid of feature importance against generalization. High importance and high generalization: keep it. Low importance and high generalization: safe but not worth the cost, consider removing. High importance and low generalization: investigate, could be leakage or about to break. Low importance and low generalization: remove." font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif">
+    <rect x="110" y="20" width="350" height="130" rx="12" fill="#F4F5FB" stroke="#CDD2E6"/>
+    <rect x="470" y="20" width="350" height="130" rx="12" fill="#E3F8EF" stroke="#9FE3C7"/>
+    <rect x="110" y="160" width="350" height="130" rx="12" fill="#FFE9E6" stroke="#FFB4AA"/>
+    <rect x="470" y="160" width="350" height="130" rx="12" fill="#FFF4D6" stroke="#FFD978"/>
+    <text x="285" y="62" text-anchor="middle" font-size="15" font-weight="700" fill="#5A6080">Consider removing</text>
+    <text x="285" y="88" text-anchor="middle" font-size="12" fill="#2A2F4F">safe, but it costs latency and</text>
+    <text x="285" y="106" text-anchor="middle" font-size="12" fill="#2A2F4F">maintenance for little gain</text>
+    <text x="645" y="62" text-anchor="middle" font-size="15" font-weight="700" fill="#087A57">Keep it</text>
+    <text x="645" y="88" text-anchor="middle" font-size="12" fill="#2A2F4F">this is what a good feature looks like</text>
+    <text x="645" y="106" text-anchor="middle" font-size="12" fill="#2A2F4F">e.g. debt-to-income ratio</text>
+    <text x="285" y="202" text-anchor="middle" font-size="15" font-weight="700" fill="#D63A2F">Remove it</text>
+    <text x="285" y="228" text-anchor="middle" font-size="12" fill="#2A2F4F">adds risk and gives nothing back</text>
+    <text x="645" y="202" text-anchor="middle" font-size="15" font-weight="700" fill="#B57800">Investigate</text>
+    <text x="645" y="228" text-anchor="middle" font-size="12" fill="#2A2F4F">could be leakage, or a feature that will</text>
+    <text x="645" y="246" text-anchor="middle" font-size="12" fill="#2A2F4F">break when the data shifts</text>
+    <text x="645" y="270" text-anchor="middle" font-size="12" fill="#2A2F4F">e.g. days since reminder</text>
+    <text x="465" y="316" text-anchor="middle" font-size="12" font-weight="700" fill="#5A6080">feature importance &#8594;</text>
+    <text x="80" y="155" text-anchor="middle" font-size="12" font-weight="700" fill="#5A6080" transform="rotate(-90 80 155)">generalization &#8594;</text>
+    <g font-size="11" fill="#5A6080"><text x="285" y="306" text-anchor="middle">low</text><text x="645" y="306" text-anchor="middle">high</text><text x="100" y="89" text-anchor="end">high</text><text x="100" y="229" text-anchor="end">low</text></g>
+  </svg>
+  <figcaption>Judge each feature on both questions. The dangerous corner is bottom right: a feature that looks very important but won&rsquo;t hold up in production.</figcaption>
+</figure>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Putting it together: features for a loan default model</h2>
+
+<p>Here&rsquo;s how everything in this article comes together in one project:</p>
+
+<div class="stage-sequence">
+  <div class="stage-item"><div class="stage-node">1</div><div class="stage-content"><div class="stage-label">Choose the approach</div><p>The data is tabular, so the team uses gradient-boosted trees. Every feature has to be engineered; there&rsquo;s no automatic feature learning.</p></div></div>
+  <div class="stage-item"><div class="stage-node">2</div><div class="stage-content"><div class="stage-label">Missing values</div><p>&ldquo;Years at current employer&rdquo; is missing for 8% of applicants, mostly self-employed people. That&rsquo;s not random, so instead of deleting rows the team adds a &ldquo;self-employed or other&rdquo; category plus a was-missing flag, keeping the signal that the gap carries.</p></div></div>
+  <div class="stage-item"><div class="stage-node">3</div><div class="stage-content"><div class="stage-label">Scaling and binning</div><p>Trees don&rsquo;t need scaling, but a logistic regression baseline does, so annual income gets a log transform and then standardization, with statistics saved from the training set. Credit score is kept as a raw number and also binned into the risk tiers lenders already use.</p></div></div>
+  <div class="stage-item"><div class="stage-node">4</div><div class="stage-content"><div class="stage-label">Encoding and crosses</div><p>&ldquo;Employer name&rdquo; has tens of thousands of values and keeps growing, so the team hashes it into a fixed number of buckets. A cross of loan purpose and loan amount bracket captures that a large debt-consolidation loan carries different risk from a home-renovation loan of the same size.</p></div></div>
+  <div class="stage-item"><div class="stage-node">5</div><div class="stage-content"><div class="stage-label">Leakage check</div><p>&ldquo;Days since last payment reminder&rdquo; dominates feature importance. Investigation shows reminders are only sent after a late payment, so it encodes the label. It&rsquo;s removed. The data is split by application date, and all applications from the same person go into the same split.</p></div></div>
+  <div class="stage-item"><div class="stage-node">6</div><div class="stage-content"><div class="stage-label">Feature evaluation</div><p>SHAP shows debt-to-income ratio is consistently the most important feature. &ldquo;Credit inquiries in the last 6 months&rdquo; has decent importance but only 60% coverage and a noticeably different distribution in recent applications, so it&rsquo;s flagged for monitoring before being fully trusted.</p></div></div>
+</div>
+
+<p>Notice how little of this involves the model itself. The training call at the end is one line of code. The careful feature work before it is where most of the engineering effort, and most of the model quality, comes from.</p>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<h2>Key takeaways</h2>
+
+<ul>
+  <li>Engineered features remain essential. Much of production ML runs on tabular data with tree models that only use the features you give them, and even deep models benefit from domain knowledge.</li>
+  <li>Ask why a value is missing before handling it. Missing-not-at-random data biases deletion and naive imputation; a was-missing flag keeps the signal.</li>
+  <li>Every transformation (imputation, scaling, encoding) must use statistics computed from training data and be applied identically in serving.</li>
+  <li>The hashing trick handles ever-changing categories with a fixed-size space; use a stable hash and enough buckets to keep collisions rare.</li>
+  <li>Feature crosses capture combinations, especially for linear models, but multiply the number of values. Positional embeddings make order explicit for models that don&rsquo;t see it.</li>
+  <li>Data leakage makes a model look excellent offline and fail in production. Split time-based data by time, split by entity, deduplicate, compute statistics after splitting, understand how data was generated, and never use a feature that only exists after the outcome.</li>
+  <li>More features aren&rsquo;t automatically better. Keep features that are both important and likely to generalize, and treat a single dominant, unexplained feature as a probable leak.</li>
+</ul>
+
+<div class="brk" aria-hidden="true"><span></span></div>
+
+<p><strong>Next:</strong> Article 6 shifts from preparing data to building models: how experienced engineers choose a model, why the top leaderboard model is rarely the right production choice, the role of baselines and ensembles, and how debugging and offline evaluation work on real teams.</p>
+
+<div class="end-mark" aria-hidden="true"><span></span></div>
+
+<div class="sources">
+  <div class="sources-label">Sources</div>
+  <ol>
+    <li>Grinsztajn, L., Oyallon, E. and Varoquaux, G. (2022). &ldquo;Why do tree-based models still outperform deep learning on typical tabular data?&rdquo; NeurIPS 2022 Datasets and Benchmarks Track.</li>
+    <li>Vaswani, A. et al. (2017). &ldquo;Attention Is All You Need.&rdquo; NeurIPS 2017.</li>
+    <li>Roberts, M. et al. (2021). &ldquo;Common pitfalls and recommendations for using machine learning to detect and prognosticate for COVID-19 using chest radiographs and CT scans.&rdquo; Nature Machine Intelligence 3.</li>
+    <li>DeGrave, A.J., Janizek, J.D. and Lee, S.-I. (2021). &ldquo;AI for radiographic COVID-19 detection selects shortcuts over signal.&rdquo; Nature Machine Intelligence 3.</li>
+    <li>Lundberg, S.M. and Lee, S.-I. (2017). &ldquo;A Unified Approach to Interpreting Model Predictions.&rdquo; NeurIPS 2017.</li>
+    <li>Huyen, C. (2022). <em>Designing Machine Learning Systems</em>, Chapter 5. O&rsquo;Reilly Media.</li>
+  </ol>
+</div>
+
+<div class="post-footer">
+  <p>Machine Learning Systems, Article 5 of 11. Based on <em>Designing Machine Learning Systems</em> by Chip Huyen (O&rsquo;Reilly, 2022). Code outputs shown in this article were produced by running the code.</p>
+</div>
+
+</article>
+</body>
+</html>
